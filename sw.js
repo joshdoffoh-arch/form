@@ -1,6 +1,6 @@
 // Service worker: caches the app so it opens instantly and works offline.
 // Bump VERSION whenever you change the app so phones pick up the new files.
-const VERSION = 'form-v100';
+const VERSION = 'form-v101';
 const FILES = ['./', './index.html', './manifest.json', './phone.html', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg', './icons/favicon-64.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'];
 

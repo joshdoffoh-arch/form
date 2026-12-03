@@ -1365,6 +1365,63 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .pl-mast small{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
 .pl-bar{display:block;height:5px;border-radius:3px;background:#232a33;overflow:hidden;margin-top:7px}
 .pl-bar i{display:block;height:100%;border-radius:3px;background:var(--gc,var(--good));transition:width .5s var(--ease)}
+.gl-empty{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.gl-empty p{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 10px}
+.gl-list{display:flex;flex-direction:column;gap:8px}
+.gl{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gl-h{display:block;width:100%;background:none;border:none;color:var(--text);text-align:left;padding:12px 14px}
+.gl-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gl-t b{font-size:15px}
+.gl-st{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:4px 8px;border-radius:10px;background:var(--card2);color:var(--muted)}
+.gl-st.ahead,.gl-st.done{background:color-mix(in srgb,var(--good) 18%,var(--card2));color:var(--good)}
+.gl-st.on{color:#c3c9d2}
+.gl-st.behind{background:color-mix(in srgb,var(--fuel) 18%,var(--card2));color:var(--fuel)}
+.gl-st.late{background:color-mix(in srgb,var(--low) 18%,var(--card2));color:var(--low)}
+.gl-v{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.gl-v span{font-size:13px;color:var(--muted)}
+.gl-v span b{font-size:17px;color:var(--text)}
+.gl-v small{font-size:11px;color:var(--muted);text-align:right}
+.gl-bar{position:relative;height:6px;border-radius:3px;background:#232a33;margin-top:9px}
+.gl-bar i{display:block;height:100%;border-radius:3px;background:#c3c9d2}
+.gl-bar i.ahead,.gl-bar i.done{background:var(--good)}
+.gl-bar i.behind{background:var(--fuel)}.gl-bar i.late{background:var(--low)}
+.gl-bar em{position:absolute;top:-3px;width:2px;height:12px;border-radius:1px;background:#fff;opacity:.55;transform:translateX(-1px)}
+.gl-body{padding:0 14px 14px}
+.gl-up{display:flex;gap:8px}
+.gl-up input{flex:1;min-width:0;background:#0e1115;border:1px solid #262c34;border-radius:12px;padding:11px 12px;color:var(--text);font-size:16px}
+.gl-up button{background:var(--good);color:#04130d;border:none;border-radius:12px;padding:0 16px;font-weight:800}
+.gl-hist{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.gl-hist span{flex:none;display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);background:var(--card2);border-radius:10px;padding:5px 9px}
+.gl-hist b{font-size:14px;color:var(--text)}
+.gl-cnt{display:flex;align-items:center;justify-content:center;gap:18px}
+.gl-cnt button{width:50px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:18px;font-weight:800}
+.gl-cnt b{font-size:24px;min-width:40px;text-align:center}
+.gl-auto,.gl-meta{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.4}
+.gl-add{width:100%;padding:12px;border-radius:16px;border:1px dashed #36404b;background:none;color:var(--good);font-weight:800;font-size:14px}
+.pc-behind{color:var(--fuel)}
+.ge-ideas{display:flex;flex-wrap:wrap;gap:6px}
+.ge-ideas button{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:7px 11px;color:#c3c9d2;font-size:12.5px;font-weight:700}
+.ge-row{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
+.ge-row>span{padding-bottom:12px;color:var(--muted)}
+.ge-row label{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.ge-row label.u{flex:.7}.ge-row label.u2{flex:1.4}
+.ge-row input{width:100%;box-sizing:border-box;background:#0e1115;border:1px solid #262c34;border-radius:12px;padding:11px 12px;color:var(--text);font-size:17px;font-weight:700}
+.ge-fine{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.ge-check{border-radius:18px;padding:12px 14px;margin:16px 0 12px;border:1px solid var(--line);background:var(--card)}
+.ge-check.ok{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.ge-check.warn{border-color:color-mix(in srgb,var(--fuel) 50%,var(--line))}
+.ge-ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.ge-ch b{font-size:16px}.ge-check.ok .ge-ch b{color:var(--good)}.ge-check.warn .ge-ch b{color:var(--fuel)}
+.ge-ch small{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.ge-ln{display:flex;gap:9px;font-size:13px;line-height:1.4;padding:4px 0;color:#c3c9d2}
+.ge-ln i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;margin-top:1px}
+.ge-ln.ok i{background:color-mix(in srgb,var(--good) 25%,transparent);color:var(--good)}
+.ge-ln.warn i{background:color-mix(in srgb,var(--fuel) 25%,transparent);color:var(--fuel)}
+.ge-try{font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+.ge-idea{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px;color:var(--text)}
+.ge-idea b{font-size:14px;flex:none}.ge-idea small{flex:1;font-size:12px;color:var(--muted)}
+.ge-idea span{font-size:12px;font-weight:800;color:var(--good)}
+.ps-acts em.vg{color:var(--fuel)}
 .pl-sec{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:20px 2px 8px}
 .pl-how{font-size:13px;color:var(--muted);line-height:1.45;margin:0 2px 10px}
 .pl-how b{color:#c3c9d2}
@@ -5667,9 +5724,9 @@ function renderPlanCard() {
   const el = $('#planCard'); if (!el) return;
   const P = plan();
   if (!P) { el.innerHTML = prefs.planSkip ? '' : `<button class="pc-set" onclick="openPlanSetup(true)"><span>Make your plan</span><small>6 pillars to master by the end of the year</small><em>›</em></button>`; return; }
-  const today = P.log[todayKey()] || 0;
+  const today = P.log[todayKey()] || 0, behind = (P.goals || []).filter(g => ['behind', 'late'].includes(goalStatus(g)[0])).length;
   el.innerHTML = `<button class="pc" onclick="showView('plan')">
-    <div class="pc-top"><span>MY PLAN</span><small>${today ? `${today} mark${today > 1 ? 's' : ''} today` : `${planDaysLeft(P)} days left`}</small></div>
+    <div class="pc-top"><span>MY PLAN</span><small>${behind ? `<b class="pc-behind">${behind} goal${behind > 1 ? 's' : ''} behind</b>` : today ? `${today} mark${today > 1 ? 's' : ''} today` : `${planDaysLeft(P)} days left`}</small></div>
     <div class="pc-goal">${esc(P.goal)}</div>
     <div class="pc-row">${P.pillars.map(pl => `<div><i style="--gc:${GRADE_COL[pl.grade]};--p:${pillarPct(pl) * 100}%">${GRADES[pl.grade]}</i><small>${esc(pl.name.split(/[ &]/)[0])}</small></div>`).join('')}</div></button>`;
 }
@@ -5693,6 +5750,8 @@ function renderPlan() {
       ${P.pillars.map((pl, i) => { const a = (-90 + i * 60) * Math.PI / 180; return `<button class="pl-node" style="left:calc(50% + ${Math.round(Math.cos(a) * R)}px);top:calc(50% + ${Math.round(Math.sin(a) * R)}px);--gc:${GRADE_COL[pl.grade]};--p:${pillarPct(pl) * 100}%" onclick="planOpen.add(${i}); renderPlan(); document.getElementById('plp${i}').scrollIntoView({behavior:'smooth',block:'center'})"><i>${GRADES[pl.grade]}</i><small>${esc(pl.name)}</small></button>`; }).join('')}
     </div>
     <div class="pl-mast"><div><span>MASTERY</span><b>${got} / 24</b></div><div class="pl-bar"><i style="width:${got / 24 * 100}%"></i></div><small>Every pillar at S by ${fromIso(P.target).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small></div>
+    <div class="pl-sec">Goals &amp; deadlines</div>
+    ${goalsHTML()}
     <div class="pl-sec">How it works</div>
     <p class="pl-how">Tap an action when you've done it (once a day). <b>3 marks fill a block.</b> Fill all 6 and the pillar goes up a grade. Green dots mark themselves when you log.</p>
     <div class="pl-pillars">${P.pillars.map((pl, pi) => { const t = toNext(pl), open = planOpen.has(pi), today = pl.acts.filter(a => (a.days || []).includes(k)).length; return `<div class="pl-p ${open ? 'open' : ''}" id="plp${pi}" style="--gc:${GRADE_COL[pl.grade]}">
@@ -5787,7 +5846,7 @@ function renderPlanSetup() {
   if (ps.step === 'pillars') {
     el.innerHTML = `${top('goal', ps.edit ? 'Edit plan' : 'Step 3 of 4')}<h2 class="ps-h">Your 6 pillars</h2><p class="ps-p">FORM picked these. Rename any pillar, or open one to change its 6 actions.</p>
       <div class="ps-pl">${ps.pillars.map((pl, pi) => `<div class="ps-pi ${ps.openP === pi ? 'open' : ''}"><div class="ps-pr"><span>${pi + 1}</span><input data-pn="${pi}" value="${esc(pl.name)}" maxlength="24"><button onclick="psCap(); ps.openP = ps.openP === ${pi} ? null : ${pi}; renderPlanSetup()">${ps.openP === pi ? 'Done' : '6 actions ›'}</button></div>
-        ${ps.openP === pi ? `<div class="ps-acts">${pl.acts.map((a, ai) => `<label><i>${ai + 1}</i><input data-an="${pi}.${ai}" value="${esc(a.n)}" maxlength="34">${a.auto ? '<em title="Marks itself when you log">auto</em>' : ''}</label>`).join('')}</div>` : ''}</div>`).join('')}</div>
+        ${ps.openP === pi ? `<div class="ps-acts">${pl.acts.map((a, ai) => `<label><i>${ai + 1}</i><input data-an="${pi}.${ai}" value="${esc(a.n)}" maxlength="34">${a.auto ? '<em title="Marks itself when you log">auto</em>' : FEELING.test(a.n) ? '<em class="vg" title="A feeling is hard to check. Make it something you do.">vague?</em>' : ''}</label>`).join('')}</div>` : ''}</div>`).join('')}</div>
       <button class="go" onclick="psCap(); if (ps.pillars.some(p => !p.name.trim())) return showToast('Every pillar needs a name'); psGo('grade')">Next</button>`;
     return;
   }
@@ -5805,6 +5864,210 @@ function savePlan() {
   savePrefs(); closePlanSetup(); renderPlanCard(); renderPlan();
   showView('plan'); showToast(old ? '✓ Plan saved' : '✓ Your plan is live. Go get your first marks');
 }
+/* =====================================================================
+   GOALS WITH DEADLINES (inside My plan)
+   Every goal must be checkable: a raw number, a count, or something that either happened or didn't.
+   Types:  number    start → target (e.g. 30m sprint 4.3s → 4.0s), you log new numbers
+           count     e.g. 60 finishing sessions, can count itself from your logs
+           milestone done / not done (e.g. sign for a competitive team)
+   GOAL CHECK reads a goal before you save it and says if it MAY NOT be checkable (feelings,
+   "get better" with no number, no deadline, a huge jump) and offers a version with numbers.
+   It's built-in rules, not a paid AI. Saved in prefs.plan.goals, so it syncs.
+   ===================================================================== */
+const GOAL_AUTO = { '': 'I\'ll count it myself', 'cat:fin': 'Finishing sessions', 'cat:mast': 'Ball mastery sessions', 'cat:speed': 'Sprint sessions', 'cat:prehab': 'Injury prevention sessions', train: 'Any training session', mob: 'Days with 10+ min stretching', sleep: 'Nights with 8h sleep', diary: 'Days I wrote a note' };
+const GOAL_IDEAS = [
+  { title: 'Finishing conversion', type: 'number', start: 20, target: 35, unit: '%', pillarKey: 'fin' },
+  { title: '30m sprint time', type: 'number', start: 4.3, target: 4.0, unit: 's', pillarKey: 'speed' },
+  { title: 'Finishing sessions', type: 'count', target: 60, unit: 'sessions', auto: 'cat:fin', pillarKey: 'fin' },
+  { title: 'Ball mastery sessions', type: 'count', target: 120, unit: 'sessions', auto: 'cat:mast', pillarKey: 'touch' },
+  { title: 'Juggling record', type: 'number', start: 50, target: 200, unit: 'touches', pillarKey: 'touch' },
+  { title: 'Prehab sessions', type: 'count', target: 50, unit: 'sessions', auto: 'cat:prehab', pillarKey: 'body' },
+  { title: 'Sign for a competitive team', type: 'milestone', pillarKey: 'brain' },
+  { title: 'New highlight reel uploaded', type: 'milestone', pillarKey: 'mind' },
+];
+const seasonEnd = () => { const t = new Date(); return (t.getMonth() >= 5 ? t.getFullYear() + 1 : t.getFullYear()) + '-06-30'; };
+const goals = () => { const P = plan(); return P ? (P.goals || (P.goals = [])) : []; };
+const lowerBetter = g => g.type === 'number' && +g.target < +g.start;
+function goalCountAuto(rule, from) {
+  let n = 0;
+  for (let k = from; k <= todayKey(); k = addDays(k, 1)) {
+    const d = db[k]; if (!d) continue;
+    if (rule.startsWith('cat:')) { const c = rule.slice(4); n += d.entries.filter(e => e.cat === 'train' && ((e.cats || []).includes(c) || (KIND_CATS[e.kind] || []).includes(c))).length; }
+    else if (rule === 'train') n += d.entries.filter(e => e.cat === 'train').length;
+    else if (autoDone(rule, getDay(k))) n++;
+  }
+  return n;
+}
+function goalNow(g) {                          // the current value
+  if (g.type === 'count') return g.auto ? goalCountAuto(g.auto, g.created) : (+g.current || 0);
+  if (g.type === 'number') return g.hist && g.hist.length ? +g.hist[g.hist.length - 1][1] : +g.start;
+  return g.done ? 1 : 0;
+}
+function goalProgress(g) {
+  const now = goalNow(g);
+  if (g.type === 'milestone') return now;
+  if (g.type === 'count') return Math.max(0, Math.min(1, now / (+g.target || 1)));
+  const span = +g.target - +g.start; return span ? Math.max(0, Math.min(1, (now - +g.start) / span)) : 1;
+}
+function goalStatus(g) {                       // compare with where you should be by today
+  const p = goalProgress(g);
+  if (p >= 1) return ['done', 'Done'];
+  const total = fromIso(g.deadline) - fromIso(g.created), gone = fromIso(todayKey()) - fromIso(g.created);
+  if (todayKey() > g.deadline) return ['late', 'Past deadline'];
+  if (g.type === 'milestone') return ['on', 'Not yet'];
+  const exp = total > 0 ? Math.max(0, Math.min(1, gone / total)) : 1;
+  return p >= exp + 0.1 ? ['ahead', 'Ahead'] : p >= exp - 0.1 ? ['on', 'On track'] : ['behind', 'Behind'];
+}
+const goalExpected = g => { const total = fromIso(g.deadline) - fromIso(g.created); return total > 0 ? Math.max(0, Math.min(1, (fromIso(todayKey()) - fromIso(g.created)) / total)) : 1; };
+const fmtNum = v => (Math.round(v * 100) / 100).toString();
+const shortDate = k => fromIso(k).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+/* ---------- GOAL CHECK: is this something you can actually measure? ---------- */
+const FEELING = /\b(confiden\w*|mental\w*|mindset|motivat\w*|happ\w*|feel\w*|believe|belief|calm\w*|positiv\w*|stress\w*|anxi\w*|focus\w*|vibe\w*|energy|passion\w*|hungr\w*|love)\b/i;
+const VAGUE = /\b(better|more|less|improve\w*|work on|try|tries|good|great|best|strong(er)?|fast(er)?|quick(er)?|consistent|disciplin\w*|sharp(er)?|level up|get (?:good|fit))\b/i;
+function goalSuggest(t) {                      // turn a vague goal into one with numbers
+  const s = t.toLowerCase(), out = [];
+  if (/finish|shoot|shot|goal|scor/.test(s)) out.push(GOAL_IDEAS[0], GOAL_IDEAS[2]);
+  if (/sprint|fast|speed|pace|quick|accel/.test(s)) out.push(GOAL_IDEAS[1], { title: 'Sprint sessions', type: 'count', target: 48, unit: 'sessions', auto: 'cat:speed', pillarKey: 'speed' });
+  if (/juggl|touch|master|dribbl|skill|technique|ball/.test(s)) out.push(GOAL_IDEAS[3], GOAL_IDEAS[4]);
+  if (/strong|gym|squat|lift|muscle/.test(s)) out.push({ title: 'Squat (5 reps)', type: 'number', start: 60, target: 90, unit: 'kg', pillarKey: 'speed' });
+  if (/injur|hamstring|acl|knee|prehab|rehab|body/.test(s)) out.push(GOAL_IDEAS[5]);
+  if (/sleep|rest|tired/.test(s)) out.push({ title: 'Nights with 8h sleep', type: 'count', target: 120, unit: 'nights', auto: 'sleep', pillarKey: 'body' });
+  if (/sav|money|cash|\$|£|trip|paycheck|earn/.test(s)) out.push({ title: 'Savings', type: 'number', start: 0, target: 2000, unit: '$', pillarKey: 'luck' });
+  if (/confiden|believe|positiv|mindset|mental/.test(s)) out.push({ title: 'Write 1 thing I did well', type: 'count', target: 100, unit: 'days', auto: 'diary', pillarKey: 'mind' });
+  if (/focus|motivat|disciplin|consisten|hungr/.test(s)) out.push({ title: 'Training sessions', type: 'count', target: 100, unit: 'sessions', auto: 'train', pillarKey: 'mind' });
+  if (/watch|study|iq|tactic|brain|decision/.test(s)) out.push({ title: 'Full matches watched with notes', type: 'count', target: 24, unit: 'matches', pillarKey: 'brain' });
+  if (!out.length) out.push(GOAL_IDEAS[2], GOAL_IDEAS[1]);
+  return out.filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
+}
+function checkGoal(g) {
+  const t = (g.title || '').trim(), checks = [], flags = [];
+  const months = Math.max(0.5, (fromIso(g.deadline || todayKey()) - fromIso(todayKey())) / (30.4 * 864e5));
+  if (!t) flags.push('Give it a name.');
+  // 1. a feeling, not a number
+  const feel = t.match(FEELING);
+  if (feel) flags.push(`"${feel[0]}" is a feeling. Nobody can check a feeling on a scale. Turn it into something you do and can count.`);
+  else checks.push('Not a feeling');
+  // 2. a number to check
+  if (g.type === 'number') {
+    if (g.start === '' || g.target === '' || isNaN(+g.start) || isNaN(+g.target)) flags.push('Add where you are now and the number you want to hit.');
+    else if (+g.start === +g.target) flags.push('Start and target are the same number.');
+    else checks.push(`Raw number: ${fmtNum(+g.start)} → ${fmtNum(+g.target)}${g.unit ? ' ' + g.unit : ''}`);
+    if (!g.unit) flags.push('Add a unit (s, %, kg, touches, $…) so the number means something.');
+    const jump = Math.abs(+g.target - +g.start) / Math.max(Math.abs(+g.start), 0.01);
+    if (!isNaN(jump) && +g.start && jump > 0.5 && months < 4) flags.push(`That's a ${Math.round(jump * 100)}% change in ${Math.round(months)} month${Math.round(months) === 1 ? '' : 's'}. It may be too big. A smaller target you actually hit beats a huge one you miss.`);
+    if (g.unit === 's' && /sprint|30|10m|40/.test(t.toLowerCase()) && Math.abs(+g.target - +g.start) > 0.5) flags.push('A sprint time dropping more than half a second is a very big jump. Check your numbers.');
+  } else if (g.type === 'count') {
+    if (!(+g.target > 0)) flags.push('Add how many you want to reach.');
+    else checks.push(`Count: ${+g.target}${g.unit ? ' ' + g.unit : ''}${g.auto ? ', counts itself' : ''}`);
+    const perWeek = +g.target / (months * 4.35);
+    if (perWeek > 10) flags.push(`That's about ${Math.round(perWeek)} a week. Is that realistic?`);
+  } else {
+    if (VAGUE.test(t) && !/\d/.test(t)) flags.push('A done/not-done goal must be a real event you can point to, like "Sign for a team" or "Upload a highlight reel".');
+    else if (!feel) checks.push('A clear event: it happens or it doesn\'t');
+  }
+  // 3. vague words with nothing to measure
+  // 4. deadline
+  if (!g.deadline) flags.push('Add a deadline.');
+  else if (g.deadline <= todayKey()) flags.push('The deadline has to be in the future.');
+  else checks.push(`Deadline: ${shortDate(g.deadline)}`);
+  const ok = flags.length === 0;
+  return { ok, checks, flags, ideas: ok ? [] : goalSuggest(t) };
+}
+
+/* ---------- goals in the Plan tab ---------- */
+const goalOpen = new Set();
+function goalsHTML() {
+  const G = goals(), P = plan();
+  if (!G.length) return `<div class="gl-empty"><p>Add goals with real numbers and a deadline. FORM checks each one is something you can actually measure.</p><button class="go" onclick="openGoalEd()">+ Add a goal</button></div>`;
+  return `<div class="gl-list">${G.map((g, i) => {
+    const [st, stLbl] = goalStatus(g), p = goalProgress(g), now = goalNow(g), pl = P.pillars[g.pillar] || P.pillars[0], col = GRADE_COL[2], open = goalOpen.has(g.id);
+    const days = Math.round((fromIso(g.deadline) - fromIso(todayKey())) / 864e5);
+    const val = g.type === 'number' ? `<b>${fmtNum(now)}</b> → ${fmtNum(+g.target)} ${esc(g.unit || '')}` : g.type === 'count' ? `<b>${now}</b> / ${+g.target} ${esc(g.unit || '')}` : g.done ? '<b>Done</b>' : 'Not yet';
+    return `<div class="gl ${open ? 'open' : ''}">
+      <button class="gl-h" onclick="goalOpen.has('${g.id}') ? goalOpen.delete('${g.id}') : goalOpen.add('${g.id}'); renderPlan()">
+        <div class="gl-t"><b>${esc(g.title)}</b><span class="gl-st ${st}">${stLbl}</span></div>
+        <div class="gl-v"><span>${val}</span><small>${days >= 0 ? `${days} days left` : shortDate(g.deadline)} · ${esc(pl.name)}</small></div>
+        ${g.type !== 'milestone' ? `<div class="gl-bar"><i class="${st}" style="width:${p * 100}%"></i><em style="left:${goalExpected(g) * 100}%"></em></div>` : ''}
+      </button>
+      ${open ? `<div class="gl-body">
+        ${g.type === 'number' ? `<div class="gl-up"><input id="gu-${g.id}" type="text" inputmode="decimal" placeholder="New number (${esc(g.unit || '')})"><button onclick="goalLog('${g.id}')">Save</button></div>
+          ${(g.hist || []).length ? `<div class="gl-hist">${g.hist.slice(-5).reverse().map(([k, v]) => `<span>${shortDate(k).replace(/,? \d{4}$/, '')}<b>${fmtNum(+v)}</b></span>`).join('')}</div>` : ''}` : ''}
+        ${g.type === 'count' && !g.auto ? `<div class="gl-cnt"><button onclick="goalBump('${g.id}', -1)">−</button><b>${now}</b><button onclick="goalBump('${g.id}', 1)">+1</button></div>` : ''}
+        ${g.type === 'count' && g.auto ? `<p class="gl-auto">Counts itself: ${GOAL_AUTO[g.auto].toLowerCase()} since ${shortDate(g.created)}.</p>` : ''}
+        ${g.type === 'milestone' ? `<button class="go ${g.done ? 'tr-go off' : ''}" onclick="goalDone('${g.id}')">${g.done ? '✓ Done · tap to undo' : 'Mark as done'}</button>` : ''}
+        <p class="gl-meta">The line on the bar is where you should be by today, if you go at an even pace to ${shortDate(g.deadline)}.</p>
+        <div class="tr-row2"><button onclick="openGoalEd(${i})">Edit</button><button onclick="askConfirm('Delete this goal?', ${q(g.title)}, 'Delete', () => { goals().splice(${i}, 1); savePrefs(); renderPlan(); renderPlanCard(); })">Delete</button></div>
+      </div>` : ''}</div>`; }).join('')}
+    <button class="gl-add" onclick="openGoalEd()">+ Add a goal</button></div>`;
+}
+function goalLog(id) {
+  const g = goals().find(x => x.id === id), el = document.getElementById('gu-' + id), v = parseFloat(String(el && el.value || '').replace(',', '.'));
+  if (!isFinite(v)) return showToast('Type a number');
+  const before = goalStatus(g)[0];
+  (g.hist = g.hist || []).push([todayKey(), v]); savePrefs(); renderPlan(); renderPlanCard();
+  const st = goalStatus(g)[0];
+  showToast(st === 'done' ? `✓ Goal hit: ${g.title}` : (lowerBetter(g) ? v < +g.start : v > +g.start) ? `✓ Saved · ${st === 'behind' ? 'still behind, keep going' : 'on the way'}` : '✓ Saved');
+}
+function goalBump(id, n) { const g = goals().find(x => x.id === id); g.current = Math.max(0, (+g.current || 0) + n); savePrefs(); renderPlan(); renderPlanCard(); }
+function goalDone(id) { const g = goals().find(x => x.id === id); g.done = !g.done; savePrefs(); renderPlan(); renderPlanCard(); if (g.done) showToast(`✓ ${g.title}`); }
+
+/* ---------- add / edit a goal (with the check) ---------- */
+let gEd = null;
+function openGoalEd(i) {
+  const P = plan(); if (!P) return openPlanSetup(true);
+  const g = i != null ? goals()[i] : null;
+  gEd = g ? { idx: i, ...JSON.parse(JSON.stringify(g)), checked: null } : { idx: null, title: '', type: 'number', start: '', target: '', unit: '', auto: '', deadline: seasonEnd(), pillar: 0, checked: null };
+  renderGoalEd(); $('#planSet').classList.add('open'); $('#planSet').scrollTop = 0;
+}
+function closeGoalEd() { $('#planSet').classList.remove('open'); gEd = null; }
+function gCap() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value : undefined; };
+  if (v('geT') !== undefined) gEd.title = v('geT');
+  if (v('geS') !== undefined) gEd.start = v('geS').trim();
+  if (v('geTg') !== undefined) gEd.target = v('geTg').trim();
+  if (v('geU') !== undefined) gEd.unit = v('geU').trim();
+  if (v('geD')) gEd.deadline = v('geD');
+}
+function gSet(k, val) { gCap(); gEd[k] = val; gEd.checked = null; renderGoalEd(); }
+function gIdea(j, fromChecked) {
+  const P = plan(), x = (fromChecked ? gEd.checked.ideas : GOAL_IDEAS)[j];
+  const pi = Math.max(0, P.pillars.findIndex(p => p.name === (PILLAR_LIB[x.pillarKey] || [''])[0]));
+  Object.assign(gEd, { title: x.title, type: x.type, start: x.start ?? '', target: x.target ?? '', unit: x.unit || '', auto: x.auto || '', pillar: pi, checked: null });
+  renderGoalEd(); showToast('Change the numbers to yours');
+}
+function gCheck() { gCap(); gEd.checked = checkGoal(gEd); renderGoalEd(); setTimeout(() => { const c = document.getElementById('geCheck'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
+function renderGoalEd() {
+  const g = gEd, P = plan(), c = g.checked;
+  $('#planSetIn').onclick = null;
+  $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>${g.idx != null ? 'Edit goal' : 'New goal'}</span><button onclick="closeGoalEd()">Cancel</button></div>
+    <h2 class="ps-h">${g.idx != null ? 'Edit goal' : 'Add a goal'}</h2><p class="ps-p">Raw numbers only. If you can't check it, it isn't a goal yet.</p>
+    ${g.idx == null ? `<div class="label">IDEAS</div><div class="ge-ideas">${GOAL_IDEAS.map((x, j) => `<button onclick="gIdea(${j})">${esc(x.title)}</button>`).join('')}</div>` : ''}
+    <div class="label">GOAL</div><input class="ff-name" id="geT" maxlength="50" placeholder="e.g. 30m sprint time" value="${esc(g.title)}" oninput="gEd.checked = null">
+    <div class="label">TYPE</div><div class="ff-meals tr-kinds">${[['number', 'A number'], ['count', 'A count'], ['milestone', 'Done / not done']].map(([k, l]) => `<button class="${g.type === k ? 'on' : ''}" onclick="gSet('type', '${k}')">${l}</button>`).join('')}</div>
+    ${g.type === 'number' ? `<div class="ge-row"><label>Now<input id="geS" inputmode="decimal" value="${esc(String(g.start))}" placeholder="4.3"></label><span>→</span><label>Target<input id="geTg" inputmode="decimal" value="${esc(String(g.target))}" placeholder="4.0"></label><label class="u">Unit<input id="geU" value="${esc(g.unit)}" placeholder="s"></label></div><p class="ge-fine">Lower is better? Just make the target smaller than now.</p>` : ''}
+    ${g.type === 'count' ? `<div class="ge-row"><label>Target<input id="geTg" inputmode="numeric" value="${esc(String(g.target))}" placeholder="60"></label><label class="u2">Of what<input id="geU" value="${esc(g.unit)}" placeholder="sessions"></label></div>
+      <div class="label">COUNTS ITSELF FROM</div><div class="ff-meals tr-kinds">${Object.entries(GOAL_AUTO).map(([k, l]) => `<button class="${(g.auto || '') === k ? 'on' : ''}" onclick="gSet('auto', '${k}')">${l}</button>`).join('')}</div>` : ''}
+    <div class="label">DEADLINE</div><input type="date" class="ff-name" id="geD" value="${g.deadline}">
+    <div class="label">PILLAR</div><div class="ff-meals tr-kinds">${P.pillars.map((p, pi) => `<button class="${g.pillar === pi ? 'on' : ''}" onclick="gSet('pillar', ${pi})">${esc(p.name)}</button>`).join('')}</div>
+    ${c ? `<div class="ge-check ${c.ok ? 'ok' : 'warn'}" id="geCheck"><div class="ge-ch"><b>${c.ok ? '✓ Checkable' : 'This may not be checkable'}</b><small>GOAL CHECK</small></div>
+      ${c.checks.map(x => `<div class="ge-ln ok"><i>✓</i>${esc(x)}</div>`).join('')}${c.flags.map(x => `<div class="ge-ln warn"><i>!</i>${esc(x)}</div>`).join('')}
+      ${c.ideas.length ? `<div class="ge-try">Try this instead:</div>${c.ideas.map((x, j) => `<button class="ge-idea" onclick="gIdea(${j}, true)"><b>${esc(x.title)}</b><small>${x.type === 'number' ? `${x.start} → ${x.target} ${x.unit}` : x.type === 'count' ? `${x.target} ${x.unit}${x.auto ? ', counts itself' : ''}` : 'Done / not done'}</small><span>Use</span></button>`).join('')}` : ''}
+      </div>` : ''}
+    ${!c ? `<button class="go" onclick="gCheck()">Check my goal</button>`
+      : c.ok ? `<button class="go" onclick="saveGoal()">Save goal</button>`
+      : `<button class="go" onclick="gCheck()">Check again</button><button class="ps-link" style="color:var(--muted)" onclick="saveGoal()">Save anyway</button>`}`;
+}
+function saveGoal() {
+  gCap();
+  const g = gEd; if (!(g.title || '').trim()) return showToast('Give it a name');
+  const out = { id: g.id || uid(), title: g.title.trim(), type: g.type, unit: g.unit || '', deadline: g.deadline || seasonEnd(), pillar: g.pillar || 0,
+    created: g.created || todayKey(), start: g.type === 'number' ? +g.start || 0 : 0, target: g.type === 'milestone' ? 1 : +g.target || 0,
+    auto: g.type === 'count' ? g.auto || '' : '', current: g.current || 0, hist: g.hist || [], done: !!g.done, checkable: checkGoal(g).ok };
+  if (g.idx != null) goals()[g.idx] = out; else goals().push(out);
+  savePrefs(); closeGoalEd(); goalOpen.add(out.id); renderPlan(); renderPlanCard(); showToast(g.idx != null ? '✓ Goal saved' : '✓ Goal added');
+}
+
 function maybePlanSetup() { if (localStorage.getItem('form.planAsk') === '1' && !plan()) setTimeout(() => openPlanSetup(true), 500); }
 
 /* ---------- DAY WRAPPED: once a day is over, show plainly what you did and didn't do ----------
