@@ -158,9 +158,11 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .ar-w .ar{border:none;background:none;border-radius:0;animation:none}
 .ar-w{position:relative}
 .am-plus{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--card2);border:1px solid var(--line);color:var(--muted);
-  display:grid;place-items:center;font-size:15px;font-weight:600;line-height:1;cursor:pointer;overflow:hidden;z-index:2}
+  display:grid;place-items:center;font-size:15px;font-weight:600;line-height:1;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 .am-plus:active{color:var(--text);border-color:var(--ac)}
-.am-plus input{position:absolute;inset:0;opacity:0}
+.am-plus::before{content:"";position:absolute;inset:-10px}      /* bigger invisible tap area */
+/* file pickers: hidden and never the tap target, so a tap on the button always opens the picker first time (iPhone) */
+label>input[type=file]{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
 .am-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 12px 10px 12px}
 .am-strip::-webkit-scrollbar{display:none}
 .am-th{position:relative;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#1a1e25 center/cover no-repeat;padding:0;display:grid;place-items:center;color:var(--muted);font-size:11px}
@@ -1264,7 +1266,8 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .vw-t small{color:var(--fuel);font-weight:600}
 .vw-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.6}
 .vw-add{position:relative;background:var(--good);color:#0a0c0f;border-radius:14px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;overflow:hidden}
-.vw-add input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
+.vw-add{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vw-add:active,.am-plus:active{transform:scale(.94)}
 .vw-min{width:30px;height:30px;border-radius:10px;border:none;background:rgba(255,255,255,.07);display:grid;place-items:center}
 .vw-min i{display:block;border-color:var(--muted)}
 .vw-min .ln{width:12px;height:2px;background:var(--muted);border-radius:1px}
@@ -4598,7 +4601,7 @@ function vidThumb(file) {
   return new Promise(res => {
     const v = document.createElement('video'), url = URL.createObjectURL(file);
     let done = false; const finish = (thumb, dur) => { if (done) return; done = true; URL.revokeObjectURL(url); res({ thumb, dur }); };
-    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = url;
     v.onloadedmetadata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
     v.onseeked = () => {
       try { const w = 240, h = Math.round(w * (v.videoHeight || 9) / (v.videoWidth || 16)), c = document.createElement('canvas');
@@ -4609,7 +4612,7 @@ function vidThumb(file) {
     setTimeout(() => finish('', v.duration || 0), 8000);   // some formats can't preview: still save the video
   });
 }
-let vidSaving = 0;
+let vidSaving = 0, thumbQ = Promise.resolve();   // previews are made one at a time so the app stays smooth
 /* PHOTOS & VIDEOS ON AN ACTIVITY: each saved file can carry the id of a logged session.
    It shows inside that activity (tap to expand) and in the day's Photos & videos window too. */
 const dayMedia = {}, entrySaving = {};
@@ -4634,10 +4637,10 @@ async function addVideos(files, entry) {
       ok++;
     } catch (e) { showToast(/quota/i.test(e && e.name + e.message) ? 'Not enough space on this device' : "Couldn't save that file"); }
     vidSaving--; if (entry) entrySaving[entry]--; vidsShown = ''; renderVideos(true);
-    if (ok) (isPhotoFile(f) ? imgThumb(f) : vidThumb(f)).then(async ({ thumb, dur }) => {
+    if (ok) thumbQ = thumbQ.then(() => isPhotoFile(f) ? imgThumb(f) : vidThumb(f)).then(async ({ thumb, dur }) => {
       const v = await vidGet(id).catch(() => null); if (!v) return;
       v.thumb = thumb; v.dur = dur; await vTx('readwrite', s => s.put(v)).catch(() => {}); vidsShown = ''; renderVideos(true);
-    });
+    }).catch(() => {});   // one bad file never stops the next previews
   }
   if (ok) showToast(`✓ ${ok > 1 ? ok + ' items' : list.length === 1 && isPhotoFile(list[0]) ? 'Photo' : 'Video'} saved to ${entry ? entryName(entry) || dayWord(day) : dayWord(day)}`);
 }
@@ -4645,6 +4648,13 @@ const isPhotoFile = f => (f.type || '').startsWith('image/') || /\.(jpe?g|png|he
 const isPhoto = v => v.kind === 'photo' || /^image\//.test(v.type || '');
 // a small picture of a photo for the strip (if the browser can't read the format, it still saves)
 function imgThumb(file) {
+  if (window.createImageBitmap) return createImageBitmap(file, { resizeWidth: 240, resizeQuality: 'medium' }).then(bm => {
+    const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
+    return { thumb: c.toDataURL('image/jpeg', .75), dur: 0 };
+  }).catch(() => imgThumbOld(file));
+  return imgThumbOld(file);
+}
+function imgThumbOld(file) {
   return new Promise(res => {
     const url = URL.createObjectURL(file), im = new Image();
     let done = false; const finish = t => { if (done) return; done = true; URL.revokeObjectURL(url); res({ thumb: t, dur: 0 }); };
