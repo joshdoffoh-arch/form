@@ -856,6 +856,8 @@ button.se-row.active span::after{content:" ●";color:var(--c);font-size:9px;ver
 .ach-bar i{display:block;height:100%;border-radius:3px;background:var(--tc)}
 .ach em{font-style:normal;font-size:10px;color:var(--muted)}
 .ach:not(.got) .ach-bar i{background:var(--good)}
+.pf-set .pf-file{position:relative;cursor:pointer;display:flex;align-items:center;width:100%;box-sizing:border-box;padding:15px 16px;border-bottom:1px solid #1d2128;font-size:15px;font-weight:600;color:var(--text)}
+.pf-set .pf-file span{margin-left:auto;color:var(--muted)}
 .pf-set{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .pf-set button{display:flex;align-items:center;width:100%;padding:15px 16px;background:none;border:none;border-bottom:1px solid #1d2128;font-size:15px;font-weight:600;text-align:left}
 .pf-set button:last-child{border-bottom:none}
@@ -4456,8 +4458,8 @@ function profileStats() {
   for (let i = 0; i < 30; i++) sum30 += dayScore(addDays(todayKey(), -i));
   return { ...t, matches, minutes, perfect, sleep8, current: currentStreak(), avg30: Math.round(sum30 / 30), week: weekConsistency(todayKey()).good };
 }
-function openProfile() { renderProfile(); $('#prof').classList.add('show'); }
-function closeProfile() { $('#prof').classList.remove('show'); }
+function openProfile() { renderProfile(); $('#prof').classList.add('show'); renderBuddy(); }
+function closeProfile() { $('#prof').classList.remove('show'); renderBuddy(); }
 function renderProfile() {
   const p = me(), s = profileStats();
   const badges = ACHIEVEMENTS.map(a => {
@@ -4497,6 +4499,8 @@ function renderProfile() {
     ${remindersHTML()}
     <div class="sec-lbl" style="margin-top:22px"><span>DATA</span></div>
     <div class="pf-set">
+      <button onclick="exportBackup()">Back up my data<span>${prefs.lastBackup ? backupAgo() : 'Never'} ›</span></button>
+      <label class="pf-file">Restore from a backup<span>›</span><input type="file" accept=".json,application/json" onchange="importBackup(this.files[0]); this.value=''"></label>
       <button onclick="recoverOlder(true)">↺ Recover older data<span>›</span></button>
       <button class="danger" onclick="deleteAllAsk()">🗑 Delete all my data<span>›</span></button>
     </div>
@@ -5186,7 +5190,7 @@ function recapLines(k) {
 }
 function renderBuddy() {
   const b = $('#buddy'); if (!b) return;
-  const show = view === 'today' && !$('#sheet').classList.contains('open') && !$('#trainer').classList.contains('show');
+  const show = view === 'today' && !$('#sheet').classList.contains('open') && !$('#trainer').classList.contains('show') && !$('#prof').classList.contains('show');
   b.classList.toggle('show', show);
   if (!show) closeBuddy();
 }
@@ -6118,6 +6122,54 @@ function maybeYesterdayWrap() {                 // once per day, on first open
   setTimeout(() => box.classList.add('open'), 600);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(maybeYesterdayWrap, 800); });
+
+/* ---------- BACKUP: save everything to a file, restore it later ----------
+   The file has all your days, notes, food, plan, goals, sessions and settings (not photos/videos:
+   those are too big and stay on this phone). Restoring puts back anything that's missing and
+   never overwrites what you've logged since, so it's always safe to press. */
+function backupAgo() {
+  const n = Math.round((fromIso(todayKey()) - fromIso(prefs.lastBackup)) / 864e5);
+  return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`;
+}
+async function exportBackup() {
+  prefs.lastBackup = todayKey(); savePrefs();
+  const p = me(), data = { app: 'FORM', kind: 'backup', version: 1, exported: new Date().toISOString(),
+    profile: p ? { name: p.name, position: p.position, color: p.color, sport: p.sport, created: p.created } : null, days: db, prefs };
+  const name = `FORM-backup-${todayKey()}.json`, blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const file = typeof File === 'function' ? new File([blob], name, { type: 'application/json' }) : null;
+  try {   // iPhone: the share sheet, where "Save to Files" keeps it safe
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'FORM backup' }); showToast('✓ Backup ready'); renderProfile(); return; }
+  } catch (e) { if (e && e.name === 'AbortError') { renderProfile(); return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  showToast('✓ Backup saved to Downloads'); renderProfile();
+}
+function importBackup(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let data; try { data = JSON.parse(r.result); } catch (e) { return showToast("That file isn't a FORM backup"); }
+    if (!data || data.app !== 'FORM' || typeof data.days !== 'object') return showToast("That file isn't a FORM backup");
+    const when = data.exported ? new Date(data.exported).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'an unknown date';
+    const n = Object.keys(data.days).length;
+    askConfirm(`Restore backup from ${when}?`, `${n} day${n === 1 ? '' : 's'} in this file. Anything missing comes back. Nothing you've logged since gets overwritten.`, 'Restore', () => restoreBackup(data));
+  };
+  r.readAsText(f);
+}
+function restoreBackup(data) {
+  const now = Date.now(); let days = 0;
+  localStorage.setItem('form.preRestore', JSON.stringify({ days: db, prefs }));    // safety copy of how things were
+  for (const k in data.days) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+    const cur = db[k], empty = !cur || (!hasData(cur) && !(cur.journal || '').trim() && !(cur.foods || []).length);
+    if (empty) { db[k] = migrate(JSON.parse(JSON.stringify(data.days[k]))); db[k]._ts = now; days++; }
+  }
+  const bp = data.prefs || {};
+  for (const key in bp) if (key !== '_ts' && (prefs[key] === undefined || (Array.isArray(prefs[key]) && !prefs[key].length && Array.isArray(bp[key])))) prefs[key] = bp[key];
+  localStorage.setItem(KEY, JSON.stringify(db)); resetDayCache(); savePrefs(); queueSync();
+  renderAll(); renderProfile(); renderPlanCard();
+  showToast(days ? `✓ Restored ${days} day${days === 1 ? '' : 's'}` : '✓ Nothing was missing. You\'re all up to date');
+}
 
 // START: draw the app, then sign-in if needed (runs last, after everything above is defined)
 renderAll();
