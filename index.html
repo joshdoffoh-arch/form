@@ -1424,6 +1424,26 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .ge-idea b{font-size:14px;flex:none}.ge-idea small{flex:1;font-size:12px;color:var(--muted)}
 .ge-idea span{font-size:12px;font-weight:800;color:var(--good)}
 .ps-acts em.vg{color:var(--fuel)}
+.ps-sk{display:flex;gap:8px;align-items:flex-start}
+.ps-sk>i{font-style:normal;font-size:11px;color:var(--muted);width:14px;text-align:center;padding-top:10px}
+.ps-sk>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid #1d2128}
+.ps-sk input{width:100%;box-sizing:border-box;background:#0e1115;border:1px solid #262c34;border-radius:10px;padding:8px 10px;color:var(--text);font-size:14px}
+.ps-sk input.sk{font-weight:800;font-size:13px;color:var(--good);background:none;border-color:transparent;padding:4px 2px}
+.ps-sk em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--good)}
+.ps-gs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.ps-gp{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ps-gh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:none;border:none;color:var(--text);text-align:left}
+.ps-gh>div{flex:1}.ps-gh b{display:block;font-size:15px}.ps-gh small{font-size:12px;color:var(--muted)}
+.ps-gh .pg{display:grid}
+.ps-gh em{font-style:normal;color:var(--muted);transition:transform .2s}.ps-gp.open .ps-gh em{transform:rotate(90deg)}
+.ps-gr1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #1d2128}
+.ps-gr1>span:first-child{font-size:14px;font-weight:600;min-width:0}
+.ps-abcd{display:flex;gap:5px;flex:none}
+.ps-abcd button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:900;font-size:15px}
+.ps-abcd button.on{color:var(--gc);border-color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,var(--card2))}
+.pl-seg{margin:22px 0 10px;--c:var(--good)}
+.pl-sk{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--gc)}
+.mg-list{padding-bottom:4px}
 .pl-sec{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:20px 2px 8px}
 .pl-how{font-size:13px;color:var(--muted);line-height:1.45;margin:0 2px 10px}
 .pl-how b{color:#c3c9d2}
@@ -5661,16 +5681,40 @@ const PLAN_STYLES = {
     scene: ['A famous idea: 10,000 hours to master a skill.', 'Scientists argue about the number.', 'Nobody argues about the work.', 'Reps on purpose, on the things you are worst at.', 'Yours: 6 pillars. Every rep moves a grade.'] },
 };
 // action: [name, auto rule]. Rules: cat:<drill category>, mob, sleep, water, diary, train, meals ('' = you tap it)
+// pillar: [name, [[skill you grade yourself on, checkable action for the Ohtani chart, auto rule], ×6]]
 const PILLAR_LIB = {
-  touch: ['Ball mastery', [['10 min ball mastery', 'cat:mast'], ['Weak foot work', 'cat:weak'], ['First touch drills', 'cat:touch'], ['Dribbling & 1v1 moves', 'cat:drib'], ['Beat my juggling record', ''], ['Receive on the half-turn', '']]],
-  fin: ['Finishing', [['Placement finishes', 'cat:fin'], ['Weak-foot shots', ''], ['First-time finishes', ''], ['Volleys & headers', ''], ['Shooting when tired', ''], ['Penalties & free kicks', '']]],
-  speed: ['Speed & power', [['Sprints', 'cat:speed'], ['Jumps', 'cat:power'], ['Leg strength', 'cat:str'], ['Agility & footwork', ''], ['Hill sprints', ''], ['Reaction starts', '']]],
-  body: ['Body & recovery', [['Stretch 10+ min', 'mob'], ['Core', 'cat:core'], ['Injury prevention', 'cat:prehab'], ['Conditioning', 'cat:engine'], ['Sleep 8 hours', 'sleep'], ['Drink 2 litres', 'water']]],
-  brain: ['Football brain', [['Position drills', 'cat:pos'], ['Passing range', 'cat:pass'], ['Watch a match, take notes', ''], ['Study a pro in my position', ''], ['Scan before I receive', ''], ['Talk and lead on the pitch', '']]],
-  mind: ['Mentality', [['Write in my diary', 'diary'], ['Train when I don\'t feel like it', 'train'], ['Picture a great game', ''], ['No phone before bed', ''], ['One goal for tomorrow', ''], ['Shake off mistakes fast', '']]],
-  luck: ['Character & luck', [['Pick up litter', ''], ['Thank a coach or teammate', ''], ['Help at home', ''], ['Be early', ''], ['Respect the referee', ''], ['Greet people first', '']]],
-  fuel: ['Food & sleep', [['3 proper meals', 'meals'], ['Protein every meal', ''], ['Fruit or veg twice', ''], ['Sleep 8 hours', 'sleep'], ['Same bedtime', ''], ['Drink 2 litres', 'water']]],
+  speed: ['Speed & power', [['Acceleration (0–10m)', '6 × 10m sprints', 'cat:speed'], ['Top speed', '4 × 30m flying sprints', 'cat:speed'], ['Explosive power', '3 × 5 box or broad jumps', 'cat:power'],
+    ['Leg strength', '3 × 8 squats or split squats', 'cat:str'], ['Repeat sprints', '6 × 40m sprints, 30s rest', 'cat:engine'], ['Change of direction', '6 × 5-10-5 shuttles', '']]],
+  move: ['Movement', [['Blindside runs', '2 blindside runs in a match, or spot 2 in your next film', ''], ['Runs in behind', '3 runs in behind in a match or session', ''], ['Timing of runs', 'Caught offside 1 time or less in a match', ''],
+    ['Checking to the ball', 'Check short then spin 5 times in a session', ''], ['Back-post runs', 'Attack the back post on 2 crosses in a match', ''], ['Creating space', 'Drag a defender away for a teammate 2 times (match or film)', '']]],
+  iq: ['Game IQ', [['Scanning', 'Check your shoulder before 5 first touches in a session', ''], ['Final-third decisions', 'Write down 3 final-third decisions from your next film', ''], ['Learning from pros', 'Watch 20 min of a pro in your position, note 2 things', ''],
+    ['Positioning', 'Spot 2 good and 2 bad positions in your film', ''], ['Tactics', 'Watch a full match and note both formations', ''], ['Position drills', 'Do 1 position-specific drill', 'cat:pos']]],
+  body: ['Recovery & diet', [['Sleep', 'Sleep 8 hours', 'sleep'], ['Mobility', 'Stretch 10+ min', 'mob'], ['Nutrition', 'Eat 3 proper meals', 'meals'],
+    ['Hydration', 'Drink 2 litres', 'water'], ['Injury prevention', '3 × 5 Nordics or Copenhagen planks', 'cat:prehab'], ['Rest', 'Planned rest day, no hard training', '']]],
+  drib: ['Dribbling at speed', [['Close control at speed', '5 full-speed cone-weave runs', 'cat:drib'], ['1v1 moves', '10 reps of your best move each side', 'cat:drib'], ['Weak foot', '5 min weak-foot-only dribbling', 'cat:weak'],
+    ['Change of pace', '6 slow-then-burst dribbles', ''], ['Ball mastery', '10 min ball mastery', 'cat:mast'], ['Beating a defender', 'Beat a defender 3 times in a match', '']]],
+  fin: ['Finishing', [['Placement', '10 placement finishes each foot', 'cat:fin'], ['Weak-foot finishing', '15 weak-foot shots', ''], ['First-time finishes', '10 first-time finishes off crosses', ''],
+    ['1v1 vs keeper', '8 one-v-one finishes', ''], ['Finishing when tired', '10 shots straight after sprints', ''], ['Composure', '10 penalties, count how many go in', '']]],
+  pass: ['Passing & vision', [['Short passing', '3 min wall passes, both feet', 'cat:pass'], ['Long passing', '10 long balls each foot', 'cat:pass'], ['Through balls', '10 through balls into a gate', ''],
+    ['Switching play', '10 switches of play', ''], ['Passing under pressure', '2 forward passes under pressure in a match', ''], ['Vision', 'Spot 3 passes you missed in your next film', '']]],
+  def: ['Defending', [['1v1 defending', '6 × 20s jockeying', ''], ['Tackling', 'Win 3 tackles in a match', ''], ['Interceptions', '2 interceptions in a match, or spot 2 in film', ''],
+    ['Recovery runs', '6 × 30m recovery sprints', ''], ['Positioning', 'Spot 2 positioning mistakes in your next film', ''], ['Pressing', 'Win the ball back within 5s, 2 times in a match', '']]],
+  aerial: ['Aerial & strength', [['Heading', '10 headed clearances or headers at goal', ''], ['Timing your jump', '10 jumps to head a ball at its highest point', ''], ['Upper body', '3 × 10 push-ups', ''],
+    ['Shielding', '3 × 1 min shielding the ball', ''], ['Core', '3 × 40s plank', 'cat:core'], ['Duels', 'Win 3 aerial duels in a match', '']]],
+  gk: ['Shot stopping', [['Set position', '3 × 8 shots from 12 yards', ''], ['Low dives', '8 low dives each side', ''], ['Reactions', '20 reaction saves off a wall', ''],
+    ['1v1s', '8 one-v-one saves', ''], ['Footwork', '5 min footwork ladder', 'cat:speed'], ['High catches', '10 high catches', '']]],
+  gkdist: ['Distribution & command', [['Throws', '10 throws to a target', ''], ['Kicking', '10 goal kicks to a target', ''], ['Playing out', '10 passes with your feet under pressure', ''],
+    ['Claiming crosses', 'Claim 10 crosses', ''], ['Organising', '5 clear shouts to your defence in a match', ''], ['Sweeping', '6 sprints off your line to a through ball', '']]],
+  mind: ['Mentality', [['Confidence', 'Write 1 thing you did well', 'diary'], ['Focus', 'Picture 3 good actions before you train', ''], ['Bouncing back', 'Note how you reacted to 2 mistakes in your next film', ''],
+    ['Discipline', 'Train on a day you don\'t feel like it', 'train'], ['Routine', 'Same warm-up routine before every session', ''], ['Talking', 'Talk to teammates 10 times in a session', '']]],
 };
+const PLAN_POS = {   // position: its 6 pillars
+  Winger: ['speed', 'move', 'iq', 'body', 'drib', 'fin'], Striker: ['fin', 'move', 'aerial', 'speed', 'iq', 'body'],
+  Midfielder: ['pass', 'iq', 'drib', 'def', 'speed', 'body'], 'Full-back': ['def', 'speed', 'pass', 'move', 'iq', 'body'],
+  'Centre-back': ['def', 'aerial', 'pass', 'iq', 'speed', 'body'], Goalkeeper: ['gk', 'gkdist', 'aerial', 'iq', 'body', 'mind'] };
+const POS_FROM_PROFILE = { Forward: 'Winger', Midfielder: 'Midfielder', Defender: 'Centre-back', Goalkeeper: 'Goalkeeper' };
+const SG = ['D', 'C', 'B', 'A'];            // your own grade for a skill (chart 1)
+const pillarSelf = pl => { const g = pl.acts.filter(a => a.sg != null); return g.length ? Math.round(g.reduce((x, a) => x + a.sg, 0) / g.length) : 0; };
 const plan = () => prefs.plan || null;
 const KIND_CATS = { Finishing: ['fin'], Technical: ['touch', 'mast', 'drib', 'weak', 'pass'], Body: ['speed', 'power', 'str', 'core', 'prehab', 'engine'], Position: ['pos'] };
 function autoDone(rule, d) {
@@ -5736,7 +5780,13 @@ function renderPlanCard() {
 }
 
 // ---------- the Plan tab ----------
-const planOpen = new Set();
+const planOpen = new Set(); let planChart = 'ohtani';
+function myGradesHTML(P) {                    // chart 1: your own A–D grade on every skill
+  return `<p class="pl-how">Your own honest grade on each skill. Change it any time. It doesn't touch the grades you earn on the Ohtani chart.</p>
+    <div class="pl-pillars">${P.pillars.map((pl, pi) => `<div class="pl-p open" style="--gc:${GRADE_COL[pillarSelf(pl)]}">
+      <div class="pl-ph">${gradeBadge(pillarSelf(pl))}<div><b>${esc(pl.name)}</b><small>Your grade · earned on the chart: ${GRADES[pl.grade]}</small></div></div>
+      <div class="mg-list">${pl.acts.map((a, ai) => `<div class="ps-gr1"><span>${esc(a.skill || a.n)}</span><span class="ps-abcd">${[3, 2, 1, 0].map(v => `<button class="${a.sg === v ? 'on' : ''}" style="--gc:${GRADE_COL[v]}" onclick="plan().pillars[${pi}].acts[${ai}].sg = ${v}; savePrefs(); renderPlan()">${SG[v]}</button>`).join('')}</span></div>`).join('')}</div></div>`).join('')}</div>`;
+}
 function renderPlan() {
   const el = $('#planIn'); if (!el) return;
   const P = plan();
@@ -5748,7 +5798,7 @@ function renderPlan() {
   const start = addDays(k, -((fromIso(k).getDay() + 6) % 7) - 77);   // Monday, 11 weeks ago
   const cells = [...Array(84)].map((_, i) => { const day = addDays(start, i), n = P.log[day] || 0; return `<i class="${day > k ? 'f' : ''}" style="${n ? `background:color-mix(in srgb,var(--good) ${Math.min(100, 25 + n * 15)}%,#1a1f26)` : ''}" title="${day}: ${n}"></i>`; }).join('');
   el.innerHTML = `
-    <div class="pl-head"><div><div class="view-title">My plan</div><div class="view-sub">${PLAN_STYLES[P.style].name} · ${planDaysLeft(P)} days left</div></div><button class="pl-edit" onclick="openPlanSetup(false)">Edit</button></div>
+    <div class="pl-head"><div><div class="view-title">My plan</div><div class="view-sub">${P.position ? esc(P.position) + ' · ' : ''}${PLAN_STYLES[P.style].name} · ${planDaysLeft(P)} days left</div></div><button class="pl-edit" onclick="openPlanSetup(false)">Edit</button></div>
     <div class="pl-chart">
       <div class="pl-goal"><small>GOAL</small><b>${esc(P.goal)}</b></div>
       ${P.pillars.map((pl, i) => { const a = (-90 + i * 60) * Math.PI / 180; return `<button class="pl-node" style="left:calc(50% + ${Math.round(Math.cos(a) * R)}px);top:calc(50% + ${Math.round(Math.sin(a) * R)}px);--gc:${GRADE_COL[pl.grade]};--p:${pillarPct(pl) * 100}%" onclick="planOpen.add(${i}); renderPlan(); document.getElementById('plp${i}').scrollIntoView({behavior:'smooth',block:'center'})"><i>${GRADES[pl.grade]}</i><small>${esc(pl.name)}</small></button>`; }).join('')}
@@ -5756,12 +5806,13 @@ function renderPlan() {
     <div class="pl-mast"><div><span>MASTERY</span><b>${got} / 24</b></div><div class="pl-bar"><i style="width:${got / 24 * 100}%"></i></div><small>Every pillar at S by ${fromIso(P.target).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small></div>
     <div class="pl-sec">Goals &amp; deadlines</div>
     ${goalsHTML()}
-    <div class="pl-sec">How it works</div>
+    <div class="seg pl-seg">${[['ohtani', 'Ohtani chart'], ['grades', 'My grades']].map(([kk, l]) => `<button class="${planChart === kk ? 'on' : ''}" onclick="planChart='${kk}'; renderPlan()">${l}</button>`).join('')}</div>
+    ${planChart === 'grades' ? myGradesHTML(P) : `
     <p class="pl-how">Tap an action when you've done it (once a day). <b>3 marks fill a block.</b> Fill all 6 and the pillar goes up a grade. Green dots mark themselves when you log.</p>
     <div class="pl-pillars">${P.pillars.map((pl, pi) => { const t = toNext(pl), open = planOpen.has(pi), today = pl.acts.filter(a => (a.days || []).includes(k)).length; return `<div class="pl-p ${open ? 'open' : ''}" id="plp${pi}" style="--gc:${GRADE_COL[pl.grade]}">
       <button class="pl-ph" onclick="planOpen.has(${pi}) ? planOpen.delete(${pi}) : planOpen.add(${pi}); renderPlan()">${gradeBadge(pl.grade)}<div><b>${esc(pl.name)}</b><small>${t ? `${t.have}/${t.need} marks to ${GRADES[pl.grade + 1]}` : 'Mastered'}${today ? ` · ${today} today` : ''}</small><span class="pl-bar"><i style="width:${pillarPct(pl) * 100}%"></i></span></div><em>›</em></button>
       ${open ? `<div class="pl-blocks">${pl.acts.map((a, ai) => { const done = (a.days || []).includes(k), full = (a.marks || 0) >= MARKS_TO_FILL; return `<button class="pl-b ${full ? 'full' : ''} ${done ? 'today' : ''}" onclick="tapAct(${pi}, ${ai})">
-        <span class="pl-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}</span><b>${esc(a.n)}</b><small>${done ? 'Done today ✓' : full ? 'Block full' : a.auto ? '<i class="pl-auto"></i>Marks itself' : 'Tap when done'}</small></button>`; }).join('')}</div>` : ''}</div>`; }).join('')}</div>
+        <span class="pl-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}</span>${a.skill && a.skill !== a.n ? `<em class="pl-sk">${esc(a.skill)}</em>` : ''}<b>${esc(a.n)}</b><small>${done ? 'Done today ✓' : full ? 'Block full' : a.auto ? '<i class="pl-auto"></i>Marks itself' : 'Tap when done'}</small></button>`; }).join('')}</div>` : ''}</div>`; }).join('')}</div>`}
     <div class="pl-sec">Last 12 weeks</div>
     <div class="pl-heat">${cells}</div>
     <div style="height:110px"></div>`;
@@ -5781,30 +5832,34 @@ function showPlanUp() {
 
 // ---------- setting up / editing the plan ----------
 let ps = null, sceneT = [];
-function pillarFromLib(key) { const [name, acts] = PILLAR_LIB[key]; return { name, grade: 0, acts: acts.map(([n, auto]) => ({ n, auto, marks: 0, days: [] })) }; }
+function pillarFromLib(key) { const [name, acts] = PILLAR_LIB[key]; return { name, grade: 0, fresh: true, acts: acts.map(([skill, n, auto]) => ({ skill, n, auto, sg: null, marks: 0, days: [] })) }; }
 function openPlanSetup(fresh) {
   $('#prof').classList.remove('show');
   const P = plan();
-  ps = P && !fresh ? { step: 'pick', edit: true, style: P.style, goal: P.goal, target: P.target, pillars: JSON.parse(JSON.stringify(P.pillars)), openP: null }
-    : { step: 'intro', edit: false, style: null, goal: '', target: defaultTarget(), pillars: [], openP: null };
+  const pos0 = (P && P.position) || POS_FROM_PROFILE[(me() || {}).position] || 'Winger';
+  ps = P && !fresh ? { step: 'pos', edit: true, position: pos0, style: P.style, goal: P.goal, target: P.target, pillars: JSON.parse(JSON.stringify(P.pillars)), openP: null, openG: 0 }
+    : { step: 'intro', edit: false, position: pos0, style: null, goal: '', target: defaultTarget(), pillars: [], openP: null, openG: 0 };
   renderPlanSetup(); $('#planSet').classList.add('open'); localStorage.removeItem('form.planAsk');
 }
 function closePlanSetup() { sceneT.forEach(clearTimeout); $('#planSet').classList.remove('open'); ps = null; }
 function psPick(style) {
-  const changed = ps.style !== style;
   ps.style = style;
-  if (changed || !ps.pillars.length) {
-    if (ps.edit && plan()) { ps.pillars = PLAN_STYLES[style].pillars.map(pillarFromLib); }
-    else ps.pillars = PLAN_STYLES[style].pillars.map(pillarFromLib);
-    if (!ps.goal || Object.values(PLAN_STYLES).some(s => s.goal === ps.goal)) ps.goal = PLAN_STYLES[style].goal;
-  }
+  if (!ps.pillars.length) ps.pillars = PLAN_POS[ps.position].map(pillarFromLib);
+  if (!ps.goal || Object.values(PLAN_STYLES).some(s => s.goal === ps.goal)) ps.goal = PLAN_STYLES[style].goal;
   ps.step = ps.edit ? 'goal' : 'scene'; renderPlanSetup();
+}
+function psPos(pos) {
+  const go = () => { ps.position = pos; ps.pillars = PLAN_POS[pos].map(pillarFromLib); ps.step = 'pick'; renderPlanSetup(); };
+  if (ps.edit && pos !== ps.position) return askConfirm(`Switch to ${pos}?`, 'Your pillars change to the ones for this position and start again from your own grades.', 'Switch', go);
+  if (ps.edit) { ps.step = 'pick'; return renderPlanSetup(); }
+  go();
 }
 function psCap() {                               // keep what's typed before re-drawing
   const g = document.getElementById('psGoal'); if (g) ps.goal = g.value;
   const t = document.getElementById('psDate'); if (t && t.value) ps.target = t.value;
   document.querySelectorAll('[data-pn]').forEach(i => ps.pillars[+i.dataset.pn].name = i.value);
   document.querySelectorAll('[data-an]').forEach(i => { const [p, a] = i.dataset.an.split('.'); ps.pillars[+p].acts[+a].n = i.value; });
+  document.querySelectorAll('[data-sk]').forEach(i => { const [p, a] = i.dataset.sk.split('.'); ps.pillars[+p].acts[+a].skill = i.value; });
 }
 function psGo(step) { psCap(); ps.step = step; renderPlanSetup(); $('#planSet').scrollTop = 0; }
 function renderPlanSetup() {
@@ -5812,16 +5867,20 @@ function renderPlanSetup() {
   const top = (back, title) => `<div class="ps-top">${back ? `<button onclick="psGo('${back}')">‹</button>` : '<span></span>'}<span>${title}</span><button onclick="closePlanSetup()${ps.edit ? '' : "; prefs.planSkip = true; savePrefs(); renderPlanCard()"}">${ps.edit ? 'Cancel' : 'Later'}</button></div>`;
   if (ps.step === 'intro') {
     el.innerHTML = `<div class="ps-scene short"><p style="animation-delay:.2s">Every great player had a plan.</p><p style="animation-delay:1.4s"><b>Pick yours.</b></p></div>`;
-    sceneT.push(setTimeout(() => { if (ps && ps.step === 'intro') psGo('pick'); }, 2800));
-    el.onclick = () => { if (ps && ps.step === 'intro') psGo('pick'); };
+    sceneT.push(setTimeout(() => { if (ps && ps.step === 'intro') psGo('pos'); }, 2800));
+    el.onclick = () => { if (ps && ps.step === 'intro') psGo('pos'); };
     return;
   }
   el.onclick = null;
+  if (ps.step === 'pos') {
+    el.innerHTML = `${top(null, ps.edit ? 'Edit plan' : 'Step 1 of 5')}<h2 class="ps-h">What's your position?</h2><p class="ps-p">Your 6 pillars are picked for it.</p>
+      <div class="ps-picks">${Object.entries(PLAN_POS).map(([k, ks]) => `<button class="ps-pick ${ps.position === k ? 'on' : ''}" onclick="psPos('${k}')"><b>${k}</b><span>${ks.map(x => PILLAR_LIB[x][0]).join(' · ')}</span></button>`).join('')}</div>`;
+    return;
+  }
   if (ps.step === 'pick') {
-    el.innerHTML = `${top(null, ps.edit ? 'Edit plan' : 'Step 1 of 4')}<h2 class="ps-h">Pick your plan</h2>
-      <div class="ps-picks">${Object.entries(PLAN_STYLES).map(([k, s]) => `<button class="ps-pick ${ps.style === k ? 'on' : ''}" onclick="psPick('${k}')"><b>${s.name}</b><small>${s.tag}</small>
-        <span>${s.pillars.map(x => PILLAR_LIB[x][0]).join(' · ')}</span></button>`).join('')}</div>
-      ${ps.edit ? `<p class="ps-fine">Picking a different plan swaps in its pillars and starts them at D. Your goal stays.</p>
+    el.innerHTML = `${top('pos', ps.edit ? 'Edit plan' : 'Step 2 of 5')}<h2 class="ps-h">Pick your plan</h2>
+      <div class="ps-picks">${Object.entries(PLAN_STYLES).map(([k, s]) => `<button class="ps-pick ${ps.style === k ? 'on' : ''}" onclick="psPick('${k}')"><b>${s.name}</b><small>${s.tag}</small></button>`).join('')}</div>
+      ${ps.edit ? `<p class="ps-fine">This changes the intro and the plan's name. Your pillars, grades and marks stay.</p>
         <button class="ps-link" onclick="ps.step='scene'; renderPlanSetup()">Watch the intro again</button>
         <button class="ps-link danger" onclick="askConfirm('Delete your plan?', 'Your pillars, grades and marks are removed.', 'Delete', () => { delete prefs.plan; savePrefs(); closePlanSetup(); renderPlan(); renderPlanCard(); })">Delete my plan</button>` : ''}`;
     return;
@@ -5841,30 +5900,38 @@ function renderPlanSetup() {
     return;
   }
   if (ps.step === 'goal') {
-    el.innerHTML = `${top('pick', ps.edit ? 'Edit plan' : 'Step 2 of 4')}<h2 class="ps-h">Your goal</h2><p class="ps-p">One thing in the middle of your chart. Make it big.</p>
+    el.innerHTML = `${top('pick', ps.edit ? 'Edit plan' : 'Step 3 of 5')}<h2 class="ps-h">Your goal</h2><p class="ps-p">One thing in the middle of your chart. Make it big.</p>
       <input class="ff-name" id="psGoal" maxlength="60" value="${esc(ps.goal)}" placeholder="e.g. Start for my school team">
       <div class="label">MASTER EVERYTHING BY</div><input type="date" class="ff-name" id="psDate" value="${ps.target}">
       <button class="go" onclick="psCap(); if (!ps.goal.trim()) return showToast('Write your goal'); psGo('pillars')">Next</button>`;
     return;
   }
   if (ps.step === 'pillars') {
-    el.innerHTML = `${top('goal', ps.edit ? 'Edit plan' : 'Step 3 of 4')}<h2 class="ps-h">Your 6 pillars</h2><p class="ps-p">FORM picked these. Rename any pillar, or open one to change its 6 actions.</p>
-      <div class="ps-pl">${ps.pillars.map((pl, pi) => `<div class="ps-pi ${ps.openP === pi ? 'open' : ''}"><div class="ps-pr"><span>${pi + 1}</span><input data-pn="${pi}" value="${esc(pl.name)}" maxlength="24"><button onclick="psCap(); ps.openP = ps.openP === ${pi} ? null : ${pi}; renderPlanSetup()">${ps.openP === pi ? 'Done' : '6 actions ›'}</button></div>
-        ${ps.openP === pi ? `<div class="ps-acts">${pl.acts.map((a, ai) => `<label><i>${ai + 1}</i><input data-an="${pi}.${ai}" value="${esc(a.n)}" maxlength="34">${a.auto ? '<em title="Marks itself when you log">auto</em>' : FEELING.test(a.n) ? '<em class="vg" title="A feeling is hard to check. Make it something you do.">vague?</em>' : ''}</label>`).join('')}</div>` : ''}</div>`).join('')}</div>
+    el.innerHTML = `${top('goal', ps.edit ? 'Edit plan' : 'Step 4 of 5')}<h2 class="ps-h">Your 6 pillars</h2><p class="ps-p">Picked for a ${esc(ps.position.toLowerCase())}. Each pillar has 6 skills. Each skill has an action you can check off, like "2 blindside runs in a match".</p>
+      <div class="ps-pl">${ps.pillars.map((pl, pi) => `<div class="ps-pi ${ps.openP === pi ? 'open' : ''}"><div class="ps-pr"><span>${pi + 1}</span><input data-pn="${pi}" value="${esc(pl.name)}" maxlength="24"><button onclick="psCap(); ps.openP = ps.openP === ${pi} ? null : ${pi}; renderPlanSetup()">${ps.openP === pi ? 'Done' : '6 skills ›'}</button></div>
+        ${ps.openP === pi ? `<div class="ps-acts">${pl.acts.map((a, ai) => `<div class="ps-sk"><i>${ai + 1}</i><div><input class="sk" data-sk="${pi}.${ai}" value="${esc(a.skill || a.n)}" maxlength="30" placeholder="Skill"><input data-an="${pi}.${ai}" value="${esc(a.n)}" maxlength="60" placeholder="Action you can check off">${a.auto ? '<em title="Marks itself when you log">marks itself</em>' : FEELING.test(a.n) ? '<em class="vg" title="A feeling is hard to check. Make it something you do.">vague? make it a number</em>' : ''}</div></div>`).join('')}</div>` : ''}</div>`).join('')}</div>
       <button class="go" onclick="psCap(); if (ps.pillars.some(p => !p.name.trim())) return showToast('Every pillar needs a name'); psGo('grade')">Next</button>`;
     return;
   }
   if (ps.step === 'grade') {
-    el.innerHTML = `${top('pillars', ps.edit ? 'Edit plan' : 'Step 4 of 4')}<h2 class="ps-h">Grade yourself</h2><p class="ps-p">Be honest. S is the top. You'll work up from here.</p>
-      <div class="ps-gr">${ps.pillars.map((pl, pi) => `<div><b>${esc(pl.name)}</b><span>${GRADES.slice(0, 4).map((g, gi) => `<button class="${pl.grade === gi ? 'on' : ''}" style="--gc:${GRADE_COL[gi]}" onclick="ps.pillars[${pi}].grade = ${gi}; renderPlanSetup()">${g}</button>`).join('')}</span></div>`).join('')}</div>
+    el.innerHTML = `${top('pillars', ps.edit ? 'Edit plan' : 'Step 5 of 5')}<h2 class="ps-h">Grade yourself</h2><p class="ps-p">Chart 1 is your own honest grade, A to D, on every skill. Your Ohtani chart starts from it.</p>
+      <div class="ps-gs">${ps.pillars.map((pl, pi) => { const open = ps.openG === pi, n = pl.acts.filter(a => a.sg != null).length; return `<div class="ps-gp ${open ? 'open' : ''}">
+        <button class="ps-gh" onclick="ps.openG = ps.openG === ${pi} ? -1 : ${pi}; renderPlanSetup()">${gradeBadge(pillarSelf(pl))}<div><b>${esc(pl.name)}</b><small>${n}/6 graded</small></div><em>›</em></button>
+        ${open ? pl.acts.map((a, ai) => `<div class="ps-gr1"><span>${esc(a.skill || a.n)}</span><span class="ps-abcd">${[3, 2, 1, 0].map(v => `<button class="${a.sg === v ? 'on' : ''}" style="--gc:${GRADE_COL[v]}" onclick="psGrade(${pi}, ${ai}, ${v})">${SG[v]}</button>`).join('')}</span></div>`).join('') : ''}</div>`; }).join('')}</div>
       <button class="go" onclick="savePlan()">${ps.edit ? 'Save plan' : 'Start my plan'}</button>`;
   }
+}
+function psGrade(pi, ai, v) {
+  const pl = ps.pillars[pi]; pl.acts[ai].sg = v;
+  if (pl.acts.every(a => a.sg != null) && pi === ps.openG && pi < ps.pillars.length - 1) ps.openG = pi + 1;   // next pillar opens by itself
+  renderPlanSetup();
 }
 function savePlan() {
   psCap();
   const old = plan();
-  prefs.plan = { style: ps.style, goal: ps.goal.trim(), target: ps.target || defaultTarget(), created: old ? old.created : todayKey(), log: old ? old.log : {},
-    pillars: ps.pillars.map(pl => ({ name: pl.name.trim(), grade: pl.grade, acts: pl.acts.map(a => ({ n: a.n.trim() || 'Action', auto: a.auto || '', marks: a.marks || 0, days: a.days || [] })) })) };
+  prefs.plan = { style: ps.style, position: ps.position, goal: ps.goal.trim(), target: ps.target || defaultTarget(), created: old ? old.created : todayKey(), log: old ? old.log : {}, goals: old ? old.goals || [] : [],
+    pillars: ps.pillars.map(pl => ({ name: pl.name.trim(), grade: pl.fresh ? pillarSelf(pl) : pl.grade,
+      acts: pl.acts.map(a => ({ skill: (a.skill || '').trim() || a.n.trim(), n: a.n.trim() || 'Action', auto: a.auto || '', sg: a.sg ?? null, marks: a.marks || 0, days: a.days || [] })) })) };
   savePrefs(); closePlanSetup(); renderPlanCard(); renderPlan();
   showView('plan'); showToast(old ? '✓ Plan saved' : '✓ Your plan is live. Go get your first marks');
 }
@@ -5883,10 +5950,10 @@ const GOAL_IDEAS = [
   { title: 'Finishing conversion', type: 'number', start: 20, target: 35, unit: '%', pillarKey: 'fin' },
   { title: '30m sprint time', type: 'number', start: 4.3, target: 4.0, unit: 's', pillarKey: 'speed' },
   { title: 'Finishing sessions', type: 'count', target: 60, unit: 'sessions', auto: 'cat:fin', pillarKey: 'fin' },
-  { title: 'Ball mastery sessions', type: 'count', target: 120, unit: 'sessions', auto: 'cat:mast', pillarKey: 'touch' },
-  { title: 'Juggling record', type: 'number', start: 50, target: 200, unit: 'touches', pillarKey: 'touch' },
+  { title: 'Ball mastery sessions', type: 'count', target: 120, unit: 'sessions', auto: 'cat:mast', pillarKey: 'drib' },
+  { title: 'Juggling record', type: 'number', start: 50, target: 200, unit: 'touches', pillarKey: 'drib' },
   { title: 'Prehab sessions', type: 'count', target: 50, unit: 'sessions', auto: 'cat:prehab', pillarKey: 'body' },
-  { title: 'Sign for a competitive team', type: 'milestone', pillarKey: 'brain' },
+  { title: 'Sign for a competitive team', type: 'milestone', pillarKey: 'iq' },
   { title: 'New highlight reel uploaded', type: 'milestone', pillarKey: 'mind' },
 ];
 const seasonEnd = () => { const t = new Date(); return (t.getMonth() >= 5 ? t.getFullYear() + 1 : t.getFullYear()) + '-06-30'; };
@@ -5937,10 +6004,10 @@ function goalSuggest(t) {                      // turn a vague goal into one wit
   if (/strong|gym|squat|lift|muscle/.test(s)) out.push({ title: 'Squat (5 reps)', type: 'number', start: 60, target: 90, unit: 'kg', pillarKey: 'speed' });
   if (/injur|hamstring|acl|knee|prehab|rehab|body/.test(s)) out.push(GOAL_IDEAS[5]);
   if (/sleep|rest|tired/.test(s)) out.push({ title: 'Nights with 8h sleep', type: 'count', target: 120, unit: 'nights', auto: 'sleep', pillarKey: 'body' });
-  if (/sav|money|cash|\$|£|trip|paycheck|earn/.test(s)) out.push({ title: 'Savings', type: 'number', start: 0, target: 2000, unit: '$', pillarKey: 'luck' });
+  if (/sav|money|cash|\$|£|trip|paycheck|earn/.test(s)) out.push({ title: 'Savings', type: 'number', start: 0, target: 2000, unit: '$', pillarKey: 'mind' });
   if (/confiden|believe|positiv|mindset|mental/.test(s)) out.push({ title: 'Write 1 thing I did well', type: 'count', target: 100, unit: 'days', auto: 'diary', pillarKey: 'mind' });
   if (/focus|motivat|disciplin|consisten|hungr/.test(s)) out.push({ title: 'Training sessions', type: 'count', target: 100, unit: 'sessions', auto: 'train', pillarKey: 'mind' });
-  if (/watch|study|iq|tactic|brain|decision/.test(s)) out.push({ title: 'Full matches watched with notes', type: 'count', target: 24, unit: 'matches', pillarKey: 'brain' });
+  if (/watch|study|iq|tactic|brain|decision/.test(s)) out.push({ title: 'Full matches watched with notes', type: 'count', target: 24, unit: 'matches', pillarKey: 'iq' });
   if (!out.length) out.push(GOAL_IDEAS[2], GOAL_IDEAS[1]);
   return out.filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
 }
