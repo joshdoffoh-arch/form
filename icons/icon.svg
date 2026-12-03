@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0a0c0f"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="#1d2128" stroke-width="90"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="#2ee6a6" stroke-width="90" stroke-linecap="round"
+          stroke-dasharray="2073" stroke-dashoffset="480" transform="rotate(-90 512 512)"/>
+  <text x="512" y="590" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="230" fill="#f2f4f7">F</text>
+</svg>
