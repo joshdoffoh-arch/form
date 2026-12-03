@@ -73,6 +73,35 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;min-width:0}
 .tile > div{min-width:0}
+.tile{position:relative}
+.w-tag{position:absolute;top:8px;right:10px;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--muted)}
+.tile.w-done,.tile.w-rest{border-color:color-mix(in srgb,var(--wc) 55%,var(--line));background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--wc) 16%,transparent),transparent 65%),var(--card);box-shadow:0 0 22px color-mix(in srgb,var(--wc) 14%,transparent)}
+.tile.w-done .w-tag,.tile.w-rest .w-tag{color:var(--wc)}
+.tile.w-miss{opacity:.42;filter:saturate(.35)}
+.tile.w-miss .w-tag{color:var(--low)}
+.tile.w-part{opacity:.8}
+.dw{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0 12px}
+.dw-top{display:flex;justify-content:space-between;align-items:baseline}
+.dw-top span{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted)}
+.dw-top b{font-size:15px}
+.dw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dw-chips i{font-style:normal;font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;background:var(--card2);color:var(--muted)}
+.dw-chips i.s-done,.dw-chips i.s-rest{background:color-mix(in srgb,var(--wc) 18%,var(--card2));color:var(--wc)}
+.dw-chips i.s-miss{text-decoration:line-through;opacity:.6}
+.dw p{font-size:12.5px;color:var(--muted);margin:9px 0 0;line-height:1.4}
+.yw .yw-score{font-size:54px;font-weight:800;letter-spacing:-1.5px;margin:6px 0 0}
+.yw .yw-score span{font-size:22px}
+.yw-sum{display:block;font-size:17px;margin-bottom:14px}
+.yw-list{display:flex;flex-direction:column;gap:6px;text-align:left;margin-bottom:12px}
+.yw-list div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--card2)}
+.yw-list i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:12px;background:#2a3038;color:var(--muted)}
+.yw-list b{flex:1;font-size:14px}
+.yw-list span{font-size:12px;color:var(--muted);font-weight:700}
+.yw-list .s-done,.yw-list .s-rest{background:color-mix(in srgb,var(--wc) 14%,var(--card2))}
+.yw-list .s-done i,.yw-list .s-rest i{background:var(--wc);color:#06140d}
+.yw-list .s-done span,.yw-list .s-rest span{color:var(--wc)}
+.yw-list .s-miss{opacity:.55}
+.yw .text-link{margin-top:10px}
 .tile .t-name{font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
 .tile .t-val{font-size:18px;font-weight:700;margin-top:2px;white-space:nowrap}
 .tile .t-val small{font-size:12px;color:var(--muted);font-weight:600}
@@ -1652,6 +1681,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
       </div>
     </div>
     <div class="streak" id="streak"></div>
+    <div id="dayWrap"></div>
     <div id="capNote"></div>
     <div id="injBanner"></div>
     <div id="recap"></div>
@@ -2465,12 +2495,14 @@ function renderToday() {
 
   // one tile per category; tapping a tile opens only that category's panel
   // four equal tiles in a 2×2 grid
+  const past = sel < todayKey(), wst = past ? Object.fromEntries(dayStatus(sel).map(x => [x.key, x])) : {};
   $('#tiles').innerHTML = catsFor(sel).map(c => `
-    <button class="tile" onclick="openSheet('${c.key}')">${ring(46, 6, p[c.key], c.color)}
+    <button class="tile ${past ? 'w-' + wst[c.key].state : ''}" style="--wc:${c.color}" onclick="openSheet('${c.key}')">${past ? `<span class="w-tag">${wst[c.key].tag}</span>` : ''}${ring(46, 6, p[c.key], c.color)}
       <div><div class="t-name">${c.name}</div><div class="t-val">${catValue(c.key, d, p)}</div>
       ${c.key === 'sleep' && sp.total ? `<span class="pen">−${sp.total}% today</span>` : ''}</div></button>`).join('');
 
   renderDiaryCard(d);
+  renderDayWrap(d, s);
   renderPlanCard();
   renderExtras(d);   // Monday recap
   renderVideos();    // this day's videos (from this device)
@@ -5775,11 +5807,61 @@ function savePlan() {
 }
 function maybePlanSetup() { if (localStorage.getItem('form.planAsk') === '1' && !plan()) setTimeout(() => openPlanSetup(true), 500); }
 
+/* ---------- DAY WRAPPED: once a day is over, show plainly what you did and didn't do ----------
+   On a past day the tiles you completed light up and the ones you missed go dim. A short line under
+   the ring sums it up. The first time you open the app on a new day, yesterday's wrap pops up once. */
+function dayStatus(k) {
+  const d = getDay(k), p = parts(d, k);
+  return catsFor(k).map(c => {
+    let state = p[c.key] >= 0.999 ? 'done' : p[c.key] > 0 ? 'part' : 'miss';
+    if (c.key === 'train' && p.mode === 'rest') state = 'rest';
+    if (c.key === 'sleep' && !d.sleepSet) state = 'miss';
+    const tag = { done: '✓ Done', part: 'Half done', miss: 'Not done', rest: 'Rest day' }[state];
+    return { key: c.key, name: c.name, color: c.color, state, tag };
+  });
+}
+function dayFacts(k) {                         // the short "what you did" line
+  const d = getDay(k), p = parts(d, k), out = [];
+  const tr = d.entries.filter(e => e.cat === 'train');
+  if (tr.length) out.push(tr.length === 1 ? tr[0].type : `${tr.length} sessions`);
+  if (p.recMin) out.push(`${p.recMin} min recovery`);
+  if (p.meals) out.push(`${p.meals} meal${p.meals > 1 ? 's' : ''}`);
+  if (d.sleepSet) out.push(`${d.sleep}h sleep`);
+  const P = plan(), m = P && P.log[k]; if (m) out.push(`${m} plan mark${m > 1 ? 's' : ''}`);
+  if ((d.journal || '').trim()) out.push('wrote a note');
+  return out;
+}
+function renderDayWrap(d, s) {
+  const el = $('#dayWrap'); if (!el) return;
+  if (sel >= todayKey() || !hasData(d)) { el.innerHTML = ''; return; }
+  const st = dayStatus(sel), done = st.filter(x => x.state === 'done' || x.state === 'rest').length, facts = dayFacts(sel);
+  el.innerHTML = `<div class="dw"><div class="dw-top"><span>DAY WRAPPED</span><b>You did ${done} of ${st.length}</b></div>
+    <div class="dw-chips">${st.map(x => `<i class="s-${x.state}" style="--wc:${x.color}">${x.state === 'done' || x.state === 'rest' ? '✓' : x.state === 'part' ? '½' : '✕'} ${x.name}</i>`).join('')}</div>
+    ${facts.length ? `<p>${esc(facts.join(' · '))}</p>` : ''}</div>`;
+}
+function maybeYesterdayWrap() {                 // once per day, on first open
+  const k = todayKey(), y = addDays(k, -1);
+  if (localStorage.getItem('form.wrapSeen') === k) return;
+  localStorage.setItem('form.wrapSeen', k);
+  if (!me() || !hasData(getDay(y)) || $('#planSet').classList.contains('open')) return;
+  const st = dayStatus(y), sc = score(getDay(y), y), facts = dayFacts(y), done = st.filter(x => x.state === 'done' || x.state === 'rest').length;
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card yw"><small>YESTERDAY, WRAPPED</small>
+    <div class="yw-score" style="color:${color(sc)}">${sc}<span>%</span></div><b class="yw-sum">You did ${done} of ${st.length}</b>
+    <div class="yw-list">${st.map(x => `<div class="s-${x.state}" style="--wc:${x.color}"><i>${x.state === 'done' || x.state === 'rest' ? '✓' : x.state === 'part' ? '½' : '✕'}</i><b>${x.name}</b><span>${x.tag.replace('✓ ', '')}</span></div>`).join('')}</div>
+    ${facts.length ? `<p>${esc(facts.join(' · '))}</p>` : '<p></p>'}
+    <button class="go" onclick="$('#planUp').classList.remove('open')">New day, let's go</button>
+    <button class="text-link" onclick="$('#planUp').classList.remove('open'); sel = '${y}'; showView('today'); renderAll()">See yesterday</button></div>`;
+  setTimeout(() => box.classList.add('open'), 600);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(maybeYesterdayWrap, 800); });
+
 // START: draw the app, then sign-in if needed (runs last, after everything above is defined)
 renderAll();
 renderHeaderAvatar();
 timerUI();   // a recovery timer left running keeps going after reopening the app
 authGate();
+setTimeout(maybeYesterdayWrap, 1200);   // yesterday's wrap, once a day
 
 // Register the service worker (offline support). Only works over https, not file://
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
