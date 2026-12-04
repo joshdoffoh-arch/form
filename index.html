@@ -1477,6 +1477,20 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .rt-b em{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--good)}
 .rt-b b{display:block;font-size:14px;line-height:1.3}
 .rt-b small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.ar-plan{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;padding:0 12px 10px;background:none;border:none;text-align:left}
+.ar-plan span{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--good);text-transform:uppercase;margin-right:2px}
+.ar-plan i{font-style:normal;font-size:11.5px;font-weight:700;color:#c3c9d2;background:var(--card2);border-radius:10px;padding:3px 8px}
+.wz-plan{display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:16px;border:1px solid color-mix(in srgb,var(--good) 45%,var(--line));background:none;color:var(--good);font-weight:800;font-size:14px}
+.ob-pips{display:flex;align-items:center;justify-content:center;gap:5px;margin:-4px 0 14px}
+.ob-pips i{width:22px;height:6px;border-radius:3px;background:#2a3038}.ob-pips i.on{background:var(--good)}
+.ob-pips span{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:6px}
+.ob-h{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:16px 0 8px;text-align:left}
+.ob-list{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto}
+.ob-list button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);text-align:left}
+.ob-list button>div{flex:1;min-width:0}.ob-list b{display:block;font-size:14px}.ob-list small{font-size:11.5px;color:var(--muted)}
+.ob-list button span{font-size:12px;font-weight:800;color:var(--good)}
+.ob-list button:disabled{opacity:.55}.ob-list button.on{border-color:var(--good)}
+.ob-none{font-size:13px;color:var(--muted)}
 .rt-in{margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box}
 .pl-sec{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:20px 2px 8px}
 .pl-how{font-size:13px;color:var(--muted);line-height:1.45;margin:0 2px 10px}
@@ -3910,6 +3924,7 @@ function renderWiz() {
       <div class="dots">${[...Array(steps)].map((_, i) => `<i class="${i < w.step ? 'on' : ''}"></i>`).join('')}</div></div>
     <div class="wz-body ${wizAnim}">${body}</div>
     ${w.step === 1 ? '' : `<button class="go wz-next" id="${last ? 'wzSave' : 'wzNextBtn'}" ${last && checkFuture() ? 'disabled' : ''} onclick="${last ? 'wizSave()' : 'wizNext()'}">${last ? (w.editId ? 'Save changes' : 'Save') : 'Next'}</button>`}
+    ${w.editId && w.step === 2 && ['train', 'rehab'].includes(w.cat) && plan() ? `<button class="wz-plan" onclick="sendEntryToPlan('${w.editId}')">Send this session to my plan</button>` : ''}
     ${w.editId && w.step === 2 ? `<button class="wz-del" onclick="removeEntry('${w.editId}', true) && (wiz = null, renderSheet())">Delete entry</button>` : ''}`;
   wizAnim = '';
   return html;
@@ -3930,7 +3945,7 @@ function entryCards(d, cat) {
       <span class="ar-name"><b>${esc(e.type)}</b><small>${sub}</small></span>
       <span class="ar-time">${e.t != null ? `<b>${fmtTime(e.t)}</b>${e.min ? `<b>${fmtTime((e.t + e.min) % 1440)}</b>` : ''}` : '<b>—</b>'}</span>
       ${cat === 'train' ? `<span class="ar-meter">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= bars ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-    </button><label class="am-plus" aria-label="Attach a photo or video"><input type="file" accept="image/*,video/*" multiple onchange="addVideos(this.files, '${e.id}'); this.value=''">+</label><div class="ar-media" data-e="${e.id}">${entryMediaHTML(e.id)}</div></div>`; }).join('')}</div>`;
+    </button><label class="am-plus" aria-label="Attach a photo or video"><input type="file" accept="image/*,video/*" multiple onchange="addVideos(this.files, '${e.id}'); this.value=''">+</label>${planLinksHTML(e)}<div class="ar-media" data-e="${e.id}">${entryMediaHTML(e.id)}</div></div>`; }).join('')}</div>`;
 }
 /* ---------- FOOD JOURNAL (Fuel → Details) ----------
    day.foods = [{ id, name, meal, t, g, kcal, p, c, f }]. Adding a food also ticks off its meal,
@@ -5806,6 +5821,7 @@ function planAuto() {                          // tick off actions your logs alr
 function tapAct(pi, ai) {
   const P = plan(), k = todayKey(), a = P.pillars[pi].acts[ai];
   if (a.kind === 'test') return openTestLog(pi, ai);
+  return openBlock(pi, ai);
   markAct(pi, ai, k, !(a.days || []).includes(k));
   savePrefs(); renderPlan(); renderPlanCard(); showPlanUp();
 }
@@ -5976,10 +5992,50 @@ function saveRoute() {
     } else { markAct(pi, ai, r.day, true); marks++; }
   }
   const d = db[r.day], e = d && d.entries.find(x => x.id === r.id);
-  if (e) { e.plan = Object.keys(r.pick); save(); }
+  if (e) { e.plan = [...new Set([...(e.plan || []), ...Object.keys(r.pick)])]; save(); }
   savePrefs(); $('#planSet').classList.remove('open'); route = null; renderPlan(); renderPlanCard();
   showToast(marks ? `✓ +${marks} plan mark${marks > 1 ? 's' : ''}${missed ? ` · ${missed} target not hit yet` : ''}` : 'Saved · target not hit yet');
   setTimeout(showPlanUp, 400);
+}
+
+/* ---------- MATCH A SESSION TO A BLOCK ---------- */
+function recentSessions(days = 7) {             // train + rehab sessions, newest first
+  const out = [];
+  for (let i = 0; i < days; i++) { const k = addDays(todayKey(), -i), d = db[k]; if (!d) continue;
+    d.entries.filter(e => e.cat === 'train' || e.cat === 'rehab').sort((a, b) => (b.t ?? 0) - (a.t ?? 0)).forEach(e => out.push({ k, e })); }
+  return out;
+}
+function actName(key) { const P = plan(); if (!P) return ''; const [pi, ai] = key.split('.').map(Number), a = P.pillars[pi] && P.pillars[pi].acts[ai]; return a ? a.skill || a.n : ''; }
+function planLinksHTML(e) {
+  if (!plan() || !(e.plan || []).length) return '';
+  const names = e.plan.map(actName).filter(Boolean); if (!names.length) return '';
+  return `<button class="ar-plan" onclick="sendEntryToPlan('${e.id}')"><span>Plan</span>${names.map(n => `<i>${esc(n)}</i>`).join('')}</button>`;
+}
+function sendEntryToPlan(id) {
+  for (const k in db) { const e = (db[k].entries || []).find(x => x.id === id); if (e) { wiz = null; closeSheet(); return askPlanRoute(e, k); } }
+}
+function openBlock(pi, ai) {
+  const P = plan(), a = P.pillars[pi].acts[ai], k = todayKey(), done = (a.days || []).includes(k), key = pi + '.' + ai;
+  const list = recentSessions(7), whenTxt = d => d === todayKey() ? 'Today' : noteDate(d);
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card tl"><small>${esc((a.skill || P.pillars[pi].name).toUpperCase())}</small><b class="tl-n">${esc(a.n)}</b>
+    <div class="ob-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}<span>${a.marks || 0}/3 marks</span></div>
+    ${done ? `<button class="go tr-go off" onclick="markAct(${pi}, ${ai}, '${k}', false); savePrefs(); $('#planUp').classList.remove('open'); renderPlan(); renderPlanCard()">✓ Done today · take it back</button>`
+      : `<button class="go" onclick="$('#planUp').classList.remove('open'); markAct(${pi}, ${ai}, '${k}', true); savePrefs(); renderPlan(); renderPlanCard(); showPlanUp()">✓ Done today</button>`}
+    <div class="ob-h">Or match a session</div>
+    ${list.length ? `<div class="ob-list">${list.slice(0, 8).map(({ k: d, e }) => { const linked = (e.plan || []).includes(key), dayDone = (a.days || []).includes(d);
+      return `<button class="${linked ? 'on' : ''}" ${linked ? 'disabled' : ''} onclick="matchSession(${pi}, ${ai}, '${d}', '${e.id}')"><div><b>${esc(e.type)}</b><small>${whenTxt(d)}${e.min ? ' · ' + fmtDur(e.min) : ''}${dayDone && !linked ? ' · block already marked' : ''}</small></div><span>${linked ? '✓ Matched' : dayDone ? 'Link' : 'Match'}</span></button>`; }).join('')}</div>`
+      : '<p class="ob-none">No sessions logged in the last 7 days.</p>'}
+    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Close</button></div>`;
+  box.classList.add('open');
+}
+function matchSession(pi, ai, day, id) {
+  const e = db[day] && db[day].entries.find(x => x.id === id); if (!e) return;
+  const key = pi + '.' + ai;
+  e.plan = [...new Set([...(e.plan || []), key])]; save();
+  markAct(pi, ai, day, true); savePrefs();
+  $('#planUp').classList.remove('open'); renderPlan(); renderPlanCard(); renderAll();
+  showToast(`✓ ${e.type} → ${actName(key)}`); setTimeout(showPlanUp, 400);
 }
 
 // ---------- grade up! ----------
