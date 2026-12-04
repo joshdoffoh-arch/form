@@ -1444,6 +1444,40 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .pl-seg{margin:22px 0 10px;--c:var(--good)}
 .pl-sk{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--gc)}
 .mg-list{padding-bottom:4px}
+.pl-editp{grid-column:1/-1;background:none;border:1px dashed #36404b;border-radius:12px;color:var(--muted);font-weight:700;font-size:13px;padding:10px}
+.tl .tl-n{display:block;font-size:18px;margin:4px 0 14px;line-height:1.3}
+.tl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tl-row div{background:var(--card2);border-radius:14px;padding:10px}
+.tl-row span{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.tl-row b{font-size:20px}
+.tl .ff-name{text-align:center;font-size:20px;font-weight:800}
+.tl-hist{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.tl-hist span{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:14px;background:var(--card2);border-radius:10px;padding:5px 10px}
+.tl-hist span.hit{color:var(--good)}
+.tl-hist small{font-size:9.5px;color:var(--muted);font-weight:600}
+.pe-name{width:100%;box-sizing:border-box;background:none;border:none;color:var(--text);font-size:30px;font-weight:800;letter-spacing:-.5px;margin:10px 0 4px;padding:0}
+.pe-name:focus{outline:none}
+.pe-b{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.pe-b input{width:100%;box-sizing:border-box;background:#0e1115;border:1px solid #262c34;border-radius:10px;padding:9px 10px;color:var(--text);font-size:15px}
+.pe-b input.pe-s{background:none;border-color:transparent;padding:2px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--good)}
+.pe-k{display:flex;gap:6px}
+.pe-k button,.pe-t button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:7px 11px;color:var(--muted);font-weight:700;font-size:12.5px}
+.pe-k button.on,.pe-t button.on{border-color:var(--good);color:var(--good)}
+.pe-t{display:flex;gap:8px;align-items:flex-end}
+.pe-t label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.pe-t button{flex:none;height:40px}
+.pe-w{font-style:normal;font-size:11.5px;color:var(--fuel)}
+.rt-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.rt-b{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rt-b.on{border-color:var(--good)}
+.rt-b.dis{opacity:.45}
+.rt-b>button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;background:none;border:none;color:var(--text);text-align:left}
+.rt-b>button>i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #36404b;display:grid;place-items:center;font-style:normal;font-weight:900;color:#04130d}
+.rt-b.on>button>i{background:var(--good);border-color:var(--good)}
+.rt-b em{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--good)}
+.rt-b b{display:block;font-size:14px;line-height:1.3}
+.rt-b small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.rt-in{margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box}
 .pl-sec{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:20px 2px 8px}
 .pl-how{font-size:13px;color:var(--muted);line-height:1.45;margin:0 2px 10px}
 .pl-how b{color:#c3c9d2}
@@ -3775,9 +3809,10 @@ function wizRpe(v) {                         // update live while sliding (no re
 function wizSave() {
   if (checkFuture()) { updateRows(); return showToast("You can't log activities in the future"); }
   const w = wiz, min = w.type === 'Matchday' ? Math.min(90, Math.max(0, w.end - w.start)) : Math.max(5, w.end - w.start), t = w.start % 1440;
+  let newE = null;
   editDay(d => {
     let e = w.editId && d.entries.find(x => x.id === w.editId);
-    if (!e) { e = { id: uid(), cat: w.cat }; d.entries.push(e); }
+    if (!e) { e = { id: uid(), cat: w.cat }; d.entries.push(e); newE = e; }
     Object.assign(e, { type: w.type, t, min });
     if (w.kind) e.kind = w.kind;
     if (w.cat === 'train') e.rpe = w.type === 'Matchday' ? 10 : w.rpe;   // match minutes = max effort
@@ -3785,6 +3820,7 @@ function wizSave() {
     if (w.cat === 'rehab') e.rpe = 3;
     if (w.cat === 'train' && w.type !== 'Light recovery') d.rest = false;
   });
+  if (newE && ['train', 'rehab'].includes(w.cat) && plan()) setTimeout(() => askPlanRoute(newE, sel), 350);   // send it to a block on the plan
   if (fromDiary) return closeSheet();          // logged from the diary → straight back to the page
   wiz = null; animateNext = true; renderSheet();
 }
@@ -5630,7 +5666,9 @@ function endRun() { clearInterval(trRunTick); $('#trRun').querySelectorAll('vide
 function logRun() {
   const r = trRunS, keep = sel; sel = todayKey();
   const now = nowMin(), t = Math.max(0, now - r.min);
-  editDay(d => { d.entries.push({ id: uid(), cat: 'train', type: r.name, kind: r.kind, t, min: r.min, rpe: r.rpe, drills: r.items.length, cats: [...new Set(r.items.map(id => DRILLS[id].cat))] }); d.rest = false; });
+  const ent = { id: uid(), cat: 'train', type: r.name, kind: r.kind, t, min: r.min, rpe: r.rpe, drills: r.items.length, cats: [...new Set(r.items.map(id => DRILLS[id].cat))] };
+  editDay(d => { d.entries.push(ent); d.rest = false; });
+  if (plan()) setTimeout(() => askPlanRoute(ent, todayKey()), 500);
   sel = keep; trCart = { name: '', kind: 'Finishing', items: [] }; saveCart(); endRun(); closeTrainer(); renderAll(); showToast(`✓ ${r.name} logged · ${fmtDur(r.min)}`);
 }
 
@@ -5683,18 +5721,18 @@ const PLAN_STYLES = {
 // action: [name, auto rule]. Rules: cat:<drill category>, mob, sleep, water, diary, train, meals ('' = you tap it)
 // pillar: [name, [[skill you grade yourself on, checkable action for the Ohtani chart, auto rule], ×6]]
 const PILLAR_LIB = {
-  speed: ['Speed & power', [['Acceleration (0–10m)', '6 × 10m sprints', 'cat:speed'], ['Top speed', '4 × 30m flying sprints', 'cat:speed'], ['Explosive power', '3 × 5 box or broad jumps', 'cat:power'],
-    ['Leg strength', '3 × 8 squats or split squats', 'cat:str'], ['Repeat sprints', '6 × 40m sprints, 30s rest', 'cat:engine'], ['Change of direction', '6 × 5-10-5 shuttles', '']]],
+  speed: ['Speed & power', [['Acceleration (0–10m)', '10m sprint under 1.75s', '', [1.75, 's', 1]], ['Top speed', '30m sprint under 4.10s', '', [4.10, 's', 1]], ['Explosive power', 'Standing broad jump 2.50m or more', '', [2.5, 'm']],
+    ['Leg strength', 'Back squat 5 reps at 90kg', '', [90, 'kg']], ['Repeat sprints', '6 × 30m with 20s rest, slowest rep under 4.40s', '', [4.4, 's', 1]], ['Change of direction', '5-10-5 shuttle under 4.60s', '', [4.6, 's', 1]]]],
   move: ['Movement', [['Blindside runs', '2 blindside runs in a match, or spot 2 in your next film', ''], ['Runs in behind', '3 runs in behind in a match or session', ''], ['Timing of runs', 'Caught offside 1 time or less in a match', ''],
     ['Checking to the ball', 'Check short then spin 5 times in a session', ''], ['Back-post runs', 'Attack the back post on 2 crosses in a match', ''], ['Creating space', 'Drag a defender away for a teammate 2 times (match or film)', '']]],
   iq: ['Game IQ', [['Scanning', 'Check your shoulder before 5 first touches in a session', ''], ['Final-third decisions', 'Write down 3 final-third decisions from your next film', ''], ['Learning from pros', 'Watch 20 min of a pro in your position, note 2 things', ''],
     ['Positioning', 'Spot 2 good and 2 bad positions in your film', ''], ['Tactics', 'Watch a full match and note both formations', ''], ['Position drills', 'Do 1 position-specific drill', 'cat:pos']]],
   body: ['Recovery & diet', [['Sleep', 'Sleep 8 hours', 'sleep'], ['Mobility', 'Stretch 10+ min', 'mob'], ['Nutrition', 'Eat 3 proper meals', 'meals'],
     ['Hydration', 'Drink 2 litres', 'water'], ['Injury prevention', '3 × 5 Nordics or Copenhagen planks', 'cat:prehab'], ['Rest', 'Planned rest day, no hard training', '']]],
-  drib: ['Dribbling at speed', [['Close control at speed', '5 full-speed cone-weave runs', 'cat:drib'], ['1v1 moves', '10 reps of your best move each side', 'cat:drib'], ['Weak foot', '5 min weak-foot-only dribbling', 'cat:weak'],
-    ['Change of pace', '6 slow-then-burst dribbles', ''], ['Ball mastery', '10 min ball mastery', 'cat:mast'], ['Beating a defender', 'Beat a defender 3 times in a match', '']]],
-  fin: ['Finishing', [['Placement', '10 placement finishes each foot', 'cat:fin'], ['Weak-foot finishing', '15 weak-foot shots', ''], ['First-time finishes', '10 first-time finishes off crosses', ''],
-    ['1v1 vs keeper', '8 one-v-one finishes', ''], ['Finishing when tired', '10 shots straight after sprints', ''], ['Composure', '10 penalties, count how many go in', '']]],
+  drib: ['Dribbling at speed', [['Close control at speed', '30m 6-cone slalom with the ball under 7.0s', '', [7.0, 's', 1]], ['Weak foot', 'Same slalom, weak foot only, under 8.0s', '', [8.0, 's', 1]], ['Change of pace', '30m sprint with the ball under 4.50s', '', [4.5, 's', 1]],
+    ['Ball mastery', '100 juggles without a drop', '', [100, 'touches']], ['1v1 moves', 'Beat a defender 3 times in a match', ''], ['Into the box', '2 dribbles into the box in a match', '']]],
+  fin: ['Finishing', [['Placement', '8/10 into the bottom corners from 18 yards', '', [8, '/10']], ['Weak-foot finishing', '6/10 weak-foot finishes from the edge of the box', '', [6, '/10']], ['First-time finishes', '7/10 first-time finishes off cutbacks', '', [7, '/10']],
+    ['1v1 vs keeper', '6/10 one-v-ones scored against a keeper', '', [6, '/10']], ['Finishing when tired', '6/10 scored, each one straight after a 30m sprint', '', [6, '/10']], ['Composure', '9/10 penalties into a corner you call first', '', [9, '/10']]]],
   pass: ['Passing & vision', [['Short passing', '3 min wall passes, both feet', 'cat:pass'], ['Long passing', '10 long balls each foot', 'cat:pass'], ['Through balls', '10 through balls into a gate', ''],
     ['Switching play', '10 switches of play', ''], ['Passing under pressure', '2 forward passes under pressure in a match', ''], ['Vision', 'Spot 3 passes you missed in your next film', '']]],
   def: ['Defending', [['1v1 defending', '6 × 20s jockeying', ''], ['Tackling', 'Win 3 tackles in a match', ''], ['Interceptions', '2 interceptions in a match, or spot 2 in film', ''],
@@ -5751,13 +5789,14 @@ function planAuto() {                          // tick off actions your logs alr
   const P = plan(); if (!P) return;
   const k = todayKey(), d = getDay(k); let n = 0;
   P.pillars.forEach((pl, pi) => pl.acts.forEach((a, ai) => {
-    if (a.auto && !(a.days || []).includes(k) && !(a.no || []).includes(k) && autoDone(a.auto, d)) { markAct(pi, ai, k, true); n++; }
+    if (a.auto && a.kind !== 'test' && !(a.days || []).includes(k) && !(a.no || []).includes(k) && autoDone(a.auto, d)) { markAct(pi, ai, k, true); n++; }
   }));
   if (n) { savePrefs(); showToast(`+${n} plan mark${n > 1 ? 's' : ''} from what you logged`); }
   showPlanUp();
 }
 function tapAct(pi, ai) {
   const P = plan(), k = todayKey(), a = P.pillars[pi].acts[ai];
+  if (a.kind === 'test') return openTestLog(pi, ai);
   markAct(pi, ai, k, !(a.days || []).includes(k));
   savePrefs(); renderPlan(); renderPlanCard(); showPlanUp();
 }
@@ -5808,14 +5847,130 @@ function renderPlan() {
     ${goalsHTML()}
     <div class="seg pl-seg">${[['ohtani', 'Ohtani chart'], ['grades', 'My grades']].map(([kk, l]) => `<button class="${planChart === kk ? 'on' : ''}" onclick="planChart='${kk}'; renderPlan()">${l}</button>`).join('')}</div>
     ${planChart === 'grades' ? myGradesHTML(P) : `
-    <p class="pl-how">Tap an action when you've done it (once a day). <b>3 marks fill a block.</b> Fill all 6 and the pillar goes up a grade. Green dots mark themselves when you log.</p>
+    <p class="pl-how">Tap an action when you've done it (once a day). <b>3 marks fill a block.</b> Number blocks only count when you hit the target. Fill all 6 and the pillar goes up a grade. After a session, you pick which block it knocks out.</p>
     <div class="pl-pillars">${P.pillars.map((pl, pi) => { const t = toNext(pl), open = planOpen.has(pi), today = pl.acts.filter(a => (a.days || []).includes(k)).length; return `<div class="pl-p ${open ? 'open' : ''}" id="plp${pi}" style="--gc:${GRADE_COL[pl.grade]}">
       <button class="pl-ph" onclick="planOpen.has(${pi}) ? planOpen.delete(${pi}) : planOpen.add(${pi}); renderPlan()">${gradeBadge(pl.grade)}<div><b>${esc(pl.name)}</b><small>${t ? `${t.have}/${t.need} marks to ${GRADES[pl.grade + 1]}` : 'Mastered'}${today ? ` · ${today} today` : ''}</small><span class="pl-bar"><i style="width:${pillarPct(pl) * 100}%"></i></span></div><em>›</em></button>
       ${open ? `<div class="pl-blocks">${pl.acts.map((a, ai) => { const done = (a.days || []).includes(k), full = (a.marks || 0) >= MARKS_TO_FILL; return `<button class="pl-b ${full ? 'full' : ''} ${done ? 'today' : ''}" onclick="tapAct(${pi}, ${ai})">
-        <span class="pl-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}</span>${a.skill && a.skill !== a.n ? `<em class="pl-sk">${esc(a.skill)}</em>` : ''}<b>${esc(a.n)}</b><small>${done ? 'Done today ✓' : full ? 'Block full' : a.auto ? '<i class="pl-auto"></i>Marks itself' : 'Tap when done'}</small></button>`; }).join('')}</div>` : ''}</div>`; }).join('')}</div>`}
+        <span class="pl-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}</span>${a.skill && a.skill !== a.n ? `<em class="pl-sk">${esc(a.skill)}</em>` : ''}<b>${esc(a.n)}</b><small>${a.kind === 'test' ? `${done ? 'Hit today ✓ · ' : ''}${a.best != null ? `Best ${fmtT(a, a.best)}${unitSp(a.unit)}` : 'Log a result'}` : done ? 'Done today ✓' : full ? 'Block full' : a.auto ? '<i class="pl-auto"></i>Marks itself' : 'Tap when done'}</small></button>`; }).join('')}
+        <button class="pl-editp" onclick="openPillarEd(${pi})">Edit this pillar</button></div>` : ''}</div>`; }).join('')}</div>`}
     <div class="pl-sec">Last 12 weeks</div>
     <div class="pl-heat">${cells}</div>
     <div style="height:110px"></div>`;
+}
+
+/* ---------- NUMBER TARGETS: log a result, it only counts if you hit the standard ---------- */
+const fmtT = (a, v) => a.unit === 's' ? (+v).toFixed(2) : fmtNum(+v);   // times keep 2 decimals: 4.10s
+const unitSp = u => !u ? '' : /^[a-z%]{1,2}$/i.test(u) || u.startsWith('/') ? u : ' ' + u;
+const meets = (a, v) => a.lower ? v <= +a.target : v >= +a.target;
+function openTestLog(pi, ai, day) {
+  const a = plan().pillars[pi].acts[ai], k = day || todayKey(), done = (a.days || []).includes(k), last = (a.res || []).slice(-4).reverse();
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card tl"><small>${esc(a.skill || 'STANDARD').toUpperCase()}</small><b class="tl-n">${esc(a.n)}</b>
+    <div class="tl-row"><div><span>TARGET</span><b>${a.lower ? 'under ' : ''}${fmtT(a, a.target)}${unitSp(a.unit)}</b></div><div><span>BEST</span><b>${a.best != null ? fmtT(a, a.best) + unitSp(a.unit) : '—'}</b></div></div>
+    <input id="tlIn" class="ff-name" type="text" inputmode="decimal" placeholder="Your result today (${esc(a.unit || '')})">
+    <button class="go" onclick="saveTest(${pi}, ${ai}, '${k}')">Save result</button>
+    ${last.length ? `<div class="tl-hist">${last.map(([d, v]) => `<span class="${meets(a, v) ? 'hit' : ''}">${fmtT(a, v)}<small>${noteDate(d)}</small></span>`).join('')}</div>` : ''}
+    ${done ? `<button class="text-link" onclick="markAct(${pi}, ${ai}, '${k}', false); savePrefs(); $('#planUp').classList.remove('open'); renderPlan(); renderPlanCard()">Take back today's mark</button>` : ''}
+    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Close</button></div>`;
+  box.classList.add('open'); setTimeout(() => { const i = document.getElementById('tlIn'); if (i) i.focus(); }, 300);
+}
+function saveTest(pi, ai, k) {
+  const a = plan().pillars[pi].acts[ai], v = parseFloat(String($('#tlIn').value || '').replace(',', '.'));
+  if (!isFinite(v)) return showToast('Type your result');
+  (a.res = a.res || []).push([k, v]); a.res = a.res.slice(-40);
+  if (a.best == null || (a.lower ? v < a.best : v > a.best)) a.best = v;
+  const hit = meets(a, v);
+  if (hit) markAct(pi, ai, k, true);
+  savePrefs(); $('#planUp').classList.remove('open'); renderPlan(); renderPlanCard();
+  showToast(hit ? '✓ Standard hit · mark earned' : `Saved · ${fmtT(a, Math.abs(v - a.target))}${unitSp(a.unit)} off the target`);
+  setTimeout(showPlanUp, 400);
+}
+
+/* ---------- EDIT A PILLAR right on the board ---------- */
+let pEd = null;
+function openPillarEd(pi) {
+  pEd = { pi, pl: JSON.parse(JSON.stringify(plan().pillars[pi])) };
+  renderPillarEd(); $('#planSet').classList.add('open'); $('#planSet').scrollTop = 0;
+}
+function pedCap() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value : undefined; };
+  if (v('peName') !== undefined) pEd.pl.name = v('peName');
+  pEd.pl.acts.forEach((a, i) => {
+    if (v('peS' + i) !== undefined) a.skill = v('peS' + i);
+    if (v('peN' + i) !== undefined) a.n = v('peN' + i);
+    if (v('peT' + i) !== undefined) a.target = v('peT' + i);
+    if (v('peU' + i) !== undefined) a.unit = v('peU' + i);
+  });
+}
+function renderPillarEd() {
+  const pl = pEd.pl;
+  $('#planSetIn').onclick = null;
+  $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>Edit pillar</span><button onclick="$('#planSet').classList.remove('open'); pEd = null">Cancel</button></div>
+    <input class="pe-name" id="peName" value="${esc(pl.name)}" maxlength="24">
+    <p class="ps-p">Make every block a standard you have to hit, not just something you do. Pick <b>Number target</b> for times, distances, weights or scores out of 10.</p>
+    ${pl.acts.map((a, i) => `<div class="pe-b">
+      <input class="pe-s" id="peS${i}" value="${esc(a.skill || '')}" placeholder="Skill" maxlength="30">
+      <input class="pe-n" id="peN${i}" value="${esc(a.n)}" placeholder="The standard, e.g. 30m sprint under 4.10s" maxlength="70">
+      <div class="pe-k">${[['tap', 'Tick it'], ['test', 'Number target']].map(([k, l]) => `<button class="${(a.kind || 'tap') === k ? 'on' : ''}" onclick="pedCap(); pEd.pl.acts[${i}].kind = '${k}'; renderPillarEd()">${l}</button>`).join('')}</div>
+      ${a.kind === 'test' ? `<div class="pe-t"><label>Target<input id="peT${i}" inputmode="decimal" value="${esc(String(a.target ?? ''))}" placeholder="4.10"></label><label>Unit<input id="peU${i}" value="${esc(a.unit || '')}" placeholder="s"></label>
+        <button class="${a.lower ? 'on' : ''}" onclick="pedCap(); pEd.pl.acts[${i}].lower = !pEd.pl.acts[${i}].lower; renderPillarEd()">${a.lower ? '✓ ' : ''}Lower is better</button></div>` : ''}
+      ${a.kind !== 'test' && FEELING.test(a.n) ? '<em class="pe-w">This is a feeling. Make it something you can count.</em>' : ''}
+    </div>`).join('')}
+    <button class="go" onclick="savePillarEd()">Save pillar</button>`;
+}
+function savePillarEd() {
+  pedCap();
+  const pl = pEd.pl;
+  if (!pl.name.trim()) return showToast('Name the pillar');
+  for (const a of pl.acts) {
+    if (!a.n.trim()) return showToast('Every block needs a standard');
+    if (a.kind === 'test' && !isFinite(parseFloat(a.target))) return showToast(`Add a target number for ${a.skill || 'each number block'}`);
+    if (a.kind === 'test') { a.target = parseFloat(a.target); a.auto = ''; } else delete a.kind;
+  }
+  plan().pillars[pEd.pi] = pl; savePrefs();
+  $('#planSet').classList.remove('open'); pEd = null; renderPlan(); renderPlanCard(); showToast('✓ Pillar saved');
+}
+
+/* ---------- SEND A SESSION TO YOUR PLAN: after logging, pick the block(s) it knocks out ---------- */
+let route = null;
+function askPlanRoute(entry, day) {
+  const P = plan(); if (!P || !entry) return;
+  const cats = entry.cats || KIND_CATS[entry.kind] || [];
+  const CAT_WORD = { fin: 'finish', speed: 'speed', power: 'speed', str: 'speed', engine: 'speed', drib: 'dribbl', mast: 'dribbl', weak: 'dribbl', touch: 'dribbl', pass: 'pass', pos: 'iq', prehab: 'recover', core: 'recover', cool: 'recover' };
+  const words = [...cats.map(c => CAT_WORD[c]).filter(Boolean), ...(entry.type + ' ' + (entry.kind || '')).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)];
+  let pi = P.pillars.findIndex(pl => words.some(w => pl.name.toLowerCase().includes(w.slice(0, 6))));
+  if (pi < 0) pi = P.pillars.findIndex(pl => pl.acts.some(a => a.auto && a.auto.startsWith('cat:') && cats.includes(a.auto.slice(4))));
+  route = { id: entry.id, day: day || todayKey(), name: entry.type, pi: Math.max(0, pi), pick: {} };
+  renderRoute(); $('#planSet').classList.add('open'); $('#planSet').scrollTop = 0;
+}
+function renderRoute() {
+  const P = plan(), r = route, pl = P.pillars[r.pi];
+  $('#planSetIn').onclick = null;
+  $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>Session logged</span><button onclick="$('#planSet').classList.remove('open'); route = null">Skip</button></div>
+    <h2 class="ps-h">Where does it go?</h2><p class="ps-p"><b>${esc(r.name)}</b>. Pick the block${''} this session knocks out on your Ohtani chart.</p>
+    <div class="ff-meals tr-kinds">${P.pillars.map((p, i) => `<button class="${i === r.pi ? 'on' : ''}" onclick="routeCap(); route.pi = ${i}; renderRoute()">${esc(p.name)}</button>`).join('')}</div>
+    <div class="rt-list">${pl.acts.map((a, ai) => { const key = r.pi + '.' + ai, on = key in r.pick, done = (a.days || []).includes(r.day); return `<div class="rt-b ${on ? 'on' : ''} ${done ? 'dis' : ''}">
+      <button onclick="${done ? '' : `routeCap(); route.pick['${key}'] !== undefined ? delete route.pick['${key}'] : route.pick['${key}'] = ''; renderRoute()`}"><i>${on ? '✓' : ''}</i><div><em>${esc(a.skill || '')}</em><b>${esc(a.n)}</b>${done ? '<small>Already marked that day</small>' : a.kind === 'test' ? `<small>Target ${a.lower ? 'under ' : ''}${fmtT(a, a.target)}${unitSp(a.unit)}: type your result</small>` : ''}</div></button>
+      ${on && a.kind === 'test' ? `<input class="ff-name rt-in" data-rk="${key}" inputmode="decimal" placeholder="Your result (${esc(a.unit || '')})" value="${esc(r.pick[key])}">` : ''}</div>`; }).join('')}</div>
+    <button class="go" onclick="saveRoute()" ${Object.keys(r.pick).length ? '' : 'disabled'}>Add to my plan</button>`;
+}
+function routeCap() { document.querySelectorAll('[data-rk]').forEach(i => route.pick[i.dataset.rk] = i.value); }
+function saveRoute() {
+  routeCap();
+  const P = plan(), r = route; let marks = 0, missed = 0;
+  for (const key in r.pick) {
+    const [pi, ai] = key.split('.').map(Number), a = P.pillars[pi].acts[ai];
+    if (a.kind === 'test') {
+      const v = parseFloat(String(r.pick[key]).replace(',', '.')); if (!isFinite(v)) return showToast(`Type your result for ${a.skill || a.n}`);
+      (a.res = a.res || []).push([r.day, v]); if (a.best == null || (a.lower ? v < a.best : v > a.best)) a.best = v;
+      if (meets(a, v)) { markAct(pi, ai, r.day, true); marks++; } else missed++;
+    } else { markAct(pi, ai, r.day, true); marks++; }
+  }
+  const d = db[r.day], e = d && d.entries.find(x => x.id === r.id);
+  if (e) { e.plan = Object.keys(r.pick); save(); }
+  savePrefs(); $('#planSet').classList.remove('open'); route = null; renderPlan(); renderPlanCard();
+  showToast(marks ? `✓ +${marks} plan mark${marks > 1 ? 's' : ''}${missed ? ` · ${missed} target not hit yet` : ''}` : 'Saved · target not hit yet');
+  setTimeout(showPlanUp, 400);
 }
 
 // ---------- grade up! ----------
@@ -5832,7 +5987,7 @@ function showPlanUp() {
 
 // ---------- setting up / editing the plan ----------
 let ps = null, sceneT = [];
-function pillarFromLib(key) { const [name, acts] = PILLAR_LIB[key]; return { name, grade: 0, fresh: true, acts: acts.map(([skill, n, auto]) => ({ skill, n, auto, sg: null, marks: 0, days: [] })) }; }
+function pillarFromLib(key) { const [name, acts] = PILLAR_LIB[key]; return { name, grade: 0, fresh: true, acts: acts.map(([skill, n, auto, t]) => ({ skill, n, auto, ...(t ? { kind: 'test', target: t[0], unit: t[1], lower: !!t[2] } : {}), sg: null, marks: 0, days: [] })) }; }
 function openPlanSetup(fresh) {
   $('#prof').classList.remove('show');
   const P = plan();
@@ -5931,7 +6086,7 @@ function savePlan() {
   const old = plan();
   prefs.plan = { style: ps.style, position: ps.position, goal: ps.goal.trim(), target: ps.target || defaultTarget(), created: old ? old.created : todayKey(), log: old ? old.log : {}, goals: old ? old.goals || [] : [],
     pillars: ps.pillars.map(pl => ({ name: pl.name.trim(), grade: pl.fresh ? pillarSelf(pl) : pl.grade,
-      acts: pl.acts.map(a => ({ skill: (a.skill || '').trim() || a.n.trim(), n: a.n.trim() || 'Action', auto: a.auto || '', sg: a.sg ?? null, marks: a.marks || 0, days: a.days || [] })) })) };
+      acts: pl.acts.map(a => ({ ...a, skill: (a.skill || '').trim() || a.n.trim(), n: a.n.trim() || 'Action', auto: a.kind === 'test' ? '' : a.auto || '', sg: a.sg ?? null, marks: a.marks || 0, days: a.days || [] })) })) };
   savePrefs(); closePlanSetup(); renderPlanCard(); renderPlan();
   showView('plan'); showToast(old ? '✓ Plan saved' : '✓ Your plan is live. Go get your first marks');
 }
