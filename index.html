@@ -5721,18 +5721,18 @@ const PLAN_STYLES = {
 // action: [name, auto rule]. Rules: cat:<drill category>, mob, sleep, water, diary, train, meals ('' = you tap it)
 // pillar: [name, [[skill you grade yourself on, checkable action for the Ohtani chart, auto rule], ×6]]
 const PILLAR_LIB = {
-  speed: ['Speed & power', [['Acceleration (0–10m)', '10m sprint under 1.75s', '', [1.75, 's', 1]], ['Top speed', '30m sprint under 4.10s', '', [4.10, 's', 1]], ['Explosive power', 'Standing broad jump 2.50m or more', '', [2.5, 'm']],
-    ['Leg strength', 'Back squat 5 reps at 90kg', '', [90, 'kg']], ['Repeat sprints', '6 × 30m with 20s rest, slowest rep under 4.40s', '', [4.4, 's', 1]], ['Change of direction', '5-10-5 shuttle under 4.60s', '', [4.6, 's', 1]]]],
+  speed: ['Speed & power', [['40-yard dash', '40-yard dash under 4.30s (phone timed)', '', [4.30, 's', 1]], ['Acceleration', '10-yard split under 1.55s', '', [1.55, 's', 1]], ['Broad jump', 'Standing broad jump 2.75m or more', '', [2.75, 'm']],
+    ['Vertical jump', 'Vertical jump 65cm or more (jump app)', '', [65, 'cm']], ['Change of direction', '5-10-5 shuttle under 4.40s', '', [4.40, 's', 1]], ['Repeat sprints', '6 × 40 yards, 30s rest, slowest under 4.80s', '', [4.80, 's', 1]]]],
   move: ['Movement', [['Blindside runs', '2 blindside runs in a match, or spot 2 in your next film', ''], ['Runs in behind', '3 runs in behind in a match or session', ''], ['Timing of runs', 'Caught offside 1 time or less in a match', ''],
     ['Checking to the ball', 'Check short then spin 5 times in a session', ''], ['Back-post runs', 'Attack the back post on 2 crosses in a match', ''], ['Creating space', 'Drag a defender away for a teammate 2 times (match or film)', '']]],
   iq: ['Game IQ', [['Scanning', 'Check your shoulder before 5 first touches in a session', ''], ['Final-third decisions', 'Write down 3 final-third decisions from your next film', ''], ['Learning from pros', 'Watch 20 min of a pro in your position, note 2 things', ''],
     ['Positioning', 'Spot 2 good and 2 bad positions in your film', ''], ['Tactics', 'Watch a full match and note both formations', ''], ['Position drills', 'Do 1 position-specific drill', 'cat:pos']]],
   body: ['Recovery & diet', [['Sleep', 'Sleep 8 hours', 'sleep'], ['Mobility', 'Stretch 10+ min', 'mob'], ['Nutrition', 'Eat 3 proper meals', 'meals'],
     ['Hydration', 'Drink 2 litres', 'water'], ['Injury prevention', '3 × 5 Nordics or Copenhagen planks', 'cat:prehab'], ['Rest', 'Planned rest day, no hard training', '']]],
-  drib: ['Dribbling at speed', [['Close control at speed', '30m 6-cone slalom with the ball under 7.0s', '', [7.0, 's', 1]], ['Weak foot', 'Same slalom, weak foot only, under 8.0s', '', [8.0, 's', 1]], ['Change of pace', '30m sprint with the ball under 4.50s', '', [4.5, 's', 1]],
-    ['Ball mastery', '100 juggles without a drop', '', [100, 'touches']], ['1v1 moves', 'Beat a defender 3 times in a match', ''], ['Into the box', '2 dribbles into the box in a match', '']]],
-  fin: ['Finishing', [['Placement', '8/10 into the bottom corners from 18 yards', '', [8, '/10']], ['Weak-foot finishing', '6/10 weak-foot finishes from the edge of the box', '', [6, '/10']], ['First-time finishes', '7/10 first-time finishes off cutbacks', '', [7, '/10']],
-    ['1v1 vs keeper', '6/10 one-v-ones scored against a keeper', '', [6, '/10']], ['Finishing when tired', '6/10 scored, each one straight after a 30m sprint', '', [6, '/10']], ['Composure', '9/10 penalties into a corner you call first', '', [9, '/10']]]],
+  drib: ['Dribbling at speed', [['18-yard box circuit', 'Dribbling circuit in the 18-yard box, same route every time', 'cat:drib'], ['Quick feet', '5 min fast footwork', 'cat:mast'], ['Weak foot', '10 min weak-foot dribbling', 'cat:weak'],
+    ['1v1 moves', '20 reps of your best move each side', ''], ['Beating a defender', 'Beat a defender 3 times in a match', ''], ['Into the box', '2 dribbles into the box in a match', '']]],
+  fin: ['Finishing', [['Placement reps', '50 placement finishes, both feet', 'cat:fin'], ['Weak-foot reps', '30 weak-foot finishes', ''], ['First-time reps', '30 first-time finishes off cutbacks or crosses', ''],
+    ['1v1 reps', '20 one-v-ones (keeper or mini goal)', ''], ['Finishing drill score', 'Your usual 10-shot drill: score 7 or more', '', [7, '/10']], ['Eye test', 'Film your finishing and watch it back', '']]],
   pass: ['Passing & vision', [['Short passing', '3 min wall passes, both feet', 'cat:pass'], ['Long passing', '10 long balls each foot', 'cat:pass'], ['Through balls', '10 through balls into a gate', ''],
     ['Switching play', '10 switches of play', ''], ['Passing under pressure', '2 forward passes under pressure in a match', ''], ['Vision', 'Spot 3 passes you missed in your next film', '']]],
   def: ['Defending', [['1v1 defending', '6 × 20s jockeying', ''], ['Tackling', 'Win 3 tackles in a match', ''], ['Interceptions', '2 interceptions in a match, or spot 2 in film', ''],
@@ -5754,6 +5754,15 @@ const POS_FROM_PROFILE = { Forward: 'Winger', Midfielder: 'Midfielder', Defender
 const SG = ['D', 'C', 'B', 'A'];            // your own grade for a skill (chart 1)
 const pillarSelf = pl => { const g = pl.acts.filter(a => a.sg != null); return g.length ? Math.round(g.reduce((x, a) => x + a.sg, 0) / g.length) : 0; };
 const plan = () => prefs.plan || null;
+const OLD_DEFAULT = new Set(["10 first-time finishes off crosses", "10 min ball mastery", "10 penalties, count how many go in", "10 placement finishes each foot", "10 reps of your best move each side", "10 shots straight after sprints", "100 juggles without a drop", "10m sprint under 1.75s", "15 weak-foot shots", "2 dribbles into the box in a match", "3 × 5 box or broad jumps", "3 × 8 squats or split squats", "30m 6-cone slalom with the ball under 7.0s", "30m sprint under 4.10s", "30m sprint with the ball under 4.50s", "4 × 30m flying sprints", "5 full-speed cone-weave runs", "5 min weak-foot-only dribbling", "5-10-5 shuttle under 4.60s", "6 slow-then-burst dribbles", "6 × 10m sprints", "6 × 30m with 20s rest, slowest rep under 4.40s", "6 × 40m sprints, 30s rest", "6 × 5-10-5 shuttles", "6/10 one-v-ones scored against a keeper", "6/10 scored, each one straight after a 30m sprint", "6/10 weak-foot finishes from the edge of the box", "7/10 first-time finishes off cutbacks", "8 one-v-one finishes", "8/10 into the bottom corners from 18 yards", "9/10 penalties into a corner you call first", "Back squat 5 reps at 90kg", "Beat a defender 3 times in a match", "Same slalom, weak foot only, under 8.0s", "Standing broad jump 2.50m or more"]);   // the old placeholder blocks
+function upgradePlanLib() {                     // plans made with the old placeholder blocks get the new ones (only if you never edited them)
+  const P = plan(); if (!P || (P.libV || 0) >= 2) return;
+  const keyOf = { 'Speed & power': 'speed', 'Finishing': 'fin', 'Dribbling at speed': 'drib' };
+  P.pillars.forEach((pl, i) => { const key = keyOf[pl.name];
+    if (key && pl.acts.every(a => OLD_DEFAULT.has(a.n.replace(/\\'/g, "'")))) { const fresh = pillarFromLib(key); fresh.grade = pl.grade; delete fresh.fresh;
+      fresh.acts.forEach((a, j) => { const o = pl.acts[j]; if (o) a.sg = o.sg ?? null; }); P.pillars[i] = fresh; } });
+  P.libV = 2; savePrefs();
+}
 const KIND_CATS = { Finishing: ['fin'], Technical: ['touch', 'mast', 'drib', 'weak', 'pass'], Body: ['speed', 'power', 'str', 'core', 'prehab', 'engine'], Position: ['pos'] };
 function autoDone(rule, d) {
   if (!rule) return false;
@@ -5831,7 +5840,7 @@ function renderPlan() {
   const P = plan();
   if (!P) { el.innerHTML = `<div class="view-title">My plan</div><div class="pl-empty"><b>No plan yet</b><p>Pick a plan, write one goal, and get 6 pillars to master. Mark what you do and watch the grades go up.</p>
     <button class="go" onclick="openPlanSetup(true)">Make my plan</button></div>`; return; }
-  planAuto();
+  upgradePlanLib(); planAuto();
   const k = todayKey(), got = P.pillars.reduce((s, p) => s + p.grade, 0), R = 118;
   // last 12 weeks: how many marks each day (the consistency chart)
   const start = addDays(k, -((fromIso(k).getDay() + 6) % 7) - 77);   // Monday, 11 weeks ago
@@ -6084,7 +6093,7 @@ function psGrade(pi, ai, v) {
 function savePlan() {
   psCap();
   const old = plan();
-  prefs.plan = { style: ps.style, position: ps.position, goal: ps.goal.trim(), target: ps.target || defaultTarget(), created: old ? old.created : todayKey(), log: old ? old.log : {}, goals: old ? old.goals || [] : [],
+  prefs.plan = { libV: 2, style: ps.style, position: ps.position, goal: ps.goal.trim(), target: ps.target || defaultTarget(), created: old ? old.created : todayKey(), log: old ? old.log : {}, goals: old ? old.goals || [] : [],
     pillars: ps.pillars.map(pl => ({ name: pl.name.trim(), grade: pl.fresh ? pillarSelf(pl) : pl.grade,
       acts: pl.acts.map(a => ({ ...a, skill: (a.skill || '').trim() || a.n.trim(), n: a.n.trim() || 'Action', auto: a.kind === 'test' ? '' : a.auto || '', sg: a.sg ?? null, marks: a.marks || 0, days: a.days || [] })) })) };
   savePrefs(); closePlanSetup(); renderPlanCard(); renderPlan();
@@ -6103,7 +6112,7 @@ function savePlan() {
 const GOAL_AUTO = { '': 'I\'ll count it myself', 'cat:fin': 'Finishing sessions', 'cat:mast': 'Ball mastery sessions', 'cat:speed': 'Sprint sessions', 'cat:prehab': 'Injury prevention sessions', train: 'Any training session', mob: 'Days with 10+ min stretching', sleep: 'Nights with 8h sleep', diary: 'Days I wrote a note' };
 const GOAL_IDEAS = [
   { title: 'Finishing conversion', type: 'number', start: 20, target: 35, unit: '%', pillarKey: 'fin' },
-  { title: '30m sprint time', type: 'number', start: 4.3, target: 4.0, unit: 's', pillarKey: 'speed' },
+  { title: '40-yard dash', type: 'number', start: 4.6, target: 4.3, unit: 's', pillarKey: 'speed' },
   { title: 'Finishing sessions', type: 'count', target: 60, unit: 'sessions', auto: 'cat:fin', pillarKey: 'fin' },
   { title: 'Ball mastery sessions', type: 'count', target: 120, unit: 'sessions', auto: 'cat:mast', pillarKey: 'drib' },
   { title: 'Juggling record', type: 'number', start: 50, target: 200, unit: 'touches', pillarKey: 'drib' },
@@ -6269,7 +6278,7 @@ function renderGoalEd() {
   $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>${g.idx != null ? 'Edit goal' : 'New goal'}</span><button onclick="closeGoalEd()">Cancel</button></div>
     <h2 class="ps-h">${g.idx != null ? 'Edit goal' : 'Add a goal'}</h2><p class="ps-p">Raw numbers only. If you can't check it, it isn't a goal yet.</p>
     ${g.idx == null ? `<div class="label">IDEAS</div><div class="ge-ideas">${GOAL_IDEAS.map((x, j) => `<button onclick="gIdea(${j})">${esc(x.title)}</button>`).join('')}</div>` : ''}
-    <div class="label">GOAL</div><input class="ff-name" id="geT" maxlength="50" placeholder="e.g. 30m sprint time" value="${esc(g.title)}" oninput="gEd.checked = null">
+    <div class="label">GOAL</div><input class="ff-name" id="geT" maxlength="50" placeholder="e.g. 40-yard dash" value="${esc(g.title)}" oninput="gEd.checked = null">
     <div class="label">TYPE</div><div class="ff-meals tr-kinds">${[['number', 'A number'], ['count', 'A count'], ['milestone', 'Done / not done']].map(([k, l]) => `<button class="${g.type === k ? 'on' : ''}" onclick="gSet('type', '${k}')">${l}</button>`).join('')}</div>
     ${g.type === 'number' ? `<div class="ge-row"><label>Now<input id="geS" inputmode="decimal" value="${esc(String(g.start))}" placeholder="4.3"></label><span>→</span><label>Target<input id="geTg" inputmode="decimal" value="${esc(String(g.target))}" placeholder="4.0"></label><label class="u">Unit<input id="geU" value="${esc(g.unit)}" placeholder="s"></label></div><p class="ge-fine">Lower is better? Just make the target smaller than now.</p>` : ''}
     ${g.type === 'count' ? `<div class="ge-row"><label>Target<input id="geTg" inputmode="numeric" value="${esc(String(g.target))}" placeholder="60"></label><label class="u2">Of what<input id="geU" value="${esc(g.unit)}" placeholder="sessions"></label></div>
