@@ -38,6 +38,10 @@ window.EXERCISES = {
 
   // ---- easy session ----
   runs_70:     { name: '30-yard runs at 70%', tip: 'Smooth and relaxed. Not a sprint.',              kind: 'sprint', sets: 4, reps: 1, restSec: 60, yards: 30, easy: true },
+  ham_stretch: { name: 'Hamstring stretch', tip: 'Leg on a low step, flat back, lean forward. 45 seconds each leg.', kind: 'mob', time: 90 },
+  hip_stretch: { name: 'Hip flexor stretch', tip: 'Half kneel, squeeze the back glute, lean forward. 45 seconds each side.', kind: 'mob', time: 90 },
+  groin_stretch:{ name: 'Groin stretch',    tip: 'Sit, soles together, gently press the knees down. 60 seconds.', kind: 'mob', time: 60 },
+  calf_stretch:{ name: 'Calf stretch',      tip: 'Hands on a wall, back leg straight, heel down. 45 seconds each.', kind: 'mob', time: 90 },
   mobility:    { name: 'Mobility flow',     tip: 'Hips, hamstrings, calves, ankles. 5 minutes, slow.', kind: 'mob', time: 300 },
 };
 // Every exercise gets its video fields (fill them in above or here).
@@ -47,5 +51,6 @@ window.WARMUP = ['jog', 'leg_swings', 'lunges', 'a_skip', 'b_skip', 'build_ups']
 window.SESSIONS = {
   A:    { name: 'Session A', sub: 'First steps + legs', min: 60, items: ['broad_jump', 'sprint_10', 'sprint_20', 'trap_bar', 'split_squat', 'nordic', 'calf_raise', 'copenhagen'] },
   B:    { name: 'Session B', sub: 'Top speed + power',  min: 50, items: ['mini_hurdles', 'vert_jump', 'flying_20', 'sprint_40', 'band_jumps', 'box_jump', 'bounds', 'med_ball', 'sl_rdl', 'ham_bridge'] },
+  stretch: { name: 'Stretch session', sub: 'Sick day: stretch, keep the streak', min: 15, items: ['mobility', 'ham_stretch', 'hip_stretch', 'groin_stretch', 'calf_stretch'], noWarmup: true },
   easy: { name: 'Easy session', sub: 'Light runs + mobility', min: 30, items: ['runs_70', 'mobility', 'calf_raise', 'ham_bridge'] },
 };

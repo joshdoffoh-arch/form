@@ -1912,6 +1912,42 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 .ld em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--rc)}
 .ld div.here{background:color-mix(in srgb,var(--rc) 16%,var(--card2));outline:1px solid color-mix(in srgb,var(--rc) 50%,transparent)}
 .ld-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+
+.ckis{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.cki{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cki.cdone{opacity:.85}
+.cki-h{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;color:var(--text);text-align:left;min-height:56px}
+.cki-h>i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #36404b;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;color:#04130d}
+.cki.cdone .cki-h>i{background:var(--good);border-color:var(--good)}
+.cki-h>div{flex:1;min-width:0}.cki-h b{display:block;font-size:15px}.cki-h small{font-size:12px;color:var(--muted)}
+.cki-h em{font-style:normal;color:var(--muted);transition:transform .2s}.cki.open .cki-h em{transform:rotate(90deg)}
+.cki-b{padding:0 14px 14px}
+.cki-r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.cki-r>span{font-size:14px;font-weight:600}.cki-r>span small{color:var(--good);font-weight:600}
+.cki-r b{font-size:20px}
+.cki-r input[type=time]{background:#0e1115;border:1px solid #262c34;border-radius:12px;padding:9px 10px;color:var(--text);font-size:16px}
+.ynq{display:flex;gap:6px}
+.ynq button{min-width:52px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:800;font-size:14px}
+.ynq.n5 button,.ynq.n4 button{min-width:44px}
+.ynq button.on{background:var(--good);border-color:var(--good);color:#04130d}
+.rq-tip{background:color-mix(in srgb,var(--good) 8%,var(--card));border:1px solid color-mix(in srgb,var(--good) 30%,var(--line));border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.rq-tip small{font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--good)}.rq-tip p{margin:3px 0 0;font-size:14px}
+.rq-list{display:flex;flex-direction:column;gap:6px}
+.rq{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);text-align:left;min-height:56px}
+.rq>i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #36404b;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:12px;color:#04130d}
+.rq.ok>i{background:var(--good);border-color:var(--good)}
+.rq>div{flex:1;min-width:0}.rq b{display:block;font-size:14.5px}.rq small{font-size:12.5px;color:var(--muted)}
+.rq:not(.ok) small{color:var(--fuel)}
+.rq em{font-style:normal;color:var(--muted)}
+.rq-ch{display:flex;align-items:flex-end;gap:2px;height:52px;padding:4px 6px 8px}
+.rq-ch i{flex:1;background:var(--good);border-radius:2px;opacity:.85}.rq-ch i.z{background:#262c34}
+.rl-t{overflow-x:auto;margin-top:10px}
+.rl-t table{border-collapse:collapse;font-size:11.5px;width:100%}
+.rl-t th,.rl-t td{padding:6px 5px;text-align:center;border-bottom:1px solid #1d2128;white-space:nowrap}
+.rl-t td:first-child{text-align:left;color:#c3c9d2;white-space:normal;min-width:90px}
+.rl-t th{font-weight:900;font-size:13px}
+.rl-t .here{background:color-mix(in srgb,var(--good) 14%,transparent)}
+.nx.sick{border-color:color-mix(in srgb,var(--sleep) 50%,var(--line))}.nx.sick b{color:var(--sleep)}
 </style>
 </head>
 <body>
@@ -1964,7 +2000,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 
   <!-- ================= SPEED / RECOVERY / SETTINGS ================= -->
   <section id="speedView" class="hidden"><div id="spdIn"></div></section>
-  <section id="recView" class="hidden"><div class="view-title">Recovery</div><div class="sp0"><b>Recovery rank is next.</b><p>It comes from 28 days of quick check-ins: sleep, bedtime, sick, soreness, meals and prehab. You'll get a rank from F to S+, and the app shows exactly what's holding you back.</p></div></section>
+  <section id="recView" class="hidden"><div id="recIn"></div></section>
   <section id="setView" class="hidden"><div id="setIn"></div></section>
   <div id="progNav" class="seg prog-nav hidden"><button id="pn-cal" onclick="showView('cal')">Stats</button><button id="pn-plan" onclick="showView('plan')">My plan</button><button id="pn-strain" onclick="showView('strain')">Strain</button></div>
 
@@ -2111,6 +2147,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 <script src="rankTables.js"></script>
 <script src="speedRules.js"></script>
 <script src="exercises.js"></script>
+<script src="recoveryRules.js"></script>
 <script>
 /* =====================================================================
    DATA — everything is saved in your browser's localStorage.
@@ -4321,6 +4358,7 @@ function showView(v) {
   if (v === 'plan') renderPlan();
   if (v === 'speed') renderSpeed();
   if (v === 'set') renderSettings();
+  if (v === 'rec') renderRecovery();
   $('#slTray').classList.toggle('show', v === 'side' && slMode === 'build');
   if (v === 'side') { slScrolledFor = null; slPop = true; renderTray(); renderSidelog(); }
   if (v === 'cal') renderTrends();   // replays the Progress entrance animation
@@ -6312,6 +6350,7 @@ function spNext() {                             // what the "next session" card 
   if (speedOn(k).length) return { kind: 'didToday', text: 'Done today. Rest up.', type, S };
   const missed = P.days.filter(x => x < d && !speedOn(addDays(ws, x)).length);
   const plannedSoFar = P.days.filter(x => x <= d).length;
+  if (ci(k).sick && (P.days.includes(d) || missed.length)) return { kind: 'sick', text: 'Sick today? Stretch session · ~15 min', type: 'stretch', S: { ...SESS.stretch, sub: 'Consistency is the game. It counts for your streak.' } };
   if (P.days.includes(d)) return { kind: 'today', text: `Speed session today · ${S.name} · ~${S.min} min`, type, S };
   if (missed.length && done < plannedSoFar) return { kind: 'missed', text: `Missed ${DOW_LONG[missed[missed.length - 1]]}? Do it today or tomorrow.`, type, S };
   const nx = P.days.find(x => x > d);
@@ -6327,20 +6366,25 @@ function weekStripHTML() {
 }
 function nextCardHTML() {
   const N = spNext(); if (!N) return '';
-  const canStart = ['today', 'missed', 'later'].includes(N.kind);
+  const canStart = ['today', 'missed', 'later', 'sick'].includes(N.kind);
   return `<div class="nx ${N.kind}"><div><small>${N.kind === 'done' || N.kind === 'didToday' ? 'THIS WEEK' : 'NEXT SESSION'}</small><b>${esc(N.text)}</b><span>${esc(N.S.sub)}</span></div>
-    ${canStart ? `<button onclick="startSpeedSession()">Start</button>` : ''}</div>`;
+    ${canStart ? `<button onclick="startSpeedSession(${N.kind === 'sick' ? "'stretch'" : ''})">Start</button>` : ''}</div>`;
 }
 
 // ---------- Home: streak, next session, the two badges ----------
+function recHomeBadge() {
+  const R = recRank(), N = recNext(R);
+  const nxt = N && N.missing.length ? N.missing[0] : null;
+  return `${R.unranked ? recBadge(null) : recBadge(R.gi)}<div><small>RECOVERY RANK</small><span>${R.unranked ? `Unranked · ${R.M.days}/${RR.minDays} days` : nxt ? `Next: ${RR.req[nxt].label.toLowerCase()} ${recTarget(nxt, N.ng)}` : 'Top rank'}</span></div>`;
+}
 function renderHomeTop() {
   const el = $('#homeTop'); if (!el) return;
   if (sel !== todayKey()) { el.innerHTML = ''; return; }
   const O = spOverall(), P = spPlan();
-  if (!O && !P) { el.innerHTML = `<button class="ht-start" onclick="startSpeedFlow()"><div><small>SPEED</small><b>Let's see how fast you are</b><span>A 20-minute test. Then you get your rank.</span></div><em>›</em></button>`; return; }
+  if (!O && !P) { el.innerHTML = checkinHTML() + `<button class="ht-start" onclick="startSpeedFlow()"><div><small>SPEED</small><b>Let's see how fast you are</b><span>A 20-minute test. Then you get your rank.</span></div><em>›</em></button>`; return; }
   el.innerHTML = `${P ? weekStripHTML() + nextCardHTML() : ''}
     <div class="ht-badges"><button onclick="showView('speed')">${O ? rankBadge(O.L) : '<b class="rk" style="--rc:#3a414c">—</b>'}<div><small>SPEED RANK</small><span>${O ? `Weakest: ${spT(O.weakest).short} (${spLabel(O.st[O.weakest].L)})` : 'Do the test'}</span></div></button>
-      <button onclick="showView('rec')"><b class="rk" style="--rc:#3a414c">–</b><div><small>RECOVERY RANK</small><span>Unranked · coming next</span></div></button></div>`;
+      <button onclick="showView('rec')">${recHomeBadge()}</button></div>${checkinHTML()}`;
 }
 
 // ---------- the Speed tab ----------
@@ -6573,15 +6617,16 @@ let gs = null;
 function startSpeedSession(forceType) {
   closeSheet();
   cs = { data: {} }; const data = cs.data; cs = { keep: true, data };
-  const feel = { icon: ICON.run, title: 'How do you feel?', html: () => `<div class="pw feel">${[['good', 'Good', 'Full session'], ['ok', 'OK', 'A third fewer sprints, lighter weights'], ['sore', 'Sore / hurting', 'Easy session only']].map(([k, l, s]) => `<button class="${cs.data.feel === k ? 'on' : ''}" onclick="cs.data.feel = '${k}'; csDraw()"><b>${l}</b><small>${s}</small></button>`).join('')}</div>`,
+  const sickToday = ci(todayKey()).sick; if (forceType === 'stretch' || sickToday) cs.data.feel = 'sick';
+  const feel = { icon: ICON.run, title: 'How do you feel?', html: () => `${sickToday ? '<p class="cs-p">You said you\'re sick today. Stretch instead. Consistency is the game.</p>' : ''}<div class="pw feel">${[['good', 'Good', 'Full session'], ['ok', 'OK', 'A third fewer sprints, lighter weights'], ['sore', 'Sore / hurting', 'Easy session only'], ['sick', 'Sick', 'Stretch session only. Still counts for your streak.']].map(([k, l, s]) => `<button class="${cs.data.feel === k ? 'on' : ''}" onclick="cs.data.feel = '${k}'; csDraw()"><b>${l}</b><small>${s}</small></button>`).join('')}</div>`,
     save: () => { if (!cs.data.feel) { showToast('Pick one'); return false; } cs.scenes = cs.scenes.slice(0, 1); spBuildSession(forceType); } };
   csOpen([feel], () => {});
 }
 function spBuildSession(forceType) {
-  const feel = cs.data.feel, type = feel === 'sore' ? 'easy' : forceType || spNextType(), S = SESS[type], cut = feel === 'ok' ? SR.okDayCutPercent / 100 : 0;
+  const feel = cs.data.feel, type = feel === 'sick' ? 'stretch' : feel === 'sore' ? 'easy' : (forceType && forceType !== 'stretch' ? forceType : spNextType()), S = SESS[type], cut = feel === 'ok' ? SR.okDayCutPercent / 100 : 0;
   gs = { type, feel, t0: Date.now(), sprints: {}, stopped: false, best: null, slowRow: 0, yards: 0 };
   const items = S.items.map(id => { const e = { ...EX[id] }; if (cut && (e.kind === 'sprint' || e.kind === 'lift') && e.sets) e.sets = Math.max(1, Math.round(e.sets * (1 - cut))); return e; });
-  const scenes = [...WU.map(id => ({ ...warmScene(id), warm: true })), ...items.map(exScene), afterScene()];
+  const scenes = [...(S.noWarmup ? [] : WU.map(id => ({ ...warmScene(id), warm: true }))), ...items.map(e => e.time && !e.sets ? { ...warmScene(e.id), warm: false } : exScene(e)), afterScene()];
   cs.scenes = cs.scenes.concat(scenes);
 }
 function exScene(e) {
@@ -6611,7 +6656,7 @@ function spSaveSession() {
   const t = Math.max(0, nowMin() - min), keep = sel; sel = todayKey();
   editDay(d => { d.entries.push({ id: uid(), cat: 'train', type: S.name.replace('Session', 'Speed session'), kind: 'Speed', t, min: Math.max(min, 20), rpe: cs.data.rpe, speed: { type: gs.type, feel: gs.feel, tight, stopped: gs.stopped, sprints: gs.sprints } }); d.rest = false; });
   sel = keep;
-  if (P) { P.lastType = gs.type === 'easy' ? P.lastType : gs.type; P.nextEasy = ['hamstring', 'knee'].includes(tight); }
+  if (P) { P.lastType = ['easy', 'stretch'].includes(gs.type) ? P.lastType : gs.type; P.nextEasy = ['hamstring', 'knee'].includes(tight); }
   // times typed in the session count toward the tests (2 different sessions confirm a rank)
   const add = (id, v, extra) => { if (v != null && isFinite(v)) spAddResult(id, v, { source: 'session', ...extra }); };
   const nums = id => (gs.sprints[id] || []).filter(v => isFinite(v) && v > 0);
@@ -6622,6 +6667,183 @@ function spSaveSession() {
   savePrefs(); renderAll(); renderSpeed(); renderHomeTop();
   showToast(P && P.nextEasy ? '✓ Saved. Next session is Easy because of that tightness' : '✓ Session saved');
   spRankUpCheck();
+}
+
+/* =====================================================================
+   DAILY CHECK-IN + RECOVERY RANK
+   Check-in answers are saved on the day (day.ci = { m, e, bed, sick, sore, meals, prehab, injured }).
+   Sleep hours use the day's normal sleep (so logging sleep anywhere counts).
+   Recovery rank = the highest grade where EVERY requirement in recoveryRules.js is met,
+   measured over the last 28 days. Missing days count as not meeting a requirement.
+   ===================================================================== */
+const RR = window.RECOVERY_RULES, RGR = RR.grades;
+const REC_COL = ['#6b737e', '#9aa3ad', '#5bc0eb', '#2fe0a0', '#b8e04a', '#ffb347', '#ff5fa2', '#c792ff'];
+const ci = k => (db[k] && db[k].ci) || {};
+const ciLogged = k => !!(ci(k).m || ci(k).e);
+const bedMin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); const v = h * 60 + m; return v < 12 * 60 ? v + 1440 : v; };   // after midnight counts as late
+function mealsOn(k) { const d = db[k]; if (!d) return 0; return Math.max(+ci(k).meals || 0, new Set(d.entries.filter(e => e.cat === 'meal').map(e => e.type)).size); }
+function prehabOn(k) {
+  const d = db[k]; if (!d) return false;
+  if (ci(k).prehab) return true;
+  return d.entries.some(e => e.kind === 'Speed' || e.cat === 'rehab') || d.entries.filter(e => e.cat === 'mob').reduce((a, e) => a + (e.min || 0), 0) >= 10;
+}
+const trainedOn = k => !!db[k] && db[k].entries.some(e => e.cat === 'train' && !(e.speed && ['easy', 'stretch'].includes(e.speed.type)) && e.type !== 'Light recovery');
+function recMetrics(end) {                       // the 28 days ending on `end`
+  const N = RR.windowDays, days = [...Array(N)].map((_, i) => addDays(end, -(N - 1 - i)));
+  const slept = days.filter(k => db[k] && db[k].sleepSet).map(k => +db[k].sleep);
+  const beds = days.map(k => bedMin(ci(k).bed)).filter(v => v != null).sort((a, b) => a - b);
+  const med = beds.length ? beds[Math.floor(beds.length / 2)] : null;
+  let rest = 0; for (let w = 0; w < 4; w++) { const wk = days.slice(N - 7 * (w + 1), N - 7 * w); if (wk.some(k => (db[k] && db[k].rest) || (ciLogged(k) && !trainedOn(k)))) rest++; }
+  let lastInj = null; for (const k of Object.keys(db).sort()) if (k <= end && ci(k).injured) lastInj = k;
+  const startK = lastInj || (me() && me().created) || Object.keys(db).sort()[0] || end;
+  return {
+    days: days.filter(ciLogged).length,
+    sleepAvg: slept.length ? slept.reduce((a, b) => a + b, 0) / slept.length : 0,
+    pct7: days.filter(k => db[k] && db[k].sleepSet && db[k].sleep >= 7).length / N * 100,
+    bed: med == null || beds.length < 5 ? null : beds.reduce((a, b) => a + Math.abs(b - med), 0) / beds.length,
+    meals3: days.filter(k => mealsOn(k) >= 3).length / N * 100,
+    restWeeks: rest,
+    prehab: days.filter(prehabOn).length / 4,
+    sickTrain: days.filter(k => ci(k).sick && trainedOn(k)).length,
+    injuryFree: Math.max(0, Math.round((fromIso(end) - fromIso(startK)) / 864e5)),
+  };
+}
+function reqMet(key, gi, M) {                     // gi: 0 = E … 6 = S+
+  const R = RR.req[key], t = R.t[gi]; if (t == null) return true;
+  const v = M[key]; if (v == null) return key === 'bed' ? false : false;
+  return R.more ? v >= t - 1e-9 : v <= t + 1e-9;
+}
+const gradeMet = (gi, M) => Object.keys(RR.req).every(key => reqMet(key, gi, M));
+function recCompute(end = todayKey()) {
+  const M = recMetrics(end);
+  if (M.days < RR.minDays) return { unranked: true, M, gi: -1 };
+  let gi = -1; for (let g = 0; g < 6; g++) if (gradeMet(g, M)) gi = g; else break;
+  if (gi === 5) {                                 // S → S+ only if S held at the end of 3 windows in a row
+    let held = true; for (let w = 1; w < RR.sPlusWindows; w++) { const m2 = recMetrics(addDays(end, -RR.windowDays * w)); if (m2.days < RR.minDays || !gradeMet(5, m2)) { held = false; break; } }
+    if (held && gradeMet(6, M)) gi = 6;
+  }
+  return { M, gi };                               // gi -1 = F, 0 = E … 6 = S+
+}
+function recRank() {                              // with the 3-day drop buffer, remembered in prefs.recovery
+  const C = recCompute(), S = prefs.recovery || (prefs.recovery = {});
+  if (C.unranked) return C;
+  const k = todayKey();
+  if (S.gi == null || C.gi > S.gi) { const up = S.gi != null && C.gi > S.gi; S.gi = C.gi; S.belowSince = null; S.upAt = up ? k : S.upAt; if (up) S.showUp = true; }
+  else if (C.gi < S.gi) { if (!S.belowSince) S.belowSince = k; if ((fromIso(k) - fromIso(S.belowSince)) / 864e5 >= RR.dropAfterDays) { S.gi = C.gi; S.belowSince = null; } }
+  else S.belowSince = null;
+  return { ...C, gi: S.gi, live: C.gi };
+}
+const recLabel = gi => gi == null || gi < -1 ? '–' : RGR[gi + 1];
+const recBadge = (gi, cls = '') => `<b class="rk ${cls}" style="--rc:${gi == null ? '#3a414c' : REC_COL[gi + 1]}">${gi == null ? '–' : recLabel(gi)}</b>`;
+function recFmt(key, v) {
+  if (v == null) return '—';
+  return { days: `${v}/28`, sleepAvg: `${v.toFixed(2)}h`, pct7: `${Math.round(v)}%`, bed: `±${Math.round(v)} min`, meals3: `${Math.round(v)}%`, restWeeks: `${v}/4`, prehab: `${(Math.round(v * 10) / 10)}/wk`, sickTrain: `${v} day${v === 1 ? '' : 's'}`, injuryFree: `${v} days` }[key];
+}
+function recTarget(key, gi) { const t = RR.req[key].t[gi]; if (t == null) return null; return { days: `${t}/28`, sleepAvg: `${t}h`, pct7: `${t}%`, bed: `within ${t} min`, meals3: `${t}%`, restWeeks: `${t}/4`, prehab: `${t}/wk`, sickTrain: `max ${t}`, injuryFree: `${t} days` }[key]; }
+const REC_TIP = {
+  days: 'Do the check-in every day, even rest days. It takes 15 seconds.', sleepAvg: 'Set a bedtime reminder and aim for 8 hours.', pct7: 'Get one more 7-hour night in this week.',
+  bed: 'Go to bed within the same hour every night, even on weekends.', meals3: 'Plan 3 real meals. Keep easy food in the house.', restWeeks: 'Take at least one full rest or easy day every week.',
+  prehab: 'Add 10 minutes of mobility or Nordics a few days a week.', sickTrain: 'Sick? Do the stretch session instead of training. Consistency is the game.', injuryFree: 'Warm up properly and keep up your prehab.' };
+function recNext(R) {                             // what's holding you back for the next grade
+  const ng = R.unranked ? 0 : R.gi + 1; if (ng > 6) return null;
+  const keys = Object.keys(RR.req).filter(k => RR.req[k].t[ng] != null);
+  const missing = keys.filter(k => !reqMet(k, ng, R.M));
+  return { ng, keys, missing, met: keys.length - missing.length };
+}
+
+// ---------- the check-in cards on Home ----------
+let ciOpen = null;
+function checkinHTML() {
+  const k = todayKey(), c = ci(k), d = getDay(k), y = ci(addDays(k, -1));
+  const mDone = c.m, eDone = c.e, evening = nowMin() >= 15 * 60;
+  const card = (key, title, sub, done, body) => `<div class="cki ${done ? 'cdone' : ''} ${ciOpen === key ? 'open' : ''}">
+    <button class="cki-h" onclick="ciOpen = ciOpen === '${key}' ? null : '${key}'; renderHomeTop()"><i>${done ? '✓' : ''}</i><div><b>${title}</b><small>${sub}</small></div><em>›</em></button>${ciOpen === key ? `<div class="cki-b">${body}</div>` : ''}</div>`;
+  const sl = d.sleepSet ? d.sleep : 7.5, bed = c.bed || y.bed || '23:00';
+  const morning = card('m', 'Morning check-in', mDone ? `${d.sleep}h sleep · bed ${c.bed || '—'} · soreness ${c.sore || '—'}/5${c.sick ? ' · sick' : ''}` : '15 seconds: sleep, bedtime, sick, soreness', mDone, `
+    <div class="cki-r"><span>Hours slept</span><b id="ciSlV">${sl}h</b></div><input type="range" min="0" max="12" step="0.5" value="${sl}" class="eff-range" id="ciSl" oninput="$('#ciSlV').textContent = this.value + 'h'">
+    <div class="cki-r"><span>Bedtime</span><input type="time" id="ciBed" value="${bed}"></div>
+    <div class="cki-r"><span>Sick?</span><div class="ynq"><button class="${c.sick ? '' : 'on'}" onclick="ciSet('sick', false, this)">No</button><button class="${c.sick ? 'on' : ''}" onclick="ciSet('sick', true, this)">Yes</button></div></div>
+    <div class="cki-r"><span>Soreness</span><div class="ynq n5">${[1, 2, 3, 4, 5].map(n => `<button class="${(c.sore || 0) === n ? 'on' : ''}" onclick="ciSet('sore', ${n}, this)">${n}</button>`).join('')}</div></div>
+    <button class="go" onclick="saveCheckin('m')">Save</button>`);
+  const ph = prehabOn(k) && !c.prehab;
+  const eveningC = card('e', 'Evening check-in', eDone ? `${mealsOn(k)} meals · prehab ${prehabOn(k) ? 'yes' : 'no'}${c.injured ? ' · injured' : ''}` : '10 seconds: meals, prehab, injured', eDone, `
+    <div class="cki-r"><span>Meals today</span><div class="ynq n4">${[0, 1, 2, 3].map(n => `<button class="${Math.max(c.meals ?? -1, mealsOn(k)) === n || (n === 3 && mealsOn(k) >= 3) ? 'on' : ''}" onclick="ciSet('meals', ${n}, this)">${n === 3 ? '3+' : n}</button>`).join('')}</div></div>
+    <div class="cki-r"><span>Mobility / prehab?${ph ? ' <small>(done in a session)</small>' : ''}</span><div class="ynq"><button class="${prehabOn(k) ? '' : 'on'}" onclick="ciSet('prehab', false, this)">No</button><button class="${prehabOn(k) ? 'on' : ''}" onclick="ciSet('prehab', true, this)">Yes</button></div></div>
+    <div class="cki-r"><span>Injured?</span><div class="ynq"><button class="${c.injured ? '' : 'on'}" onclick="ciSet('injured', false, this)">No</button><button class="${c.injured ? 'on' : ''}" onclick="ciSet('injured', true, this)">Yes</button></div></div>
+    <button class="go" onclick="saveCheckin('e')">Save</button>`);
+  return `<div class="ckis">${evening && mDone ? eveningC + morning : morning + eveningC}</div>`;
+}
+let ciDraft = {};
+function ciSet(key, v, btn) { ciDraft[key] = v; btn.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }
+function saveCheckin(part) {
+  const k = todayKey(), keep = sel; sel = k;
+  editDay(d => {
+    const c = d.ci = d.ci || {};
+    if (part === 'm') { const h = +$('#ciSl').value; d.sleep = h; d.sleepSet = true; c.bed = $('#ciBed').value || c.bed; c.m = true; c.mAt = Date.now();
+      if ('sick' in ciDraft) c.sick = ciDraft.sick; if ('sore' in ciDraft) c.sore = ciDraft.sore; if (!c.sore) c.sore = 2; }
+    else { c.e = true; c.eAt = Date.now(); ['meals', 'prehab', 'injured'].forEach(x => { if (x in ciDraft) c[x] = ciDraft[x]; }); }
+  });
+  sel = keep; ciDraft = {}; ciOpen = null; renderAll();
+  const c = ci(k);
+  showToast(part === 'm' && c.sick ? 'Sick? Stretch today. Consistency is the game.' : part === 'm' && c.sore >= 5 ? 'Very sore: easy session or stretch today' : '✓ Checked in');
+  recRankUpCheck();
+}
+
+// ---------- the Recovery tab ----------
+let recSel = null;
+function renderRecovery() {
+  const el = $('#recIn'); if (!el) return;
+  const R = recRank(), N = recNext(R), M = R.M;
+  const tipKey = N && N.missing.length ? N.missing.reduce((w, kk) => w || kk, null) : null;
+  el.innerHTML = `<div class="view-title">Recovery</div>
+    <button class="sp-hero" onclick="openRecLadder()">${R.unranked ? recBadge(null, 'xl') : recBadge(R.gi, 'xl')}<div><small>RECOVERY RANK</small>
+      <b>${R.unranked ? `Unranked · ${M.days} of ${RR.minDays} days` : N ? `${N.met} of ${N.keys.length} for ${RGR[N.ng + 1]}` : 'Top rank. Keep it.'}</b>
+      <span>${R.unranked ? `Check in ${RR.minDays - M.days} more day${RR.minDays - M.days === 1 ? '' : 's'} to get your rank.` : 'Last 28 days. Tap for the full ladder.'}</span></div></button>
+    ${checkinHTML()}
+    ${tipKey ? `<div class="rq-tip"><small>NEXT</small><p>${esc(REC_TIP[tipKey])}</p></div>` : ''}
+    <div class="pl-sec">${N ? `What ${RGR[N.ng + 1]} needs` : 'Your numbers'}</div>
+    <div class="rq-list">${Object.keys(RR.req).map(key => { const R2 = RR.req[key], g = N ? N.ng : 6, tgt = recTarget(key, g), ok = reqMet(key, g, M);
+      return `<button class="rq ${ok ? 'ok' : ''}" onclick="recSel = recSel === '${key}' ? null : '${key}'; renderRecovery()"><i>${ok ? '✓' : ''}</i><div><b>${R2.label}</b><small>${recFmt(key, M[key])}${tgt ? (ok ? ` · needs ${tgt}` : ` → ${tgt}`) : ' · no requirement yet'}</small></div><em>›</em></button>
+        ${recSel === key ? recChart(key) : ''}`; }).join('')}</div>
+    <div style="height:110px"></div>`;
+}
+function recChart(key) {                          // 28-day mini chart
+  const N = RR.windowDays, days = [...Array(N)].map((_, i) => addDays(todayKey(), -(N - 1 - i)));
+  const val = k => key === 'sleepAvg' || key === 'pct7' ? (db[k] && db[k].sleepSet ? db[k].sleep / 10 : 0) : key === 'meals3' ? mealsOn(k) / 3 : key === 'prehab' ? (prehabOn(k) ? 1 : 0) : key === 'days' ? (ciLogged(k) ? 1 : 0)
+    : key === 'bed' ? (ci(k).bed ? Math.max(0.1, 1 - Math.abs(bedMin(ci(k).bed) - 1380) / 240) : 0) : key === 'sickTrain' ? (ci(k).sick && trainedOn(k) ? 1 : 0) : key === 'injuryFree' ? (ci(k).injured ? 1 : 0) : key === 'restWeeks' ? (trainedOn(k) ? 0.3 : ciLogged(k) ? 1 : 0) : 0;
+  return `<div class="rq-ch">${days.map(k => `<i style="height:${Math.max(4, Math.min(1, val(k)) * 48)}px" class="${val(k) ? '' : 'z'}"></i>`).join('')}</div>`;
+}
+function openRecLadder() {
+  const R = recRank(), cur = R.unranked ? -2 : R.gi;
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card td rl"><small>RECOVERY LADDER</small>
+    <div class="rl-t"><table><tr><th></th>${RGR.slice(1).map((g, i) => `<th class="${cur === i ? 'here' : ''}" style="color:${REC_COL[i + 1]}">${g}</th>`).join('')}</tr>
+    ${Object.keys(RR.req).map(key => `<tr><td>${RR.req[key].label}</td>${RR.req[key].t.map((t, i) => `<td class="${cur === i ? 'here' : ''}">${t == null ? '—' : t}</td>`).join('')}</tr>`).join('')}
+    <tr><td>Held for</td>${RGR.slice(1).map((g, i) => `<td class="${cur === i ? 'here' : ''}">${i === 6 ? '12 wk' : '—'}</td>`).join('')}</tr></table></div>
+    <p class="ld-note">You need every row in a column to have that grade. F = below E. S+ = S kept for 3 windows in a row.</p>
+    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Close</button></div>`;
+  box.classList.add('open');
+}
+function recRankUpCheck() {
+  const R = recRank(), S = prefs.recovery || {};
+  if (S.showUp && !R.unranked) {
+    S.showUp = false; savePrefs();
+    const box = $('#planUp');
+    box.innerHTML = `<div class="pu-card"><div class="pu-burst">${[...Array(14)].map((_, i) => `<i style="--a:${i * 360 / 14}deg;--c:${REC_COL[(i % 6) + 2]}"></i>`).join('')}</div>
+      <small>RECOVERY RANK UP</small><b class="pu-name">Recovery</b><div class="pu-g">${recBadge(R.gi, 'big new')}</div><p>Built on real habits. Sleep, food, rest, prehab.</p>
+      <button class="go" onclick="$('#planUp').classList.remove('open')">Let's go</button></div>`;
+    box.classList.add('open');
+  } else savePrefs();
+}
+function recFake(level) {                         // test mode: 28 days of check-ins
+  const k = todayKey(), great = level === 'great';
+  for (let i = 0; i < (great ? 90 : 28); i++) {
+    const day = addDays(k, -i); db[day] = db[day] || blankDay(); const d = db[day];
+    d.sleep = great ? 8.5 : [6.5, 7, 7.5, 6, 8][i % 5]; d.sleepSet = true;
+    d.ci = { m: true, e: true, bed: great ? '22:45' : ['23:00', '00:30', '23:30', '01:00', '22:30'][i % 5], sick: false, sore: 2, meals: great ? 3 : (i % 3 ? 3 : 2), prehab: great ? true : i % 4 === 0, injured: false };
+    if (great && i % 7 === 3) d.rest = true;
+  }
+  prefs.recovery = {}; save(); savePrefs(); renderAll(); renderRecovery(); showToast(great ? '✓ 90 great days added' : '✓ 28 average days added');
 }
 
 /* ---------- Settings tab: speed plan, calendar, tutorial, test mode, then profile ---------- */
@@ -6638,6 +6860,8 @@ function renderSettings() {
     <div class="sec-lbl" style="margin-top:22px"><span>TEST MODE</span></div>
     <div class="pf-set">
       <button onclick="spFake()">Fill in fake speed results<span>›</span></button>
+      <button onclick="recFake('avg')">Fake 28 days of check-ins (average)<span>›</span></button>
+      <button onclick="recFake('great')">Fake 90 great days (to see S / S+)<span>›</span></button>
       <button class="danger" onclick="askConfirm('Clear all speed data?', 'Results and your speed plan are removed.', 'Clear', () => { prefs.speed = {}; savePrefs(); renderSettings(); renderSpeed(); renderHomeTop(); })">Clear speed data<span>›</span></button>
     </div>
     <div id="setProf"></div>`;
