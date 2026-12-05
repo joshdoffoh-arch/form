@@ -6321,7 +6321,7 @@ function spGrading() { const S = spd(); return S.grading || (S.grading = { mode:
 function spBase(id) { const G = spGrading(), rs = spResults(id).filter(r => !r.unverified && (!G.from || r.date >= G.from)); return rs.length ? rs[0].value : null; }
 function spCuts(id) {                          // the 6 borders F|E|D|C|B|A|S for this test, in its own units
   const t = spT(id), G = spGrading();
-  if (G.mode === 'personal') { const b = spBase(id); if (b == null) return Array(6).fill(t.lower ? -Infinity : Infinity);   // your first result is your start: F return GR.personalSteps.map(p => t.lower ? b * (1 - p / 100) * (1 + 1e-9) : b * (1 + p / 100) * (1 - 1e-9)); }   // exactly 10% counts as 10%
+  if (G.mode === 'personal') { const b = spBase(id); if (b == null) return Array(6).fill(t.lower ? -Infinity : Infinity); /* your first result is your start: F */ return GR.personalSteps.map(p => t.lower ? b * (1 - p / 100) * (1 + 1e-9) : b * (1 + p / 100) * (1 - 1e-9)); }   // exactly 10% counts as 10%
   const f = (GR.levels[G.level] || GR.levels.pro).easier; return t.cuts.map(c => t.lower ? c * (1 + f) : c * (1 - f));
 }
 
