@@ -1814,6 +1814,104 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .tr-run .go{--c:var(--train);margin-top:16px}
 .cs-f input{margin:0}
 html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
+
+/* ============ SPEED / MASTER LAYOUT ============ */
+#setProf .pf-bar button:first-child{visibility:hidden}
+#setProf .pf-bar{margin-top:18px}
+.nav-inner.five{grid-template-columns:repeat(5,1fr)!important}
+.nav-inner.five .nav-btn{padding:7px 4px;min-width:0}
+.home-log{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:14px;border-radius:18px;border:none;background:var(--good);color:#04130d;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(46,230,166,.22)}
+.home-log span{font-size:22px;line-height:1}
+.prog-nav{margin:6px 0 4px;--c:var(--good)}
+.rk{display:inline-grid!important;place-items:center;min-width:44px;height:44px;padding:0 6px;box-sizing:border-box;border-radius:14px;font-size:19px;font-weight:900;color:var(--rc);background:color-mix(in srgb,var(--rc) 15%,#14181d);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);font-style:normal}
+.rk.sm{min-width:34px;height:30px;font-size:14px;border-radius:10px}
+.rk.big{min-width:72px;height:72px;font-size:34px;border-radius:22px}
+.rk.xl{min-width:86px;height:86px;font-size:40px;border-radius:26px;box-shadow:0 0 34px color-mix(in srgb,var(--rc) 30%,transparent)}
+.ht-start{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;border-radius:20px;margin:6px 0 12px;color:var(--text);border:1px solid color-mix(in srgb,var(--good) 35%,var(--line));background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--good) 12%,transparent),transparent 60%),var(--card)}
+.ht-start>div{flex:1}.ht-start small{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--good)}
+.ht-start b{display:block;font-size:17px;margin:2px 0}.ht-start span{font-size:12.5px;color:var(--muted)}.ht-start em{font-style:normal;color:var(--good);font-size:22px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin:6px 0 10px}
+.wk-c{display:flex;gap:7px}
+.wk-c i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:9.5px;font-weight:800;color:var(--muted);background:radial-gradient(closest-side,var(--card) 70%,transparent 72%),conic-gradient(var(--good) var(--p),#262c34 0)}
+.wk-c i.g{background:var(--good);box-shadow:0 0 12px color-mix(in srgb,var(--good) 40%,transparent)}
+.wk-c i.pre{background:#161a1f}
+.wk-c i.cur{outline:2px solid color-mix(in srgb,var(--good) 40%,transparent);outline-offset:2px}
+.wk-s{text-align:right}.wk-s b{display:block;font-size:26px;font-weight:800;line-height:1}.wk-s small{font-size:10.5px;color:var(--muted);font-weight:700}
+.nx{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.nx>div{flex:1;min-width:0}.nx small{font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:var(--muted)}
+.nx b{display:block;font-size:15.5px;margin:3px 0 2px}.nx span{font-size:12px;color:var(--muted)}
+.nx.today,.nx.missed{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.nx.missed b{color:var(--fuel)}
+.nx button{flex:none;background:var(--good);color:#04130d;border:none;border-radius:14px;padding:12px 18px;font-weight:800;font-size:15px;min-height:44px}
+.ht-badges{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ht-badges button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--text);text-align:left;min-width:0}
+.ht-badges button>div{min-width:0}.ht-badges small{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.ht-badges span{display:block;font-size:11.5px;color:#c3c9d2;margin-top:2px;line-height:1.3}
+.sp0{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+.sp0 b{font-size:19px}.sp0 p{color:var(--muted);font-size:14px;line-height:1.45;margin:8px 0 14px}
+.sp-hero{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:16px;border-radius:24px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);color:var(--text)}
+.sp-hero small{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted)}.sp-hero b{display:block;font-size:17px;margin:3px 0}.sp-hero span{font-size:12px;color:var(--muted)}
+.sp-tests{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.spc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px}
+.spc-h{display:flex;justify-content:space-between;align-items:center}
+.spc-h span{font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--good)}
+.spc-h em{font-style:normal;font-size:10px;color:var(--fuel);background:color-mix(in srgb,var(--fuel) 15%,transparent);border-radius:8px;padding:2px 6px;margin-left:4px}
+.spc-q{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:800}
+.spc-b{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;color:var(--text);text-align:left;padding:8px 0}
+.spc-b b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px}.spc-b small{font-size:12px;color:var(--muted)}
+.spc.none p{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.spc-log{width:100%;padding:11px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:700;font-size:13.5px;min-height:44px}
+.spc-pend{font-size:12.5px;color:var(--good);margin:0 0 8px}
+.spc-re{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:color-mix(in srgb,var(--fuel) 10%,transparent);border:1px solid color-mix(in srgb,var(--fuel) 35%,transparent);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.spc-re span{flex:1 1 100%;font-size:12.5px;color:var(--fuel)}
+.spc-re button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--text);font-weight:700;font-size:12px}
+.cs-bar{display:flex;gap:3px;padding-top:4px}
+.cs-bar i{flex:1;height:3px;border-radius:2px;background:#2a3038}
+.cs-bar i.cs-d{background:var(--good)}.cs-bar i.cs-o{background:color-mix(in srgb,var(--good) 55%,#2a3038)}
+.cs-top{display:flex;justify-content:space-between;align-items:center;height:44px}
+.cs-top button{background:none;border:none;color:var(--muted);font-size:15px;font-weight:700;min-width:44px;min-height:44px}
+.cs-top button:last-child{text-align:right}
+.cs-body{min-height:calc(100vh - 210px);animation:psLine .45s var(--ease) both}
+.cs-ic{color:var(--good);margin:10px 0 6px}
+.cs-h{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin:4px 0 12px}
+.cs-p{font-size:16px;line-height:1.45;color:#c3c9d2;margin:0 0 12px}
+.cs-tip{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.cs-mph{font-size:28px;font-weight:800;color:var(--good);text-align:center;margin:4px 0}
+.cs-next{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin-top:16px}
+.cs-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.cs-timer b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.cs-timer button{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--text);font-weight:800;min-height:44px}
+.need{display:flex;flex-direction:column;gap:8px}
+.need label{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:16px;font-weight:600}
+.need input{width:22px;height:22px;accent-color:var(--good)}
+.sp-att.one{grid-template-columns:1fr}
+.pw{display:flex;flex-direction:column;gap:10px}
+.pw button{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);text-align:left;min-height:64px}
+.pw button b{font-size:26px;font-weight:800;min-width:30px}.pw.feel button b{font-size:18px;min-width:0}
+.pw button small{font-size:13px;color:var(--muted)}
+.pw button.on{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--card))}
+.dstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dstrip button{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:800;font-size:12.5px}
+.dstrip button.on{background:var(--good);border-color:var(--good);color:#04130d}
+.dstrip.late button.on{background:color-mix(in srgb,var(--sleep) 30%,var(--card));border-color:var(--sleep);color:var(--text)}
+.pw-warn{margin-top:14px}.pw-warn p{font-size:13px;color:var(--fuel);margin:0 0 6px}
+.rv{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.rv-r{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;opacity:0;animation:psLine .5s var(--ease) forwards}
+.rv-r span{flex:1;font-size:14px;color:#c3c9d2;font-weight:600}.rv-r b.cu{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.rv-big{text-align:center;margin-top:22px;opacity:0;animation:psLine .5s var(--ease) forwards}
+.rv-big small{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--good)}
+.rv-flip{margin-top:10px;animation:rvFlip .9s cubic-bezier(.2,1.4,.4,1) both;animation-delay:inherit}
+@keyframes rvFlip{from{transform:rotateY(90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.ex-sr{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}.ex-sr b{font-size:30px;font-weight:800}.ex-sr small{font-size:13px;color:var(--muted)}
+.ex-times{display:flex;flex-wrap:wrap;gap:6px}
+.ex-times input{width:64px;box-sizing:border-box;background:#0e1115;border:1px solid #262c34;border-radius:12px;padding:12px 6px;color:var(--text);font-size:17px;font-weight:800;text-align:center}
+.td .td-ch{display:block;width:100%;height:90px;margin:10px 0}
+.ld{display:flex;flex-direction:column;gap:5px;margin-top:10px;text-align:left}
+.ld div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card2)}
+.ld b{width:30px;text-align:center;font-weight:900;color:var(--rc)}.ld span{flex:1;font-size:13px;color:#c3c9d2}
+.ld em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--rc)}
+.ld div.here{background:color-mix(in srgb,var(--rc) 16%,var(--card2));outline:1px solid color-mix(in srgb,var(--rc) 50%,transparent)}
+.ld-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -1830,6 +1928,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 
   <!-- ================= TODAY VIEW ================= -->
   <section id="todayView">
+    <div id="homeTop"></div>
     <div class="hero">
       <svg width="250" height="250" viewBox="0 0 250 250">
         <circle cx="125" cy="125" r="108" fill="none" stroke="#1d2128" stroke-width="16"/>
@@ -1848,6 +1947,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
     <div id="recap"></div>
 
     <div class="grid" id="tiles"></div>
+    <button class="home-log" onclick="openSheet()"><span>+</span>Log activity</button>
 
     <div id="planCard"></div>
 
@@ -1861,6 +1961,12 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
     <div id="videos"></div>
     <div class="today-links"><button class="text-link" onclick="showView('side')">Sidelog timeline ›</button><button class="text-link" onclick="resetDayAsk()">↺ Reset this day</button></div>
   </section>
+
+  <!-- ================= SPEED / RECOVERY / SETTINGS ================= -->
+  <section id="speedView" class="hidden"><div id="spdIn"></div></section>
+  <section id="recView" class="hidden"><div class="view-title">Recovery</div><div class="sp0"><b>Recovery rank is next.</b><p>It comes from 28 days of quick check-ins: sleep, bedtime, sick, soreness, meals and prehab. You'll get a rank from F to S+, and the app shows exactly what's holding you back.</p></div></section>
+  <section id="setView" class="hidden"><div id="setIn"></div></section>
+  <div id="progNav" class="seg prog-nav hidden"><button id="pn-cal" onclick="showView('cal')">Stats</button><button id="pn-plan" onclick="showView('plan')">My plan</button><button id="pn-strain" onclick="showView('strain')">Strain</button></div>
 
   <!-- ================= PLAN VIEW ================= -->
   <section id="planView" class="hidden"><div id="planIn"></div></section>
@@ -1926,16 +2032,17 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
   </section>
 </div>
 
-<nav><div class="nav-inner">
+<nav><div class="nav-inner five">
   <button class="nav-btn on" id="nav-today" onclick="showView('today')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke-width="3" stroke-linecap="round"/></svg>Today</button>
-  <button class="nav-btn" id="nav-plan" onclick="showView('plan')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="6" height="6" rx="1.5"/><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="16" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="16" width="5" height="5" rx="1.2"/><rect x="16" y="16" width="5" height="5" rx="1.2"/></svg>Plan</button>
-  <button class="log-btn" onclick="openSheet()">+</button>
-  <button class="nav-btn" id="nav-strain" onclick="showView('strain')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l4-5" stroke-width="2.5"/></svg>Strain</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke-width="3" stroke-linecap="round"/></svg>Home</button>
+  <button class="nav-btn" id="nav-speed" onclick="showView('speed')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Speed</button>
+  <button class="nav-btn" id="nav-rec" onclick="showView('rec')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 15a8 8 0 1 1-9-12 6 6 0 0 0 9 12z"/></svg>Recovery</button>
   <button class="nav-btn" id="nav-cal" onclick="showView('cal')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6"/><path d="M5 9l5-4 4 3 5-5"/></svg>Progress</button>
+  <button class="nav-btn" id="nav-set" onclick="showView('set')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
 </div></nav>
 
 <!-- CONSISTENCY DIARY: opens straight onto the day's note (like Notes); other days live in its Calendar -->
@@ -2001,7 +2108,9 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
   <button class="done" onclick="closeSheet()">Done</button>
 </div>
 
-<script src="speedStandards.js"></script>
+<script src="rankTables.js"></script>
+<script src="speedRules.js"></script>
+<script src="exercises.js"></script>
 <script>
 /* =====================================================================
    DATA — everything is saved in your browser's localStorage.
@@ -2664,6 +2773,7 @@ function renderToday() {
       ${c.key === 'sleep' && sp.total ? `<span class="pen">−${sp.total}% today</span>` : ''}</div></button>`).join('');
 
   renderDiaryCard(d);
+  renderHomeTop();
   renderDayWrap(d, s);
   renderPlanCard();
   renderExtras(d);   // Monday recap
@@ -4198,14 +4308,19 @@ function closeSheet() {
 }
 function showView(v) {
   view = v;
-  for (const [name, id] of [['today', 'todayView'], ['side', 'sideView'], ['plan', 'planView'], ['strain', 'strainView'], ['cal', 'calView']]) {
+  const tabOf = { today: 'today', side: 'today', speed: 'speed', rec: 'rec', cal: 'cal', plan: 'cal', strain: 'cal', set: 'set' };
+  for (const [name, id] of [['today', 'todayView'], ['side', 'sideView'], ['plan', 'planView'], ['strain', 'strainView'], ['cal', 'calView'], ['speed', 'speedView'], ['rec', 'recView'], ['set', 'setView']]) {
     const el = $('#' + id);
     el.classList.toggle('hidden', v !== name);
-    const nb = $('#nav-' + (name === 'side' ? 'today' : name)); if (nb && name !== 'side') nb.classList.toggle('on', v === name || (name === 'today' && v === 'side'));
     if (v === name) { el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); } // replay the fade-in
   }
-  $('#dateNav').style.visibility = v === 'cal' || v === 'plan' ? 'hidden' : 'visible';
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.id === 'nav-' + tabOf[v]));
+  $('#progNav').classList.toggle('hidden', tabOf[v] !== 'cal');
+  ['cal', 'plan', 'strain'].forEach(x => $('#pn-' + x).classList.toggle('on', v === x));
+  $('#dateNav').style.visibility = ['today', 'side', 'strain'].includes(v) ? 'visible' : 'hidden';
   if (v === 'plan') renderPlan();
+  if (v === 'speed') renderSpeed();
+  if (v === 'set') renderSettings();
   $('#slTray').classList.toggle('show', v === 'side' && slMode === 'build');
   if (v === 'side') { slScrolledFor = null; slPop = true; renderTray(); renderSidelog(); }
   if (v === 'cal') renderTrends();   // replays the Progress entrance animation
@@ -4566,7 +4681,7 @@ function profileStats() {
 }
 function openProfile() { renderProfile(); $('#prof').classList.add('show'); renderBuddy(); }
 function closeProfile() { $('#prof').classList.remove('show'); renderBuddy(); }
-function renderProfile() {
+function renderProfile(target) {
   const p = me(), s = profileStats();
   const badges = ACHIEVEMENTS.map(a => {
     const v = s[a.key], got = a.tiers.filter(x => v >= x).length, next = a.tiers[got];
@@ -4578,7 +4693,7 @@ function renderProfile() {
       <em>${next ? `${(next - v).toLocaleString()} to ${TIERS[got][0]}` : 'Top tier 👑'}</em></div>`;
   }).join('');
   const unlocked = ACHIEVEMENTS.reduce((n, a) => n + a.tiers.filter(x => s[a.key] >= x).length, 0);
-  $('#profIn').innerHTML = `
+  (target || $('#profIn')).innerHTML = `
     <div class="pf-bar"><button onclick="closeProfile()">‹ Back</button><span>Profile</span><button onclick="editProfile()">Edit</button></div>
     <div class="pf-head">${avatarHTML(p, 'xl')}<h2>${esc(p ? p.name : 'Player')}</h2>
       <p>${p ? (p.sport === 'gym' ? 'Gym' : 'Football · ' + p.position) : ''}</p>
@@ -5911,7 +6026,7 @@ function renderPlan() {
     ${planChart === 'grades' ? myGradesHTML(P) : `
     <p class="pl-how">Tap an action when you've done it (once a day). <b>3 marks fill a block.</b> Number blocks only count when you hit the target. Fill all 6 and the pillar goes up a grade. After a session, you pick which block it knocks out.</p>
     <div class="pl-pillars">${P.pillars.map((pl, pi) => { const t = toNext(pl), open = planOpen.has(pi), today = pl.acts.filter(a => (a.days || []).includes(k)).length; return `<div class="pl-p ${open ? 'open' : ''}" id="plp${pi}" style="--gc:${GRADE_COL[pl.grade]}">
-      <button class="pl-ph" onclick="planOpen.has(${pi}) ? planOpen.delete(${pi}) : planOpen.add(${pi}); renderPlan()">${gradeBadge(pl.grade)}<div><b>${esc(pl.name)}</b><small>${isSpeedPillar(pl) ? (spdSection() ? `${spdSection().atA} of ${spdSection().n} tests at A or better${spdSection().grade < 4 ? ` · next grade ${GRADES[spdSection().grade + 1]}` : ''}` : 'Set your baseline') : `${t ? `${t.have}/${t.need} marks to ${GRADES[pl.grade + 1]}` : 'Mastered'}${today ? ` · ${today} today` : ''}`}</small><span class="pl-bar"><i style="width:${pillarPct(pl) * 100}%"></i></span></div><em>›</em></button>
+      <button class="pl-ph" onclick="planOpen.has(${pi}) ? planOpen.delete(${pi}) : planOpen.add(${pi}); renderPlan()">${gradeBadge(pl.grade)}<div><b>${esc(pl.name)}</b><small>${isSpeedPillar(pl) ? (spOverall() ? `Speed rank ${spLabel(spOverall().L)} · on the Speed tab` : 'Do the speed test') : `${t ? `${t.have}/${t.need} marks to ${GRADES[pl.grade + 1]}` : 'Mastered'}${today ? ` · ${today} today` : ''}`}</small><span class="pl-bar"><i style="width:${pillarPct(pl) * 100}%"></i></span></div><em>›</em></button>
       ${open ? (isSpeedPillar(pl) ? `<div class="sp-wrap">${speedHTML()}</div>` : `<div class="pl-blocks">${pl.acts.map((a, ai) => { const done = (a.days || []).includes(k), full = (a.marks || 0) >= MARKS_TO_FILL; return `<button class="pl-b ${full ? 'full' : ''} ${done ? 'today' : ''}" onclick="tapAct(${pi}, ${ai})">
         <span class="pl-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}</span>${a.skill && a.skill !== a.n ? `<em class="pl-sk">${esc(a.skill)}</em>` : ''}<b>${esc(a.n)}</b><small>${a.kind === 'test' ? `${done ? 'Hit today ✓ · ' : ''}${a.best != null ? `Best ${fmtT(a, a.best)}${unitSp(a.unit)}` : 'Log a result'}` : done ? 'Done today ✓' : full ? 'Block full' : a.auto ? '<i class="pl-auto"></i>Marks itself' : 'Tap when done'}</small></button>`; }).join('')}
         <button class="pl-editp" onclick="openPillarEd(${pi})">Edit this pillar</button></div>`) : ''}</div>`; }).join('')}</div>`}
@@ -6077,159 +6192,477 @@ function matchSession(pi, ai, day, id) {
 }
 
 /* =====================================================================
-   SPEED & POWER: test → baseline → grade from real numbers → small next target → retest every 2 weeks.
-   No marks here: logging a result 3 times doesn't make you faster. Your grade is the band your best
-   recent result falls in. Standards and step sizes live in speedStandards.js (easy to edit).
-   Saved in prefs.speed (syncs with your account and goes in the backup file):
-     results: [{ id, testId, date, attempts: [n, n, n], best, method, surface, isTestDay, notes }]
-     state:   { [testId]: { baseline, baselineDate, currentBest, nextTarget, missedBlocks, blockStart, nextTestDate } }
+   SPEED: real ability only.  Streak = did you show up.  Rank = how fast you are.
+   Numbers live in rankTables.js, speedRules.js and exercises.js.
+   Saved in prefs.speed (syncs + in the backup):
+     results: [{ id, testId, date, value, attempts, method, surface, source: 'testDay'|'session', unverified, time }]
+     plan:    { perWeek, days: [0..6 = Mon..Sun], late: [], time, created, nextEasy, lastType }
+   Sessions are logged on the day as training entries with kind 'Speed' (they count for the week).
    ===================================================================== */
-const SPD = window.SPEED_STANDARDS || { blockDays: 14, recentDays: 42, tests: [] };
-const SPD_METHODS = { phone: 'Phone video', stopwatch: 'Stopwatch', laser: 'Laser', app: 'App' }, SPD_SURF = { turf: 'Turf', grass: 'Grass', track: 'Track' };
-const spd = () => prefs.speed || (prefs.speed = { v: 1, results: [], state: {}, sessions: [], method: 'phone', surface: 'turf' });
-const spdTest = id => SPD.tests.find(t => t.id === id);
-const isSpeedPillar = pl => !!pl && (pl.speed || pl.name === 'Speed & power');
-const spdFmt = (t, v) => v == null || !isFinite(v) ? '—' : t.unit === 's' ? (+v).toFixed(2) : t.unit === 'm' ? (+v).toFixed(2) : String(Math.round(v * 10) / 10);
-const spdU = t => t.unit === 'cm' ? ' cm' : t.unit;
-const spdBetter = (t, a, b) => t.lower ? a < b : a > b;       // is a better than b?
-const spdRound = (t, v) => t.unit === 'cm' ? Math.round(v) : Math.round(v * 100) / 100;
-function spdGrade(t, v) {                     // 0..4 = D..S
-  if (v == null) return null; const b = t.bands;
-  if (t.lower) return v > b[0] ? 0 : v >= b[1] ? 1 : v >= b[2] ? 2 : v >= b[3] ? 3 : 4;
-  return v < b[0] ? 0 : v < b[1] ? 1 : v < b[2] ? 2 : v < b[3] ? 3 : 4;
+const RT = window.RANK_TABLES, SR = window.SPEED_RULES, EX = window.EXERCISES, SESS = window.SESSIONS, WU = window.WARMUP;
+const SP_TESTS = Object.keys(RT.tests), RANKS = RT.ranks;
+const RANK_COL = ['#6b737e', '#9aa3ad', '#5bc0eb', '#2fe0a0', '#b8e04a', '#ffb347', '#ff5fa2'];
+const spd = () => { const S = prefs.speed || (prefs.speed = {}); S.results = S.results || []; return S; };
+const spPlan = () => spd().plan || null;
+const spT = id => RT.tests[id];
+const spFmt = (id, v) => v == null || !isFinite(v) ? '—' : spT(id).unit === 'cm' ? String(Math.round(v)) : spT(id).unit === 'mph' ? (+v).toFixed(1) : (+v).toFixed(2);
+const spU = id => ({ s: 's', m: 'm', cm: ' cm', mph: ' mph' })[spT(id).unit];
+const spBetter = (id, a, b) => spT(id).lower ? a < b : a > b;
+const mph = t => 40.91 / t;
+
+// ---------- one result → rank, sub-level and points ----------
+function spLevel(id, v) {                    // { r: 0..6, sub: 3|2|1|null, pts }
+  if (v == null || !isFinite(v)) return { r: 0, sub: null, pts: 0, none: true };
+  const t = spT(id), c = t.cuts;
+  let r;
+  if (t.lower) r = v > c[0] ? 0 : v >= c[1] ? 1 : v >= c[2] ? 2 : v >= c[3] ? 3 : v >= c[4] ? 4 : v >= c[5] ? 5 : 6;
+  else r = v < c[0] ? 0 : v < c[1] ? 1 : v < c[2] ? 2 : v < c[3] ? 3 : v < c[4] ? 4 : v < c[5] ? 5 : 6;
+  if (r === 0) return { r, sub: null, pts: 0 };
+  if (r === 6) return { r, sub: null, pts: RT.sPoints };
+  const worst = c[r - 1], best = c[r], frac = t.lower ? (worst - v) / (worst - best) : (v - worst) / (best - worst);
+  const sub = frac < 1 / 3 ? 3 : frac < 2 / 3 ? 2 : 1;
+  return { r, sub, pts: (r - 1) * 3 + (4 - sub) };
 }
-function spdToNextGrade(t, v) {               // how far to the next band, or null at S
-  const g = spdGrade(t, v); if (g == null || g >= 4) return null;
-  const tiny = t.unit === 'cm' ? 1 : 0.01, b = t.bands;
-  const need = t.lower ? (g === 0 ? b[0] : b[g] - tiny) : b[g];
-  return { grade: g + 1, gap: spdRound(t, Math.abs(v - need)) };
+const spLabel = L => L.none ? '—' : RANKS[L.r] + (L.sub ? L.sub : '');
+function spToNext(id, v) {                   // the gap to the next sub-level or rank
+  const L = spLevel(id, v), t = spT(id), c = t.cuts; if (L.none || L.r === 6) return null;
+  const tiny = t.unit === 'cm' ? 1 : t.unit === 'mph' ? 0.1 : 0.01;
+  let need, label;
+  if (L.r === 0) { need = c[0]; label = 'E3'; }
+  else if (L.sub > 1) { const worst = c[L.r - 1], best = c[L.r], k = (4 - L.sub) / 3; need = worst + (best - worst) * k; if (t.lower) need = Math.floor(need * 100) / 100; label = RANKS[L.r] + (L.sub - 1); }
+  else { need = t.lower ? c[L.r] - tiny : c[L.r]; label = L.r + 1 === 6 ? 'S' : RANKS[L.r + 1] + '3'; }
+  const gap = Math.abs(v - need);
+  return { gap: t.unit === 'cm' ? Math.max(1, Math.round(gap)) : Math.max(tiny, Math.round(gap * 100) / 100), label };
 }
-const spdResults = id => spd().results.filter(r => r.testId === id).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-function spdRecentBest(t) {                    // best result in the last 6 weeks (your grade)
-  const from = addDays(todayKey(), -SPD.recentDays), rs = spdResults(t.id).filter(r => r.date >= from);
-  return rs.length ? rs.reduce((m, r) => spdBetter(t, r.best, m) ? r.best : m, rs[0].best) : null;
-}
-function spdSection() {                        // the big badge: average of test grades (only tests with a baseline)
-  const gs = SPD.tests.map(t => spdGrade(t, spdRecentBest(t) ?? (spd().state[t.id] || {}).currentBest)).filter(g => g != null);
-  if (!gs.length) return null;
-  const avg = gs.reduce((a, g) => a + g + 1, 0) / gs.length, grade = Math.min(4, Math.max(0, Math.round(avg) - 1));
-  const lo = grade + 1 - 0.5, pct = grade >= 4 ? 1 : Math.max(0, Math.min(1, (avg - lo) / 1));
-  return { grade, avg, pct, atA: gs.filter(g => g >= 3).length, n: gs.length };
-}
-function spdSetResult(testId, attempts, opts = {}) {   // save one test result (best of up to 3 attempts)
-  const t = spdTest(testId), S = spd();
-  const att = attempts.map(v => parseFloat(String(v).replace(',', '.'))).filter(v => isFinite(v) && v > 0);
-  if (!att.length) return null;
-  const best = att.reduce((m, v) => spdBetter(t, v, m) ? v : m, att[0]), date = opts.date || todayKey();
-  const r = { id: uid(), testId, date, attempts: att, best, method: opts.method || S.method, surface: opts.surface || S.surface, isTestDay: !!opts.isTestDay, notes: opts.notes || '' };
-  S.results.push(r);
-  const st = S.state[testId] || (S.state[testId] = {});
-  if (st.baseline == null) {                   // first result = baseline
-    Object.assign(st, { baseline: best, baselineDate: date, currentBest: best, nextTarget: spdRound(t, t.lower ? best - t.step : best + t.step), missedBlocks: 0, blockStart: date, nextTestDate: addDays(date, SPD.blockDays) });
-  } else if (spdBetter(t, best, st.currentBest) || best === st.currentBest) {
-    const hit = st.nextTarget == null || !spdBetter(t, st.nextTarget, best);   // reached or beat the target
-    if (spdBetter(t, best, st.currentBest)) st.currentBest = best;
-    if (hit) Object.assign(st, { nextTarget: spdRound(t, t.lower ? st.currentBest - t.step : st.currentBest + t.step), missedBlocks: 0, blockStart: date, nextTestDate: addDays(date, SPD.blockDays) });
-    r.hit = hit;
+
+// ---------- your results, confirmed rank per test, overall rank ----------
+const spResults = id => spd().results.filter(r => r.testId === id && isFinite(r.value)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+const spCounted = id => spResults(id).filter(r => !r.unverified);
+function spTestState(id) {
+  const rs = spCounted(id); if (!rs.length) return { none: true, L: spLevel(id, null) };
+  const best = rs.reduce((m, r) => spBetter(id, r.value, m.value) ? r : m, rs[0]);
+  // a level is confirmed if a Test Day hit it, or it was hit on 2+ different days
+  let conf = 0;
+  for (const r of rs) {
+    const p = spLevel(id, r.value).pts; if (p <= conf) continue;
+    const days = new Set(rs.filter(x => spLevel(id, x.value).pts >= p).map(x => x.date));
+    if (r.source === 'testDay' || rs.some(x => x.source === 'testDay' && spLevel(id, x.value).pts >= p) || days.size >= RT.confirmSessions) conf = p;
   }
-  return r;
+  // best value at the confirmed level (what the badge shows)
+  const confBest = rs.filter(r => spLevel(id, r.value).pts <= conf).reduce((m, r) => !m || spBetter(id, r.value, m.value) ? r : m, null) || rs[0];
+  const L = spLevel(id, confBest.value), pending = spLevel(id, best.value).pts > conf ? spLevel(id, best.value) : null;
+  const last = rs[rs.length - 1], first = rs[0];
+  const rusty = (fromIso(todayKey()) - fromIso(last.date)) / 864e5 > RT.rustyWeeks * 7;
+  return { L, best: best.value, confBest: confBest.value, pending, last, first, rusty, n: rs.length };
 }
-function spdMigrate() {                         // results logged on the old speed blocks move into the new history
-  const S = spd(), P = plan(); if (S.migrated || !P) return; S.migrated = true;
-  const map = { '40-yard dash': 'forty', 'Acceleration': 'ten', 'Change of direction': 'shuttle', 'Broad jump': 'broad', 'Vertical jump': 'vert', 'Repeat sprints': 'repeat' };
-  P.pillars.forEach(pl => { if (!isSpeedPillar(pl)) return; pl.speed = true;
-    pl.acts.forEach(a => { const id = map[a.skill]; if (!id || !(a.res || []).length) return;
-      a.res.forEach(([d, v]) => { const keep = S.results.length; spdSetResult(id, [v], { date: d, method: 'phone' }); if (S.results.length > keep) S.results[S.results.length - 1].notes = 'from old blocks'; }); }); });
+function spOverall() {
+  let pts = 0, any = false; const st = {};
+  for (const id of SP_TESTS) { st[id] = spTestState(id); if (!st[id].none) any = true; pts += (RT.weights[id] || 0) * st[id].L.pts; }
+  if (!any) return null;
+  const sprint = RT.sprintTests.map(id => st[id].none ? 0 : st[id].L.r), lowSprint = Math.min(...sprint);
+  let L;
+  if (pts >= RT.sPoints - 1e-9 && RT.sprintTests.every(id => !st[id].none && st[id].L.r === 6)) L = { r: 6, sub: null, pts };
+  else { const lvl = Math.min(15, Math.floor(pts + 1e-9)); L = lvl < 1 ? { r: 0, sub: null, pts } : { r: Math.ceil(lvl / 3), sub: 3 - ((lvl - 1) % 3), pts }; }
+  if (L.r > lowSprint + 1) L = { r: lowSprint + 1, sub: 1, pts, capped: true };   // sprint cap
+  const tested = SP_TESTS.filter(id => !st[id].none);
+  const weakest = SP_TESTS.reduce((w, id) => !w || st[id].L.pts < st[w].L.pts ? id : w, null);
+  return { L, st, weakest, tested: tested.length, rusty: tested.length && tested.every(id => st[id].rusty) };
+}
+function spAddResult(id, value, opts = {}) {    // returns 'ok' | 'impossible' | 'recheck'
+  const t = spT(id), lim = RT.impossible[id];
+  if (lim != null && (t.lower ? value < lim : value > lim)) return 'impossible';
+  const prev = spCounted(id), prevBest = prev.length ? prev.reduce((m, r) => spBetter(id, r.value, m) ? r.value : m, prev[0].value) : null;
+  const jump = prevBest != null && spBetter(id, value, prevBest) && Math.abs(value - prevBest) / prevBest * 100 > RT.recheckPercent;
+  spd().results.push({ id: uid(), testId: id, date: opts.date || todayKey(), value: Math.round(value * 100) / 100, attempts: opts.attempts || [value], method: opts.method || spd().method || 'phone',
+    surface: opts.surface || spd().surface || 'turf', source: opts.source || 'session', unverified: jump && !opts.force, time: opts.time });
+  return jump && !opts.force ? 'recheck' : 'ok';
+}
+function spMigrate() {                          // results from the earlier speed screens
+  const S = spd(); if (S.v2) return; S.v2 = true;
+  S.results.forEach(r => { if (r.value == null && r.best != null) { r.value = r.best; r.source = r.isTestDay ? 'testDay' : 'session'; } });
   savePrefs();
 }
-function spark(t) {                             // tiny line of all results (up = better)
-  const rs = spdResults(t.id); if (rs.length < 2) return '';
-  const vs = rs.map(r => r.best), mn = Math.min(...vs), mx = Math.max(...vs), w = 120, h = 28, span = mx - mn || 1;
-  const pts = vs.map((v, i) => `${(i / (vs.length - 1) * w).toFixed(1)},${(t.lower ? (v - mn) / span * (h - 4) + 2 : h - 2 - (v - mn) / span * (h - 4)).toFixed(1)}`).join(' ');
-  return `<svg class="sp-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-}
-const spdHasBaseline = () => SPD.tests.some(t => (spd().state[t.id] || {}).baseline != null);
 
-// ---------- the Speed & Power section (inside the pillar on the Plan tab) ----------
-function speedHTML() {
-  spdMigrate();
-  const S = spd(), sec = spdSection();
-  if (!spdHasBaseline()) return `<div class="sp-empty"><b>Set your baseline</b><p>Test yourself first. Your grades and targets come from your real numbers, not from how often you log.</p>
-    <button class="go" onclick="openBaseline()">Set your baseline</button></div>`;
-  return `<div class="sp-cards">${SPD.tests.map(t => {
-      const st = S.state[t.id] || {}, rs = spdResults(t.id), last = rs[rs.length - 1];
-      if (st.baseline == null) return `<div class="sp-card none"><div class="sp-ct"><span>${esc(t.name.toUpperCase())}</span></div><button class="sp-set" onclick="openSpeedLog('${t.id}')">Set baseline</button></div>`;
-      const best = spdRecentBest(t) ?? st.currentBest, g = spdGrade(t, best), nx = spdToNextGrade(t, best);
-      const days = st.nextTestDate ? Math.round((fromIso(st.nextTestDate) - fromIso(todayKey())) / 864e5) : null;
-      return `<div class="sp-card" style="--gc:${GRADE_COL[g]}">
-        <div class="sp-ct"><span>${esc(t.name.toUpperCase())}</span>${gradeBadge(g)}</div>
-        <div class="sp-nums"><div><small>Best</small><b>${spdFmt(t, best)}${spdU(t)}</b></div><div><small>Next target</small><b class="tg">${spdFmt(t, st.nextTarget)}${spdU(t)}</b></div></div>
-        <div class="sp-meta">${last ? `Last ${spdFmt(t, last.best)}${spdU(t)} (${fromIso(last.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })})` : ''}${nx ? ` · <b>${spdFmt(t, nx.gap)}${spdU(t)} to ${GRADES[nx.grade]}</b>` : ' · <b>Top band</b>'}</div>
-        ${spark(t)}
-        <div class="sp-foot"><span>${days == null ? '' : days > 0 ? `Next test: ${fromIso(st.nextTestDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} (in ${days} day${days === 1 ? '' : 's'})` : 'Test due now'}</span>
-          <button onclick="openSpeedLog('${t.id}')">Log a result</button></div></div>`; }).join('')}</div>
-    <button class="pl-editp" onclick="openBaseline()">Set or redo baselines</button>`;
+// ---------- weeks & streak ----------
+const dowOf = k => (fromIso(k).getDay() + 6) % 7;
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const speedOn = k => (db[k] && db[k].entries.filter(e => e.kind === 'Speed')) || [];
+function weekCount(ws) { let n = 0; for (let i = 0; i < 7; i++) n += speedOn(addDays(ws, i)).length; return n; }
+function spStreak() {
+  const P = spPlan(); if (!P) return { streak: 0, weeks: [] };
+  const cur = weekStart(todayKey()), startW = weekStart(P.created || todayKey()), weeks = [];
+  for (let i = 6; i >= 0; i--) { const ws = addDays(cur, -7 * i); if (ws < startW) { weeks.push({ ws, before: true }); continue; }
+    const n = weekCount(ws); weeks.push({ ws, n, green: n >= P.perWeek, cur: ws === cur }); }
+  let streak = 0;
+  if (weekCount(cur) >= P.perWeek) streak++;
+  for (let ws = addDays(cur, -7); ws >= startW; ws = addDays(ws, -7)) { if (weekCount(ws) >= P.perWeek) streak++; else break; }
+  return { streak, weeks };
+}
+function spNextType() {
+  const P = spPlan(); if (!P) return 'A';
+  if (P.nextEasy) return 'easy';
+  const rot = SR.rotation[P.perWeek] || ['A', 'B'];
+  if (P.perWeek === 1) return P.lastType === 'A' ? 'B' : 'A';
+  return rot[Math.min(weekCount(weekStart(todayKey())), rot.length - 1)];
+}
+function spNext() {                             // what the "next session" card says
+  const P = spPlan(); if (!P) return null;
+  const k = todayKey(), ws = weekStart(k), done = weekCount(ws), d = dowOf(k), type = spNextType(), S = SESS[type];
+  if (done >= P.perWeek) { const nd = P.days[0]; return { kind: 'done', text: `Week done. Next: ${DOW_LONG[nd]}`, type, S }; }
+  if (speedOn(k).length) return { kind: 'didToday', text: 'Done today. Rest up.', type, S };
+  const missed = P.days.filter(x => x < d && !speedOn(addDays(ws, x)).length);
+  const plannedSoFar = P.days.filter(x => x <= d).length;
+  if (P.days.includes(d)) return { kind: 'today', text: `Speed session today · ${S.name} · ~${S.min} min`, type, S };
+  if (missed.length && done < plannedSoFar) return { kind: 'missed', text: `Missed ${DOW_LONG[missed[missed.length - 1]]}? Do it today or tomorrow.`, type, S };
+  const nx = P.days.find(x => x > d);
+  return { kind: 'later', text: nx != null ? `Next: ${DOW_LONG[nx]} · ${S.name}` : `Next: ${DOW_LONG[P.days[0]]} · ${S.name}`, type, S };
 }
 
-// ---------- log one test (3 attempts, best counts) ----------
-let spLog = null;
+// ---------- shared bits of UI ----------
+const rankBadge = (L, cls = '') => `<b class="rk ${cls}" style="--rc:${RANK_COL[L.r]}">${spLabel(L)}</b>`;
+function weekStripHTML() {
+  const s = spStreak(), P = spPlan();
+  return `<div class="wk"><div class="wk-c">${s.weeks.map(w => w.before ? '<i class="pre"></i>' : `<i class="${w.green ? 'g' : ''} ${w.cur ? 'cur' : ''}" style="--p:${Math.min(1, (w.n || 0) / P.perWeek) * 100}%">${w.cur && !w.green ? `${w.n}/${P.perWeek}` : ''}</i>`).join('')}</div>
+    <div class="wk-s"><b>${s.streak}</b><small>week streak</small></div></div>`;
+}
+function nextCardHTML() {
+  const N = spNext(); if (!N) return '';
+  const canStart = ['today', 'missed', 'later'].includes(N.kind);
+  return `<div class="nx ${N.kind}"><div><small>${N.kind === 'done' || N.kind === 'didToday' ? 'THIS WEEK' : 'NEXT SESSION'}</small><b>${esc(N.text)}</b><span>${esc(N.S.sub)}</span></div>
+    ${canStart ? `<button onclick="startSpeedSession()">Start</button>` : ''}</div>`;
+}
+
+// ---------- Home: streak, next session, the two badges ----------
+function renderHomeTop() {
+  const el = $('#homeTop'); if (!el) return;
+  if (sel !== todayKey()) { el.innerHTML = ''; return; }
+  const O = spOverall(), P = spPlan();
+  if (!O && !P) { el.innerHTML = `<button class="ht-start" onclick="startSpeedFlow()"><div><small>SPEED</small><b>Let's see how fast you are</b><span>A 20-minute test. Then you get your rank.</span></div><em>›</em></button>`; return; }
+  el.innerHTML = `${P ? weekStripHTML() + nextCardHTML() : ''}
+    <div class="ht-badges"><button onclick="showView('speed')">${O ? rankBadge(O.L) : '<b class="rk" style="--rc:#3a414c">—</b>'}<div><small>SPEED RANK</small><span>${O ? `Weakest: ${spT(O.weakest).short} (${spLabel(O.st[O.weakest].L)})` : 'Do the test'}</span></div></button>
+      <button onclick="showView('rec')"><b class="rk" style="--rc:#3a414c">–</b><div><small>RECOVERY RANK</small><span>Unranked · coming next</span></div></button></div>`;
+}
+
+// ---------- the Speed tab ----------
+function renderSpeed() {
+  const el = $('#spdIn'); if (!el) return;
+  spMigrate();
+  const O = spOverall(), P = spPlan();
+  if (!O) { el.innerHTML = `<div class="view-title">Speed</div><div class="sp0"><b>Let's see how fast you are right now.</b><p>Five quick tests: sprints and jumps. The app guides you through each one, then shows your rank.</p><button class="go" onclick="startSpeedFlow()">Start the test</button></div>`; return; }
+  const lastTD = spd().results.filter(r => r.source === 'testDay').map(r => r.date).sort().pop();
+  const retest = lastTD && (fromIso(todayKey()) - fromIso(lastTD)) / 864e5 >= SR.retestWeeks * 7;
+  el.innerHTML = `<div class="view-title">Speed</div>
+    <button class="sp-hero" onclick="openLadder()">${rankBadge(O.L, 'xl')}<div><small>SPEED RANK${O.rusty ? ' · RUSTY' : ''}</small><b>${O.tested < 5 ? `${O.tested} of 5 tests done` : `Weakest: ${spT(O.weakest).short} (${spLabel(O.st[O.weakest].L)})`}</b><span>${O.L.capped ? 'Held back by your slowest sprint test' : 'Only faster times and better jumps raise it'}</span></div></button>
+    ${P ? weekStripHTML() + nextCardHTML() : `<button class="ht-start" onclick="startSpeedFlow('plan')"><div><small>PLAN</small><b>Make your plan</b><span>Pick how many sessions a week and which days.</span></div><em>›</em></button>`}
+    ${retest ? `<button class="ht-start" onclick="startSpeedFlow('tests')"><div><small>RETEST</small><b>It's been ${SR.retestWeeks}+ weeks. Retest?</b><span>See if your rank has moved.</span></div><em>›</em></button>` : ''}
+    <div class="sp-tests">${SP_TESTS.map(id => spCardHTML(id, O.st[id])).join('')}</div>
+    <button class="text-link" onclick="startSpeedFlow('tests')">Redo the full test</button><div style="height:100px"></div>`;
+}
+function spCardHTML(id, S) {
+  const t = spT(id);
+  if (S.none) return `<div class="spc none"><div class="spc-h"><span>${esc(t.name)}</span><button class="spc-q" onclick="startSpeedFlow('one:${id}')">?</button></div><p>Do this test to unlock your real rank.</p><button class="spc-log" onclick="startSpeedFlow('one:${id}')">Do the test</button></div>`;
+  const nx = spToNext(id, S.confBest), ch = S.n > 1 ? S.confBest - S.first.value : 0, better = ch && spBetter(id, S.confBest, S.first.value);
+  const rech = spResults(id).filter(r => r.unverified);
+  return `<div class="spc" style="--rc:${RANK_COL[S.L.r]}">
+    <div class="spc-h"><span>${esc(t.name)}${S.rusty ? ' <em>rusty</em>' : ''}</span><button class="spc-q" onclick="startSpeedFlow('one:${id}')">?</button></div>
+    <button class="spc-b" onclick="openTestDetail('${id}')">${rankBadge(S.L)}<div><b>${spFmt(id, S.confBest)}${spU(id)}</b><small>${nx ? `${spFmt(id, nx.gap)}${spU(id)} to ${nx.label}` : 'Elite'}${ch ? ` · ${better ? '+' : ''}${spFmt(id, Math.abs(ch))}${spU(id)} ${better ? 'better' : 'slower'} than your first test` : ''}</small></div></button>
+    ${S.pending ? `<p class="spc-pend">${spLabel(S.pending)} unlocked? Hit it once more to confirm.</p>` : ''}
+    ${rech.map(r => `<div class="spc-re"><span>Big jump: ${spFmt(id, r.value)}${spU(id)} (${noteDate(r.date)}). Recheck your video?</span><button onclick="spRecheck('${r.id}', true)">It's right</button><button onclick="spRecheck('${r.id}', false)">Delete</button></div>`).join('')}
+    <button class="spc-log" onclick="openSpeedLog('${id}')">Log a result</button></div>`;
+}
+function spRecheck(rid, keep) {
+  const S = spd(), r = S.results.find(x => x.id === rid); if (!r) return;
+  if (keep) delete r.unverified; else S.results = S.results.filter(x => x.id !== rid);
+  savePrefs(); renderSpeed(); renderHomeTop(); spRankUpCheck();
+}
+
+// ---------- log a result from the card (3 tries, best counts) ----------
+let spl = null;
 function openSpeedLog(id) {
-  const t = spdTest(id), S = spd(), st = S.state[id] || {};
-  spLog = { id, method: S.method, surface: S.surface };
+  const t = spT(id); spl = { id, method: spd().method || 'phone', td: false };
   const box = $('#planUp');
-  box.innerHTML = `<div class="pu-card tl sp-log"><small>${esc(t.name.toUpperCase())}</small><b class="tl-n">${st.baseline == null ? 'Set your baseline' : `Target ${spdFmt(t, st.nextTarget)}${spdU(t)}`}</b>
-    <p class="sp-how">${esc(t.how)}</p>
-    <div class="sp-att">${[1, 2, 3].map(i => `<label>Try ${i}<input id="spA${i}" inputmode="decimal" placeholder="${t.unit}"></label>`).join('')}</div>
-    <div class="sp-chips">${Object.entries(SPD_METHODS).map(([k, l]) => `<button class="${spLog.method === k ? 'on' : ''}" onclick="spLog.method='${k}'; this.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); this.classList.add('on')">${l}</button>`).join('')}</div>
-    <div class="sp-chips">${Object.entries(SPD_SURF).map(([k, l]) => `<button class="${spLog.surface === k ? 'on' : ''}" onclick="spLog.surface='${k}'; this.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); this.classList.add('on')">${l}</button>`).join('')}</div>
-    <button class="go" onclick="saveSpeedLog()">Save</button>
-    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Cancel</button></div>`;
+  box.innerHTML = `<div class="pu-card tl sp-log"><small>${esc(t.name.toUpperCase())}</small><b class="tl-n">${id === 'fly' ? 'Type your flying-20 times' : 'Your best of 3'}</b>
+    <div class="sp-att">${[1, 2, 3].map(i => `<label>Try ${i}<input id="slA${i}" inputmode="decimal" placeholder="${id === 'fly' ? 's' : t.unit}"></label>`).join('')}</div>
+    <div class="sp-chips"><button class="${spl.td ? 'on' : ''}" onclick="spl.td = !spl.td; this.classList.toggle('on')">Test Day (counts straight away)</button></div>
+    <button class="go" onclick="saveSpeedLog()">Save</button><button class="text-link" onclick="$('#planUp').classList.remove('open')">Cancel</button></div>`;
   box.classList.add('open');
 }
 function saveSpeedLog() {
-  const t = spdTest(spLog.id), S = spd(), had = (S.state[t.id] || {}).baseline != null, tgt = (S.state[t.id] || {}).nextTarget;
-  const r = spdSetResult(t.id, [1, 2, 3].map(i => $('#spA' + i).value), { method: spLog.method, surface: spLog.surface });
-  if (!r) return showToast('Type at least one attempt');
-  S.method = spLog.method; S.surface = spLog.surface; savePrefs();
-  $('#planUp').classList.remove('open'); renderPlan(); renderPlanCard();
-  showToast(!had ? `✓ Baseline set: ${spdFmt(t, r.best)}${spdU(t)}` : r.hit ? `✓ Target hit. New target ${spdFmt(t, S.state[t.id].nextTarget)}${spdU(t)}` : `Saved ${spdFmt(t, r.best)}${spdU(t)} · target still ${spdFmt(t, tgt)}${spdU(t)}`);
+  const id = spl.id, raw = [1, 2, 3].map(i => parseFloat(($('#slA' + i).value || '').replace(',', '.'))).filter(v => isFinite(v) && v > 0);
+  if (!raw.length) return showToast('Type at least one try');
+  const vals = id === 'fly' ? raw.map(mph) : raw, best = vals.reduce((m, v) => spBetter(id, v, m) ? v : m, vals[0]);
+  const res = spAddResult(id, best, { source: spl.td ? 'testDay' : 'session', attempts: raw, time: id === 'fly' ? Math.min(...raw) : undefined });
+  if (res === 'impossible') return showToast('That looks like a typo. Check the number.');
+  savePrefs(); $('#planUp').classList.remove('open'); renderSpeed(); renderHomeTop();
+  showToast(res === 'recheck' ? 'Big jump. Recheck your video, then tap "It\'s right"' : `✓ Saved ${spFmt(id, best)}${spU(id)}`);
+  spRankUpCheck();
 }
 
-// ---------- baseline setup: all 6 tests on one screen, skip any ----------
-let spBase = null;
-function openBaseline() {
-  const S = spd();
-  spBase = { method: S.method, surface: S.surface, open: SPD.tests[0].id, vals: {} };
-  renderBaseline(); $('#planSet').classList.add('open'); $('#planSet').scrollTop = 0;
-}
-function baseCap() { document.querySelectorAll('[data-sb]').forEach(i => { const [id, n] = i.dataset.sb.split('.'); (spBase.vals[id] = spBase.vals[id] || ['', '', ''])[+n] = i.value; }); }
-function renderBaseline() {
-  const S = spd();
-  $('#planSetIn').onclick = null;
-  $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>Speed &amp; power</span><button onclick="$('#planSet').classList.remove('open'); spBase = null">Cancel</button></div>
-    <h2 class="ps-h">Set your baseline</h2><p class="ps-p">Do each test 3 times and type all 3. The best one counts. Skip any test and add it later.</p>
-    <div class="label">HOW YOU'RE TIMING</div><div class="ff-meals tr-kinds">${Object.entries(SPD_METHODS).map(([k, l]) => `<button class="${spBase.method === k ? 'on' : ''}" onclick="baseCap(); spBase.method='${k}'; renderBaseline()">${l}</button>`).join('')}</div>
-    <div class="label">SURFACE</div><div class="ff-meals tr-kinds">${Object.entries(SPD_SURF).map(([k, l]) => `<button class="${spBase.surface === k ? 'on' : ''}" onclick="baseCap(); spBase.surface='${k}'; renderBaseline()">${l}</button>`).join('')}</div>
-    <p class="ge-fine" style="margin:8px 0 14px">Phone timing reads faster than lasers. Only compare phone times with phone times.</p>
-    <div class="sb-list">${SPD.tests.map(t => { const v = spBase.vals[t.id] || ['', '', ''], st = S.state[t.id] || {}, open = spBase.open === t.id;
-      return `<div class="sb ${open ? 'open' : ''}"><button class="sb-h" onclick="baseCap(); spBase.open = spBase.open === '${t.id}' ? null : '${t.id}'; renderBaseline()"><b>${esc(t.name)}</b><small>${st.baseline != null ? `Baseline ${spdFmt(t, st.baseline)}${spdU(t)}` : v.some(x => x) ? 'Filled in' : t.lower ? 'Lower is better' : 'Higher is better'}</small><em>›</em></button>
-        ${open ? `<div class="sb-in"><p class="sp-how">${esc(t.how)}</p><div class="sp-att">${[0, 1, 2].map(n => `<label>Try ${n + 1}<input data-sb="${t.id}.${n}" inputmode="decimal" placeholder="${t.unit}" value="${esc(v[n])}"></label>`).join('')}</div></div>` : ''}</div>`; }).join('')}</div>
-    <button class="go" onclick="saveBaseline()">Save baseline</button>`;
-}
-function saveBaseline() {
-  baseCap();
-  const S = spd(); let n = 0;
-  for (const t of SPD.tests) {
-    const v = spBase.vals[t.id]; if (!v || !v.some(x => String(x).trim())) continue;
-    const st = S.state[t.id];
-    if (st && st.baseline != null) delete S.state[t.id];        // redoing a baseline starts that test fresh
-    if (spdSetResult(t.id, v, { method: spBase.method, surface: spBase.surface, isTestDay: true })) n++;
+// ---------- rank-up moment (shown once per new confirmed rank) ----------
+function spRankUpCheck() {
+  const O = spOverall(); if (!O) return;
+  const S = spd(), was = S.shownRank ?? -1, now = O.L.r === 6 ? 16 : O.L.r === 0 ? 0 : (O.L.r - 1) * 3 + (4 - O.L.sub);
+  if (now > was && was >= 0) {
+    const box = $('#planUp');
+    box.innerHTML = `<div class="pu-card"><div class="pu-burst">${[...Array(14)].map((_, i) => `<i style="--a:${i * 360 / 14}deg;--c:${RANK_COL[(i % 5) + 2]}"></i>`).join('')}</div>
+      <small>RANK UP</small><b class="pu-name">Speed</b><div class="pu-g">${rankBadge(O.L, 'new big')}</div><p>Faster is the only way up. You earned this one.</p>
+      <button class="go" onclick="$('#planUp').classList.remove('open')">Let's go</button></div>`;
+    box.classList.add('open');
   }
-  if (!n) return showToast('Fill in at least one test, or tap Cancel');
-  S.method = spBase.method; S.surface = spBase.surface; savePrefs();
-  $('#planSet').classList.remove('open'); spBase = null; renderPlan(); renderPlanCard();
-  showToast(`✓ Baseline saved for ${n} test${n > 1 ? 's' : ''}`);
+  S.shownRank = now; savePrefs();
 }
+
+// ---------- detail: chart over time + the ladder for one test ----------
+function openTestDetail(id) {
+  const t = spT(id), rs = spResults(id), S = spTestState(id), c = t.cuts;
+  const vs = rs.map(r => r.value), mn = Math.min(...vs), mx = Math.max(...vs), span = mx - mn || 1, W = 300, H = 90;
+  const pts = vs.map((v, i) => `${(rs.length > 1 ? i / (rs.length - 1) * W : W / 2).toFixed(1)},${(t.lower ? (v - mn) / span * (H - 12) + 6 : H - 6 - (v - mn) / span * (H - 12)).toFixed(1)}`).join(' ');
+  const range = r => { const f = v => spFmt(id, v) + spU(id); if (t.lower) return r === 0 ? `over ${f(c[0])}` : r === 6 ? `${f(c[5] - 0.01)} or faster` : `${f(c[r])} – ${f(r === 1 ? c[0] : c[r - 1] - 0.01)}`;
+    return r === 0 ? `under ${f(c[0])}` : r === 6 ? `${f(c[5])} or more` : `${f(c[r - 1])} – ${f(c[r] - (t.unit === 'cm' ? 1 : t.unit === 'mph' ? 0.1 : 0.01))}`; };
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card td"><small>${esc(t.name.toUpperCase())}</small>
+    ${rs.length > 1 ? `<svg class="td-ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '<p class="ob-none">Log more results to see your line.</p>'}
+    <div class="ld">${[6, 5, 4, 3, 2, 1, 0].map(r => `<div class="${S.L.r === r ? 'here' : ''}" style="--rc:${RANK_COL[r]}"><b>${RANKS[r]}</b><span>${range(r)}</span>${S.L.r === r ? '<em>you</em>' : ''}</div>`).join('')}</div>
+    <p class="ld-note">S = elite, Tyreek Hill level.</p>
+    <div class="tl-hist">${rs.slice(-5).reverse().map(r => `<span>${spFmt(id, r.value)}<small>${noteDate(r.date)}${r.source === 'testDay' ? ' · test' : ''}</small></span>`).join('')}</div>
+    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Close</button></div>`;
+  box.classList.add('open');
+}
+function openLadder() {
+  const O = spOverall(); if (!O) return;
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card td"><small>OVERALL SPEED RANK</small><div class="pu-g">${rankBadge(O.L, 'big')}</div>
+    <div class="ld">${SP_TESTS.map(id => { const s = O.st[id]; return `<div style="--rc:${RANK_COL[s.L.r]}"><b>${spLabel(s.L)}</b><span>${esc(spT(id).name)} · ${Math.round(RT.weights[id] * 100)}%</span>${s.none ? '<em>untested</em>' : ''}</div>`; }).join('')}</div>
+    <p class="ld-note">Weighted average of your 5 tests. You can't be more than one rank above your slowest sprint test, and S needs all 3 sprints at S.</p>
+    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Close</button></div>`;
+  box.classList.add('open');
+}
+
+/* ---------- CUTSCENES: full-screen cards, one sentence each, story bar, Next ---------- */
+let cs = null, csTimer = 0;
+function csOpen(scenes, onDone) { cs = { scenes, i: 0, onDone, data: cs && cs.keep ? cs.data : {} }; csDraw(); $('#planSet').classList.add('open'); }
+function csClose() { clearInterval(csTimer); $('#planSet').classList.remove('open'); cs = null; }
+function csGo(n) { clearInterval(csTimer); const sc = cs.scenes[cs.i]; if (n > 0 && sc.save && sc.save() === false) return; cs.i += n; if (cs.i >= cs.scenes.length) { const d = cs.onDone; csClose(); return d && d(); } if (cs.i < 0) cs.i = 0; csDraw(); }
+function csDraw() {
+  const sc = cs.scenes[cs.i], el = $('#planSetIn'); el.onclick = null;
+  el.innerHTML = `<div class="cs-bar">${cs.scenes.map((_, j) => `<i class="${j < cs.i ? 'cs-d' : j === cs.i ? 'cs-o' : ''}"></i>`).join('')}</div>
+    <div class="cs-top">${cs.i ? `<button onclick="csGo(-1)">‹</button>` : '<span></span>'}${sc.skip ? `<button onclick="${sc.skip}">Skip</button>` : `<button onclick="csClose()">Close</button>`}</div>
+    <div class="cs-body" key="${cs.i}">${sc.icon ? `<div class="cs-ic">${sc.icon}</div>` : ''}${sc.title ? `<h2 class="cs-h">${sc.title}</h2>` : ''}${sc.html ? sc.html() : ''}</div>
+    <button class="go cs-next" id="csNext" onclick="csGo(1)">${sc.next || 'Next'}</button>`;
+  if (sc.after) sc.after();
+}
+const ICON = {
+  bolt: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>',
+  run: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4" r="2"/><path d="m8 21 3-6 3 2v4M6 12l3-4 4 1 3 4 3 1"/></svg>',
+  jump: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M7 16c2-6 8-6 10 0"/><path d="m15 13 2 3 3-1"/></svg>',
+  wall: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 2v20M14 5h4M14 9h4"/><circle cx="9" cy="6" r="2"/><path d="M9 8v7l-2 5M9 15l2 5M9 10l4-4"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+};
+// three tries per test; inputs remember what you typed if you go back
+const csAtt = (key, ph) => `<div class="sp-att">${[0, 1, 2].map(n => `<label>Try ${n + 1}<input data-cs="${key}.${n}" inputmode="decimal" placeholder="${ph}" value="${esc(((cs.data[key] || [])[n]) || '')}"></label>`).join('')}</div>`;
+function csCap() { document.querySelectorAll('[data-cs]').forEach(i => { const [k, n] = i.dataset.cs.split('.'); (cs.data[k] = cs.data[k] || ['', '', ''])[+n] = i.value; }); }
+const csVals = k => (cs.data[k] || []).map(v => parseFloat(String(v).replace(',', '.'))).filter(v => isFinite(v) && v > 0);
+function warmScene(id) {
+  const e = EX[id];
+  return { icon: ICON.run, title: e.name, skip: 'csSkipWarm()', html: () => `<p class="cs-p">${esc(e.tip)}</p>${demoSlot(id)}<div class="cs-timer"><b id="csT">${fmtSecs(e.time)}</b><button onclick="csCount(${e.time})">Start timer</button></div>` };
+}
+function csSkipWarm() { csCap(); while (cs.i < cs.scenes.length - 1 && cs.scenes[cs.i].warm) cs.i++; csDraw(); }
+function csCount(sec) {
+  clearInterval(csTimer); let left = sec; const el = () => document.getElementById('csT');
+  csTimer = setInterval(() => { left--; if (el()) el().textContent = fmtSecs(Math.max(0, left)); if (left <= 0) { clearInterval(csTimer); if (navigator.vibrate) navigator.vibrate(200); showToast('Time. Next move'); } }, 1000);
+}
+function demoSlot(id) {                          // your clip → YouTube → "coming soon"
+  const e = EX[id] || {};
+  if (e.youtube) { const m = e.youtube.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/); if (m) return `<div class="tr-demo"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&mute=1&loop=1&playlist=${m[1]}&start=${e.youtubeStart || 0}&playsinline=1&controls=0" allow="autoplay" frameborder="0" style="width:100%;height:100%"></iframe></div>`; }
+  return `<div class="tr-demo"><video src="${esc(e.video || 'videos/' + id + '.mp4')}" muted loop autoplay playsinline onerror="this.parentNode.classList.add('none')"></video><div class="tr-demo-none"><b>Video coming soon</b><small>${esc(e.name || '')}</small></div><span class="tr-demo-by">Demo · ${esc(DEMO_BY)}</span></div>`;
+}
+function testScenes(only) {                     // the test part of the flow (all, or one test)
+  const want = id => !only || only === id;
+  const sc = [];
+  if (want('forty') || want('ten')) sc.push({ icon: ICON.run, title: 'Sprint test: 10 + 40 yards', skip: 'csCap(); csGo(1)', html: () => `<p class="cs-p">Cone at the start, at 10 yards and at 40. Hit record. Sprint all the way through.</p><p class="cs-p">Then open the video and count from your first move to crossing the line.</p>
+      <div class="label">40-YARD TIME (s)</div>${csAtt('forty', 's')}<div class="label">10-YARD SPLIT (s) · OPTIONAL</div>${csAtt('ten', 's')}`, save: csCap });
+  if (want('fly')) sc.push({ icon: ICON.bolt, title: 'Top speed: flying 20', skip: 'csCap(); csGo(1)', html: () => `<p class="cs-p">Run in for 20 yards, then sprint the next 20. Only time the second part.</p>${csAtt('fly', 's')}<p class="cs-mph" id="csMph"></p>`,
+    after: () => document.querySelectorAll('[data-cs^="fly"]').forEach(i => i.oninput = () => { csCap(); const v = csVals('fly'); document.getElementById('csMph').textContent = v.length ? `${mph(Math.min(...v)).toFixed(1)} mph` : ''; }), save: csCap });
+  if (want('broad')) sc.push({ icon: ICON.jump, title: 'Broad jump', skip: 'csCap(); csGo(1)', html: () => `<p class="cs-p">Feet together, swing your arms, jump as far as you can, land on both feet. Measure to your back heel.</p><div class="label">DISTANCE (m)</div>${csAtt('broad', 'm')}`, save: csCap });
+  if (want('vert')) sc.push({ icon: ICON.wall, title: 'Vertical jump', skip: 'csCap(); csGo(1)', html: () => { const app = cs.data.vApp, inch = cs.data.vIn;
+    return app ? `<p class="cs-p">Type the result from your jump app.</p><div class="label">JUMP (${inch ? 'in' : 'cm'})</div>${csAtt('vapp', inch ? 'in' : 'cm')}<button class="ps-link" onclick="csCap(); cs.data.vApp = false; csDraw()">Use the wall instead</button>`
+      : `<p class="cs-p">Stand next to a wall. Reach up with one hand and mark the highest point. Then jump as high as you can, no run-up, and touch the wall at the top.</p><p class="cs-tip">Tip: chalk or a wet fingertip makes a clear mark.</p>
+        <div class="ff-meals tr-kinds"><button class="${inch ? '' : 'on'}" onclick="csCap(); cs.data.vIn = false; csDraw()">cm</button><button class="${inch ? 'on' : ''}" onclick="csCap(); cs.data.vIn = true; csDraw()">inches</button></div>
+        <div class="label">REACH MARK</div><div class="sp-att one"><label><input data-cs="reach.0" inputmode="decimal" placeholder="${inch ? 'in' : 'cm'}" value="${esc((cs.data.reach || [])[0] || '')}"></label></div>
+        <div class="label">JUMP MARKS</div>${csAtt('vjump', inch ? 'in' : 'cm')}<button class="ps-link" onclick="csCap(); cs.data.vApp = true; csDraw()">Using a jump app? Type your result instead</button>`; }, save: csCap });
+  return sc;
+}
+function csTestValues() {                        // the best of each test from what was typed
+  const out = {}, d = cs.data, inch = d.vIn ? 2.54 : 1;
+  const best = (id, vs) => vs.length ? vs.reduce((m, v) => spBetter(id, v, m) ? v : m, vs[0]) : null;
+  if (csVals('forty').length) out.forty = best('forty', csVals('forty'));
+  if (csVals('ten').length) out.ten = best('ten', csVals('ten'));
+  if (csVals('fly').length) { out.fly = mph(Math.min(...csVals('fly'))); out.flyTime = Math.min(...csVals('fly')); }
+  if (csVals('broad').length) out.broad = best('broad', csVals('broad'));
+  if (d.vApp && csVals('vapp').length) { out.vert = Math.max(...csVals('vapp')) * inch; out.vMethod = 'app'; }
+  else if (csVals('reach').length && csVals('vjump').length) { const v = (Math.max(...csVals('vjump')) - csVals('reach')[0]) * inch; if (v > 0) { out.vert = v; out.vMethod = 'wall'; } }
+  return out;
+}
+function revealScene() {
+  return { icon: '', title: 'Your results', next: 'Next', html: () => {
+    const v = csTestValues(), ids = SP_TESTS.filter(id => v[id] != null);
+    if (!ids.length) return '<p class="cs-p">No results typed in. Go back to add them, or carry on and test later.</p>';
+    return `<div class="rv">${ids.map((id, i) => `<div class="rv-r" style="animation-delay:${i * 0.5}s"><span>${esc(spT(id).name)}</span><b class="cu" data-to="${v[id]}" data-id="${id}">0</b>${rankBadge(spLevel(id, v[id]), 'sm')}</div>`).join('')}</div>
+      <div class="rv-big" style="animation-delay:${ids.length * 0.5 + 0.4}s"><small>THIS IS YOUR STARTING POINT</small><div class="rv-flip" id="rvBadge"></div></div>`; },
+    after: () => {
+      const v = csTestValues();
+      document.querySelectorAll('.cu').forEach((b, i) => setTimeout(() => { const to = +b.dataset.to, id = b.dataset.id, t0 = performance.now();
+        const from = spT(id).lower ? to * 1.3 : to * 0.5, step = n => { const p = Math.min(1, (n - t0) / 700); b.textContent = spFmt(id, from + (to - from) * p) + spU(id); if (p < 1) requestAnimationFrame(step); else b.textContent = spFmt(id, to) + spU(id); }; requestAnimationFrame(step); }, i * 500));
+      // preview the overall rank as if these were saved
+      const keep = spd().results; spd().results = keep.concat(SP_TESTS.filter(id => v[id] != null).map(id => ({ testId: id, value: v[id], date: todayKey(), source: 'testDay' })));
+      const O = spOverall(); spd().results = keep;
+      const el = document.getElementById('rvBadge'); if (el && O) el.innerHTML = rankBadge(O.L, 'xl');
+    },
+    save: () => { csSaveTests(); } };
+}
+function csSaveTests() {
+  const v = csTestValues(), S = spd(); let bad = [];
+  for (const id of SP_TESTS) if (v[id] != null) {
+    const r = spAddResult(id, v[id], { source: 'testDay', method: id === 'vert' ? v.vMethod : 'phone', time: id === 'fly' ? v.flyTime : undefined });
+    if (r === 'impossible') bad.push(spT(id).short);
+  }
+  S.tested = true; savePrefs(); renderSpeed(); renderHomeTop();
+  if (bad.length) showToast(`Looks like a typo, not saved: ${bad.join(', ')}`);
+  spRankUpCheck();
+}
+// ---------- make your plan ----------
+function planScenes() {
+  const P = spPlan() || {}; cs.data.pw = cs.data.pw || P.perWeek || SR.defaultSessionsPerWeek; cs.data.days = cs.data.days || (P.days ? [...P.days] : []); cs.data.late = cs.data.late || (P.late ? [...P.late] : []); cs.data.time = cs.data.time || P.time || '17:00';
+  return [
+    { icon: ICON.cal, title: 'How many speed sessions a week?', html: () => `<div class="pw">${[1, 2, 3].map(n => `<button class="${cs.data.pw === n ? 'on' : ''}" onclick="cs.data.pw = ${n}; cs.data.days = cs.data.days.slice(0, ${n}); csDraw()"><b>${n}</b><small>${n === 2 ? 'Recommended' : n === 1 ? 'Busy weeks' : 'Going hard'}</small></button>`).join('')}</div>` },
+    { icon: ICON.cal, title: 'Which days?', html: () => { const d = cs.data, warn = [];
+        d.days.forEach(x => { if (d.days.includes((x + 1) % 7)) warn.push(`${DOW[x]} and ${DOW[(x + 1) % 7]} are back-to-back. Leave a day between.`); if (d.late.includes((x + 6) % 7)) warn.push(`${DOW[x]} is the morning after a late night. Try another day.`); });
+        return `<p class="cs-p">Pick ${d.pw} day${d.pw > 1 ? 's' : ''}.</p><div class="dstrip">${DOW.map((n, i) => `<button class="${d.days.includes(i) ? 'on' : ''}" onclick="spDay(${i})">${n}</button>`).join('')}</div>
+        <div class="label" style="margin-top:22px">ANY LATE WORK NIGHTS? (OPTIONAL)</div><div class="dstrip late">${DOW.map((n, i) => `<button class="${d.late.includes(i) ? 'on' : ''}" onclick="spLate(${i})">${n}</button>`).join('')}</div>
+        ${warn.length ? `<div class="pw-warn">${[...new Set(warn)].map(w => `<p>${w}</p>`).join('')}</div>` : ''}`; },
+      save: () => { if (cs.data.days.length !== cs.data.pw) { showToast(`Pick ${cs.data.pw} day${cs.data.pw > 1 ? 's' : ''}`); return false; } } },
+    { icon: ICON.cal, title: 'Remind me at what time?', next: 'Save my plan', html: () => `<input type="time" class="ff-name" id="csTime" value="${cs.data.time}" oninput="cs.data.time = this.value" style="font-size:24px;text-align:center"><p class="cs-p">On session days your calendar reminds you. You can add it after saving.</p>`,
+      save: () => { const d = cs.data, old = spPlan() || {}; spd().plan = { ...old, perWeek: d.pw, days: [...d.days].sort((a, b) => a - b), late: d.late, time: d.time, created: old.created || todayKey() }; savePrefs(); renderSpeed(); renderHomeTop(); } },
+  ];
+}
+function spDay(i) { const d = cs.data; if (d.days.includes(i)) d.days = d.days.filter(x => x !== i); else { d.days.push(i); if (d.days.length > d.pw) d.days.shift(); } csDraw(); }
+function spLate(i) { const d = cs.data; d.late = d.late.includes(i) ? d.late.filter(x => x !== i) : [...d.late, i]; csDraw(); }
+// ---------- the whole first-time flow ----------
+function startSpeedFlow(mode) {
+  closeSheet(); $('#prof').classList.remove('show');
+  cs = null;
+  const intro = [
+    { icon: ICON.bolt, title: "Let's see how fast you are right now." , html: () => '<p class="cs-p">Five tests: three sprints, two jumps. About 20 minutes.</p>' },
+    { icon: ICON.list, title: 'What you need', html: () => `<div class="need">${['Your phone', '2–3 cones (or shoes)', 'A tape measure', 'A wall (chalk if you have it)'].map((x, i) => `<label><input type="checkbox"><span>${x}</span></label>`).join('')}</div>` },
+    { icon: ICON.phone, title: 'Set up your phone', html: () => '<p class="cs-p">Lean your phone against something at the finish line, side-on. Record at normal speed (60fps is accurate enough), or slo-mo.</p>' },
+    ...WU.map(id => ({ ...warmScene(id), warm: true })),
+  ];
+  let scenes;
+  if (mode === 'plan') scenes = (cs = { data: {} }, planScenes());
+  else if (mode && mode.startsWith('one:')) scenes = (cs = { data: {} }, [...testScenes(mode.slice(4)), revealScene()]);
+  else if (mode === 'tests') scenes = (cs = { data: {} }, [...intro.slice(2), ...testScenes(), revealScene()]);
+  else { cs = { data: {} }; scenes = [...intro, ...testScenes(), revealScene(), ...(spPlan() ? [] : planScenes())]; }
+  const data = cs.data; cs = { keep: true, data };
+  csOpen(scenes, () => { if (!spPlan() && mode !== 'plan') return; showView('speed'); });
+}
+
+/* ---------- GUIDED SESSION: feel check → one exercise per screen → how hard + tightness ---------- */
+let gs = null;
+function startSpeedSession(forceType) {
+  closeSheet();
+  cs = { data: {} }; const data = cs.data; cs = { keep: true, data };
+  const feel = { icon: ICON.run, title: 'How do you feel?', html: () => `<div class="pw feel">${[['good', 'Good', 'Full session'], ['ok', 'OK', 'A third fewer sprints, lighter weights'], ['sore', 'Sore / hurting', 'Easy session only']].map(([k, l, s]) => `<button class="${cs.data.feel === k ? 'on' : ''}" onclick="cs.data.feel = '${k}'; csDraw()"><b>${l}</b><small>${s}</small></button>`).join('')}</div>`,
+    save: () => { if (!cs.data.feel) { showToast('Pick one'); return false; } cs.scenes = cs.scenes.slice(0, 1); spBuildSession(forceType); } };
+  csOpen([feel], () => {});
+}
+function spBuildSession(forceType) {
+  const feel = cs.data.feel, type = feel === 'sore' ? 'easy' : forceType || spNextType(), S = SESS[type], cut = feel === 'ok' ? SR.okDayCutPercent / 100 : 0;
+  gs = { type, feel, t0: Date.now(), sprints: {}, stopped: false, best: null, slowRow: 0, yards: 0 };
+  const items = S.items.map(id => { const e = { ...EX[id] }; if (cut && (e.kind === 'sprint' || e.kind === 'lift') && e.sets) e.sets = Math.max(1, Math.round(e.sets * (1 - cut))); return e; });
+  const scenes = [...WU.map(id => ({ ...warmScene(id), warm: true })), ...items.map(exScene), afterScene()];
+  cs.scenes = cs.scenes.concat(scenes);
+}
+function exScene(e) {
+  return { icon: '', title: e.name, skip: 'csGo(1)', html: () => {
+    if (e.kind === 'sprint' && gs.stopped) return `<p class="cs-p">You're slowing down. Sprints done for today 👍</p>`;
+    const timed = e.kind === 'sprint' && !e.easy, rest = e.restSec || 60;
+    return `${demoSlot(e.id)}<p class="cs-p">${esc(e.tip)}</p><div class="ex-sr"><b>${e.sets || 1} × ${e.reps || 1}</b><small>rest ${rest >= 60 ? Math.round(rest / 60 * 10) / 10 + ' min' : rest + 's'}</small></div>
+      ${timed || e.test ? `<div class="label">${e.test === 'fly' ? 'TIMES (s), OPTIONAL' : e.test ? 'YOUR BEST (' + (e.unit || '') + '), OPTIONAL' : 'TIMES (s), OPTIONAL'}</div><div class="ex-times">${[...Array(e.test && e.kind !== 'sprint' ? 1 : (e.sets || 1))].map((_, n) => `<input data-ex="${e.id}.${n}" inputmode="decimal" placeholder="${n + 1}" value="${esc(((gs.sprints[e.id] || [])[n]) || '')}" onchange="exTime('${e.id}', ${n}, this.value)">`).join('')}</div>` : ''}
+      <div class="cs-timer"><b id="csT">${fmtSecs(rest)}</b><button onclick="csCount(${rest})">Start rest</button></div>`; } };
+}
+function exTime(id, n, val) {
+  const v = parseFloat(String(val).replace(',', '.')); (gs.sprints[id] = gs.sprints[id] || [])[n] = isFinite(v) ? v : '';
+  const e = EX[id]; if (!isFinite(v) || e.kind !== 'sprint') return;
+  gs.yards += e.yards || 0; gs.best = gs.best || {};
+  const best = gs.best[id] ?? v; gs.best[id] = Math.min(best, v);
+  gs.slowRow = v > best * (1 + SR.stopSlowerPercent / 100) ? gs.slowRow + 1 : 0;
+  if (gs.slowRow >= 2 || gs.yards >= SR.maxSprintYards) { gs.stopped = true; showToast(gs.slowRow >= 2 ? "You're slowing down. Sprints done for today 👍" : 'That\'s your max sprint distance for today'); }
+  else csCount(e.test === 'fly' ? SR.restFlying : SR.restShortSprint);
+}
+function afterScene() {
+  return { icon: ICON.list, title: 'Done. How hard was it?', next: 'Save session', html: () => `<div class="diff">${[...Array(10)].map((_, i) => `<button class="${cs.data.rpe === i + 1 ? 'on' : ''}" style="--dc:${effColor(i + 1)}" onclick="cs.data.rpe = ${i + 1}; csDraw()">${i + 1}</button>`).join('')}</div>
+    <div class="label" style="margin-top:18px">ANY TIGHTNESS?</div><div class="ff-meals tr-kinds">${['none', 'hamstring', 'groin', 'calf', 'knee'].map(k => `<button class="${(cs.data.tight || 'none') === k ? 'on' : ''}" onclick="cs.data.tight = '${k}'; csDraw()">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>`,
+    save: () => { if (!cs.data.rpe) { showToast('How hard, 1 to 10?'); return false; } spSaveSession(); } };
+}
+function spSaveSession() {
+  const P = spPlan(), S = SESS[gs.type], min = Math.max(10, Math.round((Date.now() - gs.t0) / 60000)), tight = cs.data.tight || 'none';
+  const t = Math.max(0, nowMin() - min), keep = sel; sel = todayKey();
+  editDay(d => { d.entries.push({ id: uid(), cat: 'train', type: S.name.replace('Session', 'Speed session'), kind: 'Speed', t, min: Math.max(min, 20), rpe: cs.data.rpe, speed: { type: gs.type, feel: gs.feel, tight, stopped: gs.stopped, sprints: gs.sprints } }); d.rest = false; });
+  sel = keep;
+  if (P) { P.lastType = gs.type === 'easy' ? P.lastType : gs.type; P.nextEasy = ['hamstring', 'knee'].includes(tight); }
+  // times typed in the session count toward the tests (2 different sessions confirm a rank)
+  const add = (id, v, extra) => { if (v != null && isFinite(v)) spAddResult(id, v, { source: 'session', ...extra }); };
+  const nums = id => (gs.sprints[id] || []).filter(v => isFinite(v) && v > 0);
+  if (nums('sprint_40').length) add('forty', Math.min(...nums('sprint_40')));
+  if (nums('flying_20').length) add('fly', mph(Math.min(...nums('flying_20'))), { time: Math.min(...nums('flying_20')) });
+  if (nums('vert_jump').length) add('vert', Math.max(...nums('vert_jump')));
+  if (nums('broad_jump').length) add('broad', Math.max(...nums('broad_jump')));
+  savePrefs(); renderAll(); renderSpeed(); renderHomeTop();
+  showToast(P && P.nextEasy ? '✓ Saved. Next session is Easy because of that tightness' : '✓ Session saved');
+  spRankUpCheck();
+}
+
+/* ---------- Settings tab: speed plan, calendar, tutorial, test mode, then profile ---------- */
+function renderSettings() {
+  const el = $('#setIn'); if (!el) return;
+  const P = spPlan();
+  el.innerHTML = `<div class="view-title">Settings</div>
+    <div class="sec-lbl"><span>SPEED PLAN</span></div>
+    <div class="pf-set">
+      <button onclick="startSpeedFlow('plan')">Sessions & days<span>${P ? `${P.perWeek}/week · ${P.days.map(d => DOW[d]).join(', ')} ›` : 'Set up ›'}</span></button>
+      ${P ? `<button onclick="speedICS()">Add speed sessions to my calendar<span>${P.time} ›</span></button>` : ''}
+      <button onclick="startSpeedFlow()">Replay the speed tutorial<span>›</span></button>
+    </div>
+    <div class="sec-lbl" style="margin-top:22px"><span>TEST MODE</span></div>
+    <div class="pf-set">
+      <button onclick="spFake()">Fill in fake speed results<span>›</span></button>
+      <button class="danger" onclick="askConfirm('Clear all speed data?', 'Results and your speed plan are removed.', 'Clear', () => { prefs.speed = {}; savePrefs(); renderSettings(); renderSpeed(); renderHomeTop(); })">Clear speed data<span>›</span></button>
+    </div>
+    <div id="setProf"></div>`;
+  renderProfile($('#setProf'));
+}
+function speedICS() {
+  const P = spPlan(); if (!P) return;
+  const d = new Date(), ymd = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, by = P.days.map(x => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][x]).join(',');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FORM//Speed//EN', 'BEGIN:VEVENT', `UID:form-speed-${ymd}@form`, `DTSTAMP:${ymd}T000000Z`, `DTSTART:${ymd}T${P.time.replace(':', '')}00`, 'DURATION:PT50M',
+    `RRULE:FREQ=WEEKLY;BYDAY=${by}`, 'SUMMARY:Speed session today · ~50 min', 'DESCRIPTION:Open FORM and tap Start.', `URL:${location.origin + location.pathname}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Speed session today', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'FORM-speed.ics'; document.body.appendChild(a); a.click(); a.remove();
+  showToast('Open the file and tap "Add"');
+}
+function spFake() {                              // test mode: a few weeks of made-up results
+  const S = spd(), base = { forty: 4.95, ten: 1.80, fly: 19.2, broad: 2.42, vert: 55 }, k = todayKey();
+  S.results = []; [-42, -28, -14, -7, 0].forEach((off, i) => SP_TESTS.forEach(id => { const t = spT(id), v = base[id] + (t.lower ? -1 : 1) * i * (t.unit === 'cm' ? 2 : t.unit === 'mph' ? 0.35 : t.unit === 'm' ? 0.04 : id === 'ten' ? 0.02 : 0.05);
+    S.results.push({ id: uid(), testId: id, date: addDays(k, off), value: Math.round(v * 100) / 100, source: off === -42 ? 'testDay' : 'session', method: 'phone' }); }));
+  S.plan = S.plan || { perWeek: 2, days: [0, 3], late: [1, 3, 6], time: '17:00', created: addDays(k, -42) };
+  savePrefs(); renderSettings(); renderSpeed(); renderHomeTop(); showToast('✓ Fake results added');
+}
+
+// the Speed & power pillar on the Plan tab now points to the Speed tab
+const isSpeedPillar = pl => !!pl && (pl.speed || pl.name === 'Speed & power');
+function speedHTML() { const O = spOverall(); return `<div class="sp-empty"><b>Speed has its own tab now</b><p>${O ? 'Your speed rank: ' + spLabel(O.L) + '. Only faster times raise it.' : 'Do the speed test to get your rank.'}</p><button class="go" onclick="showView('speed')">Open Speed</button></div>`; }
+function spdSection() { const O = spOverall(); if (!O) return null; return { grade: [0, 0, 0, 1, 2, 3, 4][O.L.r], pct: Math.min(1, O.L.pts / RT.sPoints), atA: SP_TESTS.filter(id => !O.st[id].none && O.st[id].L.r >= 5).length, n: O.tested }; }
 
 // ---------- grade up! ----------
 function showPlanUp() {
