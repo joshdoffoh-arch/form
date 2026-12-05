@@ -1491,6 +1491,40 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .ob-list button span{font-size:12px;font-weight:800;color:var(--good)}
 .ob-list button:disabled{opacity:.55}.ob-list button.on{border-color:var(--good)}
 .ob-none{font-size:13px;color:var(--muted)}
+.sp-wrap{padding:0 12px 12px}
+.sp-empty{background:#14181d;border:1px dashed #36404b;border-radius:16px;padding:16px;text-align:center}
+.sp-empty b{font-size:17px}.sp-empty p{font-size:13px;color:var(--muted);line-height:1.45;margin:6px 0 12px}
+.sp-head{margin:0 0 10px}
+.sp-head b{display:block;font-size:14px}.sp-head small{font-size:12px;color:var(--muted)}
+.sp-cards{display:flex;flex-direction:column;gap:8px}
+.sp-card{background:#14181d;border:1px solid #262c34;border-radius:16px;padding:12px}
+.sp-card.none{display:flex;align-items:center;justify-content:space-between}
+.sp-ct{display:flex;justify-content:space-between;align-items:center}
+.sp-ct span{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--good)}
+.sp-ct .pg{width:32px;height:32px;font-size:16px;border-radius:10px}
+.sp-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
+.sp-nums small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.sp-nums b{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.sp-nums b.tg{color:var(--good)}
+.sp-meta{font-size:12px;color:var(--muted)}.sp-meta b{color:#c3c9d2}
+.sp-spark{display:block;width:100%;height:28px;margin:8px 0 2px}
+.sp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.sp-foot span{font-size:11.5px;color:var(--muted)}
+.sp-foot button,.sp-set{flex:none;background:var(--good);color:#04130d;border:none;border-radius:12px;padding:9px 13px;font-weight:800;font-size:13px}
+.sp-how{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 10px;text-align:left}
+.sp-att{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sp-att label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;text-align:left}
+.sp-att input{width:100%;box-sizing:border-box;background:#0e1115;border:1px solid #262c34;border-radius:12px;padding:12px 8px;color:var(--text);font-size:19px;font-weight:800;text-align:center}
+.sp-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.sp-chips button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:var(--muted);font-weight:700;font-size:12px}
+.sp-chips button.on{border-color:var(--good);color:var(--good)}
+.sp-log .tl-n{margin-bottom:6px}
+.sb-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.sb{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sb-h{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:none;border:none;color:var(--text);text-align:left}
+.sb-h b{flex:1;font-size:15px}.sb-h small{font-size:12px;color:var(--muted)}
+.sb-h em{font-style:normal;color:var(--muted);transition:transform .2s}.sb.open .sb-h em{transform:rotate(90deg)}
+.sb-in{padding:0 14px 12px}
 .rt-in{margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box}
 .pl-sec{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:20px 2px 8px}
 .pl-how{font-size:13px;color:var(--muted);line-height:1.45;margin:0 2px 10px}
@@ -1967,6 +2001,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
   <button class="done" onclick="closeSheet()">Done</button>
 </div>
 
+<script src="speedStandards.js"></script>
 <script>
 /* =====================================================================
    DATA — everything is saved in your browser's localStorage.
@@ -5794,6 +5829,7 @@ function autoDone(rule, d) {
 let planUps = [];                              // grade-ups waiting to be celebrated
 function markAct(pi, ai, k, on) {              // on: true = add today's mark, false = take it back
   const P = plan(), pl = P.pillars[pi], a = pl.acts[ai]; a.days = a.days || [];
+  if (isSpeedPillar(pl)) return;                 // speed is graded by real test numbers, not marks
   const has = a.days.includes(k);
   if (on && !has) {
     if (pl.grade >= 4 && pl.acts.every(x => x.marks >= MARKS_TO_FILL)) return;   // mastered
@@ -5812,7 +5848,7 @@ function markAct(pi, ai, k, on) {              // on: true = add today's mark, f
 function planAuto() {                          // tick off actions your logs already prove, for today
   const P = plan(); if (!P) return;
   const k = todayKey(), d = getDay(k); let n = 0;
-  P.pillars.forEach((pl, pi) => pl.acts.forEach((a, ai) => {
+  P.pillars.forEach((pl, pi) => !isSpeedPillar(pl) && pl.acts.forEach((a, ai) => {
     if (a.auto && a.kind !== 'test' && !(a.days || []).includes(k) && !(a.no || []).includes(k) && autoDone(a.auto, d)) { markAct(pi, ai, k, true); n++; }
   }));
   if (n) { savePrefs(); showToast(`+${n} plan mark${n > 1 ? 's' : ''} from what you logged`); }
@@ -5826,7 +5862,8 @@ function tapAct(pi, ai) {
   savePrefs(); renderPlan(); renderPlanCard(); showPlanUp();
 }
 const toNext = pl => pl.grade >= 4 && pl.acts.every(x => x.marks >= MARKS_TO_FILL) ? null : { have: pl.acts.reduce((s, a) => s + Math.min(a.marks || 0, MARKS_TO_FILL), 0), need: pl.acts.length * MARKS_TO_FILL };
-const pillarPct = pl => { const t = toNext(pl); return t ? t.have / t.need : 1; };
+const pillarPct = pl => { if (isSpeedPillar(pl)) { const s = spdSection(); return s ? s.pct : 0; } const t = toNext(pl); return t ? t.have / t.need : 1; };
+function spdSyncGrade() { const P = plan(); if (!P) return; P.pillars.forEach(pl => { if (isSpeedPillar(pl)) { pl.speed = true; const s = spdSection(); if (s) pl.grade = s.grade; } }); }
 const planDaysLeft = P => Math.max(0, Math.round((fromIso(P.target) - fromIso(todayKey())) / 864e5));
 const gradeBadge = (g, cls = '') => `<b class="pg ${cls}" style="--gc:${GRADE_COL[g]}">${GRADES[g]}</b>`;
 function defaultTarget() { const t = new Date(); let y = t.getFullYear(); if (t.getMonth() >= 10) y++; return y + '-12-31'; }
@@ -5856,7 +5893,7 @@ function renderPlan() {
   const P = plan();
   if (!P) { el.innerHTML = `<div class="view-title">My plan</div><div class="pl-empty"><b>No plan yet</b><p>Pick a plan, write one goal, and get 6 pillars to master. Mark what you do and watch the grades go up.</p>
     <button class="go" onclick="openPlanSetup(true)">Make my plan</button></div>`; return; }
-  upgradePlanLib(); planAuto();
+  upgradePlanLib(); planAuto(); spdSyncGrade();
   const k = todayKey(), got = P.pillars.reduce((s, p) => s + p.grade, 0), R = 118;
   // last 12 weeks: how many marks each day (the consistency chart)
   const start = addDays(k, -((fromIso(k).getDay() + 6) % 7) - 77);   // Monday, 11 weeks ago
@@ -5874,10 +5911,10 @@ function renderPlan() {
     ${planChart === 'grades' ? myGradesHTML(P) : `
     <p class="pl-how">Tap an action when you've done it (once a day). <b>3 marks fill a block.</b> Number blocks only count when you hit the target. Fill all 6 and the pillar goes up a grade. After a session, you pick which block it knocks out.</p>
     <div class="pl-pillars">${P.pillars.map((pl, pi) => { const t = toNext(pl), open = planOpen.has(pi), today = pl.acts.filter(a => (a.days || []).includes(k)).length; return `<div class="pl-p ${open ? 'open' : ''}" id="plp${pi}" style="--gc:${GRADE_COL[pl.grade]}">
-      <button class="pl-ph" onclick="planOpen.has(${pi}) ? planOpen.delete(${pi}) : planOpen.add(${pi}); renderPlan()">${gradeBadge(pl.grade)}<div><b>${esc(pl.name)}</b><small>${t ? `${t.have}/${t.need} marks to ${GRADES[pl.grade + 1]}` : 'Mastered'}${today ? ` · ${today} today` : ''}</small><span class="pl-bar"><i style="width:${pillarPct(pl) * 100}%"></i></span></div><em>›</em></button>
-      ${open ? `<div class="pl-blocks">${pl.acts.map((a, ai) => { const done = (a.days || []).includes(k), full = (a.marks || 0) >= MARKS_TO_FILL; return `<button class="pl-b ${full ? 'full' : ''} ${done ? 'today' : ''}" onclick="tapAct(${pi}, ${ai})">
+      <button class="pl-ph" onclick="planOpen.has(${pi}) ? planOpen.delete(${pi}) : planOpen.add(${pi}); renderPlan()">${gradeBadge(pl.grade)}<div><b>${esc(pl.name)}</b><small>${isSpeedPillar(pl) ? (spdSection() ? `${spdSection().atA} of ${spdSection().n} tests at A or better${spdSection().grade < 4 ? ` · next grade ${GRADES[spdSection().grade + 1]}` : ''}` : 'Set your baseline') : `${t ? `${t.have}/${t.need} marks to ${GRADES[pl.grade + 1]}` : 'Mastered'}${today ? ` · ${today} today` : ''}`}</small><span class="pl-bar"><i style="width:${pillarPct(pl) * 100}%"></i></span></div><em>›</em></button>
+      ${open ? (isSpeedPillar(pl) ? `<div class="sp-wrap">${speedHTML()}</div>` : `<div class="pl-blocks">${pl.acts.map((a, ai) => { const done = (a.days || []).includes(k), full = (a.marks || 0) >= MARKS_TO_FILL; return `<button class="pl-b ${full ? 'full' : ''} ${done ? 'today' : ''}" onclick="tapAct(${pi}, ${ai})">
         <span class="pl-pips">${[0, 1, 2].map(n => `<i class="${n < (a.marks || 0) ? 'on' : ''}"></i>`).join('')}</span>${a.skill && a.skill !== a.n ? `<em class="pl-sk">${esc(a.skill)}</em>` : ''}<b>${esc(a.n)}</b><small>${a.kind === 'test' ? `${done ? 'Hit today ✓ · ' : ''}${a.best != null ? `Best ${fmtT(a, a.best)}${unitSp(a.unit)}` : 'Log a result'}` : done ? 'Done today ✓' : full ? 'Block full' : a.auto ? '<i class="pl-auto"></i>Marks itself' : 'Tap when done'}</small></button>`; }).join('')}
-        <button class="pl-editp" onclick="openPillarEd(${pi})">Edit this pillar</button></div>` : ''}</div>`; }).join('')}</div>`}
+        <button class="pl-editp" onclick="openPillarEd(${pi})">Edit this pillar</button></div>`) : ''}</div>`; }).join('')}</div>`}
     <div class="pl-sec">Last 12 weeks</div>
     <div class="pl-heat">${cells}</div>
     <div style="height:110px"></div>`;
@@ -5965,6 +6002,7 @@ function askPlanRoute(entry, day) {
   const words = [...cats.map(c => CAT_WORD[c]).filter(Boolean), ...(entry.type + ' ' + (entry.kind || '')).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)];
   let pi = P.pillars.findIndex(pl => words.some(w => pl.name.toLowerCase().includes(w.slice(0, 6))));
   if (pi < 0) pi = P.pillars.findIndex(pl => pl.acts.some(a => a.auto && a.auto.startsWith('cat:') && cats.includes(a.auto.slice(4))));
+  if (pi < 0 || isSpeedPillar(P.pillars[pi])) pi = P.pillars.findIndex(p => !isSpeedPillar(p));
   route = { id: entry.id, day: day || todayKey(), name: entry.type, pi: Math.max(0, pi), pick: {} };
   renderRoute(); $('#planSet').classList.add('open'); $('#planSet').scrollTop = 0;
 }
@@ -5973,7 +6011,7 @@ function renderRoute() {
   $('#planSetIn').onclick = null;
   $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>Session logged</span><button onclick="$('#planSet').classList.remove('open'); route = null">Skip</button></div>
     <h2 class="ps-h">Where does it go?</h2><p class="ps-p"><b>${esc(r.name)}</b>. Pick the block${''} this session knocks out on your Ohtani chart.</p>
-    <div class="ff-meals tr-kinds">${P.pillars.map((p, i) => `<button class="${i === r.pi ? 'on' : ''}" onclick="routeCap(); route.pi = ${i}; renderRoute()">${esc(p.name)}</button>`).join('')}</div>
+    <div class="ff-meals tr-kinds">${P.pillars.map((p, i) => isSpeedPillar(p) ? '' : `<button class="${i === r.pi ? 'on' : ''}" onclick="routeCap(); route.pi = ${i}; renderRoute()">${esc(p.name)}</button>`).join('')}</div>
     <div class="rt-list">${pl.acts.map((a, ai) => { const key = r.pi + '.' + ai, on = key in r.pick, done = (a.days || []).includes(r.day); return `<div class="rt-b ${on ? 'on' : ''} ${done ? 'dis' : ''}">
       <button onclick="${done ? '' : `routeCap(); route.pick['${key}'] !== undefined ? delete route.pick['${key}'] : route.pick['${key}'] = ''; renderRoute()`}"><i>${on ? '✓' : ''}</i><div><em>${esc(a.skill || '')}</em><b>${esc(a.n)}</b>${done ? '<small>Already marked that day</small>' : a.kind === 'test' ? `<small>Target ${a.lower ? 'under ' : ''}${fmtT(a, a.target)}${unitSp(a.unit)}: type your result</small>` : ''}</div></button>
       ${on && a.kind === 'test' ? `<input class="ff-name rt-in" data-rk="${key}" inputmode="decimal" placeholder="Your result (${esc(a.unit || '')})" value="${esc(r.pick[key])}">` : ''}</div>`; }).join('')}</div>
@@ -6038,6 +6076,161 @@ function matchSession(pi, ai, day, id) {
   showToast(`✓ ${e.type} → ${actName(key)}`); setTimeout(showPlanUp, 400);
 }
 
+/* =====================================================================
+   SPEED & POWER: test → baseline → grade from real numbers → small next target → retest every 2 weeks.
+   No marks here: logging a result 3 times doesn't make you faster. Your grade is the band your best
+   recent result falls in. Standards and step sizes live in speedStandards.js (easy to edit).
+   Saved in prefs.speed (syncs with your account and goes in the backup file):
+     results: [{ id, testId, date, attempts: [n, n, n], best, method, surface, isTestDay, notes }]
+     state:   { [testId]: { baseline, baselineDate, currentBest, nextTarget, missedBlocks, blockStart, nextTestDate } }
+   ===================================================================== */
+const SPD = window.SPEED_STANDARDS || { blockDays: 14, recentDays: 42, tests: [] };
+const SPD_METHODS = { phone: 'Phone video', stopwatch: 'Stopwatch', laser: 'Laser', app: 'App' }, SPD_SURF = { turf: 'Turf', grass: 'Grass', track: 'Track' };
+const spd = () => prefs.speed || (prefs.speed = { v: 1, results: [], state: {}, sessions: [], method: 'phone', surface: 'turf' });
+const spdTest = id => SPD.tests.find(t => t.id === id);
+const isSpeedPillar = pl => !!pl && (pl.speed || pl.name === 'Speed & power');
+const spdFmt = (t, v) => v == null || !isFinite(v) ? '—' : t.unit === 's' ? (+v).toFixed(2) : t.unit === 'm' ? (+v).toFixed(2) : String(Math.round(v * 10) / 10);
+const spdU = t => t.unit === 'cm' ? ' cm' : t.unit;
+const spdBetter = (t, a, b) => t.lower ? a < b : a > b;       // is a better than b?
+const spdRound = (t, v) => t.unit === 'cm' ? Math.round(v) : Math.round(v * 100) / 100;
+function spdGrade(t, v) {                     // 0..4 = D..S
+  if (v == null) return null; const b = t.bands;
+  if (t.lower) return v > b[0] ? 0 : v >= b[1] ? 1 : v >= b[2] ? 2 : v >= b[3] ? 3 : 4;
+  return v < b[0] ? 0 : v < b[1] ? 1 : v < b[2] ? 2 : v < b[3] ? 3 : 4;
+}
+function spdToNextGrade(t, v) {               // how far to the next band, or null at S
+  const g = spdGrade(t, v); if (g == null || g >= 4) return null;
+  const tiny = t.unit === 'cm' ? 1 : 0.01, b = t.bands;
+  const need = t.lower ? (g === 0 ? b[0] : b[g] - tiny) : b[g];
+  return { grade: g + 1, gap: spdRound(t, Math.abs(v - need)) };
+}
+const spdResults = id => spd().results.filter(r => r.testId === id).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+function spdRecentBest(t) {                    // best result in the last 6 weeks (your grade)
+  const from = addDays(todayKey(), -SPD.recentDays), rs = spdResults(t.id).filter(r => r.date >= from);
+  return rs.length ? rs.reduce((m, r) => spdBetter(t, r.best, m) ? r.best : m, rs[0].best) : null;
+}
+function spdSection() {                        // the big badge: average of test grades (only tests with a baseline)
+  const gs = SPD.tests.map(t => spdGrade(t, spdRecentBest(t) ?? (spd().state[t.id] || {}).currentBest)).filter(g => g != null);
+  if (!gs.length) return null;
+  const avg = gs.reduce((a, g) => a + g + 1, 0) / gs.length, grade = Math.min(4, Math.max(0, Math.round(avg) - 1));
+  const lo = grade + 1 - 0.5, pct = grade >= 4 ? 1 : Math.max(0, Math.min(1, (avg - lo) / 1));
+  return { grade, avg, pct, atA: gs.filter(g => g >= 3).length, n: gs.length };
+}
+function spdSetResult(testId, attempts, opts = {}) {   // save one test result (best of up to 3 attempts)
+  const t = spdTest(testId), S = spd();
+  const att = attempts.map(v => parseFloat(String(v).replace(',', '.'))).filter(v => isFinite(v) && v > 0);
+  if (!att.length) return null;
+  const best = att.reduce((m, v) => spdBetter(t, v, m) ? v : m, att[0]), date = opts.date || todayKey();
+  const r = { id: uid(), testId, date, attempts: att, best, method: opts.method || S.method, surface: opts.surface || S.surface, isTestDay: !!opts.isTestDay, notes: opts.notes || '' };
+  S.results.push(r);
+  const st = S.state[testId] || (S.state[testId] = {});
+  if (st.baseline == null) {                   // first result = baseline
+    Object.assign(st, { baseline: best, baselineDate: date, currentBest: best, nextTarget: spdRound(t, t.lower ? best - t.step : best + t.step), missedBlocks: 0, blockStart: date, nextTestDate: addDays(date, SPD.blockDays) });
+  } else if (spdBetter(t, best, st.currentBest) || best === st.currentBest) {
+    const hit = st.nextTarget == null || !spdBetter(t, st.nextTarget, best);   // reached or beat the target
+    if (spdBetter(t, best, st.currentBest)) st.currentBest = best;
+    if (hit) Object.assign(st, { nextTarget: spdRound(t, t.lower ? st.currentBest - t.step : st.currentBest + t.step), missedBlocks: 0, blockStart: date, nextTestDate: addDays(date, SPD.blockDays) });
+    r.hit = hit;
+  }
+  return r;
+}
+function spdMigrate() {                         // results logged on the old speed blocks move into the new history
+  const S = spd(), P = plan(); if (S.migrated || !P) return; S.migrated = true;
+  const map = { '40-yard dash': 'forty', 'Acceleration': 'ten', 'Change of direction': 'shuttle', 'Broad jump': 'broad', 'Vertical jump': 'vert', 'Repeat sprints': 'repeat' };
+  P.pillars.forEach(pl => { if (!isSpeedPillar(pl)) return; pl.speed = true;
+    pl.acts.forEach(a => { const id = map[a.skill]; if (!id || !(a.res || []).length) return;
+      a.res.forEach(([d, v]) => { const keep = S.results.length; spdSetResult(id, [v], { date: d, method: 'phone' }); if (S.results.length > keep) S.results[S.results.length - 1].notes = 'from old blocks'; }); }); });
+  savePrefs();
+}
+function spark(t) {                             // tiny line of all results (up = better)
+  const rs = spdResults(t.id); if (rs.length < 2) return '';
+  const vs = rs.map(r => r.best), mn = Math.min(...vs), mx = Math.max(...vs), w = 120, h = 28, span = mx - mn || 1;
+  const pts = vs.map((v, i) => `${(i / (vs.length - 1) * w).toFixed(1)},${(t.lower ? (v - mn) / span * (h - 4) + 2 : h - 2 - (v - mn) / span * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg class="sp-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const spdHasBaseline = () => SPD.tests.some(t => (spd().state[t.id] || {}).baseline != null);
+
+// ---------- the Speed & Power section (inside the pillar on the Plan tab) ----------
+function speedHTML() {
+  spdMigrate();
+  const S = spd(), sec = spdSection();
+  if (!spdHasBaseline()) return `<div class="sp-empty"><b>Set your baseline</b><p>Test yourself first. Your grades and targets come from your real numbers, not from how often you log.</p>
+    <button class="go" onclick="openBaseline()">Set your baseline</button></div>`;
+  return `<div class="sp-cards">${SPD.tests.map(t => {
+      const st = S.state[t.id] || {}, rs = spdResults(t.id), last = rs[rs.length - 1];
+      if (st.baseline == null) return `<div class="sp-card none"><div class="sp-ct"><span>${esc(t.name.toUpperCase())}</span></div><button class="sp-set" onclick="openSpeedLog('${t.id}')">Set baseline</button></div>`;
+      const best = spdRecentBest(t) ?? st.currentBest, g = spdGrade(t, best), nx = spdToNextGrade(t, best);
+      const days = st.nextTestDate ? Math.round((fromIso(st.nextTestDate) - fromIso(todayKey())) / 864e5) : null;
+      return `<div class="sp-card" style="--gc:${GRADE_COL[g]}">
+        <div class="sp-ct"><span>${esc(t.name.toUpperCase())}</span>${gradeBadge(g)}</div>
+        <div class="sp-nums"><div><small>Best</small><b>${spdFmt(t, best)}${spdU(t)}</b></div><div><small>Next target</small><b class="tg">${spdFmt(t, st.nextTarget)}${spdU(t)}</b></div></div>
+        <div class="sp-meta">${last ? `Last ${spdFmt(t, last.best)}${spdU(t)} (${fromIso(last.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })})` : ''}${nx ? ` · <b>${spdFmt(t, nx.gap)}${spdU(t)} to ${GRADES[nx.grade]}</b>` : ' · <b>Top band</b>'}</div>
+        ${spark(t)}
+        <div class="sp-foot"><span>${days == null ? '' : days > 0 ? `Next test: ${fromIso(st.nextTestDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} (in ${days} day${days === 1 ? '' : 's'})` : 'Test due now'}</span>
+          <button onclick="openSpeedLog('${t.id}')">Log a result</button></div></div>`; }).join('')}</div>
+    <button class="pl-editp" onclick="openBaseline()">Set or redo baselines</button>`;
+}
+
+// ---------- log one test (3 attempts, best counts) ----------
+let spLog = null;
+function openSpeedLog(id) {
+  const t = spdTest(id), S = spd(), st = S.state[id] || {};
+  spLog = { id, method: S.method, surface: S.surface };
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card tl sp-log"><small>${esc(t.name.toUpperCase())}</small><b class="tl-n">${st.baseline == null ? 'Set your baseline' : `Target ${spdFmt(t, st.nextTarget)}${spdU(t)}`}</b>
+    <p class="sp-how">${esc(t.how)}</p>
+    <div class="sp-att">${[1, 2, 3].map(i => `<label>Try ${i}<input id="spA${i}" inputmode="decimal" placeholder="${t.unit}"></label>`).join('')}</div>
+    <div class="sp-chips">${Object.entries(SPD_METHODS).map(([k, l]) => `<button class="${spLog.method === k ? 'on' : ''}" onclick="spLog.method='${k}'; this.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); this.classList.add('on')">${l}</button>`).join('')}</div>
+    <div class="sp-chips">${Object.entries(SPD_SURF).map(([k, l]) => `<button class="${spLog.surface === k ? 'on' : ''}" onclick="spLog.surface='${k}'; this.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); this.classList.add('on')">${l}</button>`).join('')}</div>
+    <button class="go" onclick="saveSpeedLog()">Save</button>
+    <button class="text-link" onclick="$('#planUp').classList.remove('open')">Cancel</button></div>`;
+  box.classList.add('open');
+}
+function saveSpeedLog() {
+  const t = spdTest(spLog.id), S = spd(), had = (S.state[t.id] || {}).baseline != null, tgt = (S.state[t.id] || {}).nextTarget;
+  const r = spdSetResult(t.id, [1, 2, 3].map(i => $('#spA' + i).value), { method: spLog.method, surface: spLog.surface });
+  if (!r) return showToast('Type at least one attempt');
+  S.method = spLog.method; S.surface = spLog.surface; savePrefs();
+  $('#planUp').classList.remove('open'); renderPlan(); renderPlanCard();
+  showToast(!had ? `✓ Baseline set: ${spdFmt(t, r.best)}${spdU(t)}` : r.hit ? `✓ Target hit. New target ${spdFmt(t, S.state[t.id].nextTarget)}${spdU(t)}` : `Saved ${spdFmt(t, r.best)}${spdU(t)} · target still ${spdFmt(t, tgt)}${spdU(t)}`);
+}
+
+// ---------- baseline setup: all 6 tests on one screen, skip any ----------
+let spBase = null;
+function openBaseline() {
+  const S = spd();
+  spBase = { method: S.method, surface: S.surface, open: SPD.tests[0].id, vals: {} };
+  renderBaseline(); $('#planSet').classList.add('open'); $('#planSet').scrollTop = 0;
+}
+function baseCap() { document.querySelectorAll('[data-sb]').forEach(i => { const [id, n] = i.dataset.sb.split('.'); (spBase.vals[id] = spBase.vals[id] || ['', '', ''])[+n] = i.value; }); }
+function renderBaseline() {
+  const S = spd();
+  $('#planSetIn').onclick = null;
+  $('#planSetIn').innerHTML = `<div class="ps-top"><span></span><span>Speed &amp; power</span><button onclick="$('#planSet').classList.remove('open'); spBase = null">Cancel</button></div>
+    <h2 class="ps-h">Set your baseline</h2><p class="ps-p">Do each test 3 times and type all 3. The best one counts. Skip any test and add it later.</p>
+    <div class="label">HOW YOU'RE TIMING</div><div class="ff-meals tr-kinds">${Object.entries(SPD_METHODS).map(([k, l]) => `<button class="${spBase.method === k ? 'on' : ''}" onclick="baseCap(); spBase.method='${k}'; renderBaseline()">${l}</button>`).join('')}</div>
+    <div class="label">SURFACE</div><div class="ff-meals tr-kinds">${Object.entries(SPD_SURF).map(([k, l]) => `<button class="${spBase.surface === k ? 'on' : ''}" onclick="baseCap(); spBase.surface='${k}'; renderBaseline()">${l}</button>`).join('')}</div>
+    <p class="ge-fine" style="margin:8px 0 14px">Phone timing reads faster than lasers. Only compare phone times with phone times.</p>
+    <div class="sb-list">${SPD.tests.map(t => { const v = spBase.vals[t.id] || ['', '', ''], st = S.state[t.id] || {}, open = spBase.open === t.id;
+      return `<div class="sb ${open ? 'open' : ''}"><button class="sb-h" onclick="baseCap(); spBase.open = spBase.open === '${t.id}' ? null : '${t.id}'; renderBaseline()"><b>${esc(t.name)}</b><small>${st.baseline != null ? `Baseline ${spdFmt(t, st.baseline)}${spdU(t)}` : v.some(x => x) ? 'Filled in' : t.lower ? 'Lower is better' : 'Higher is better'}</small><em>›</em></button>
+        ${open ? `<div class="sb-in"><p class="sp-how">${esc(t.how)}</p><div class="sp-att">${[0, 1, 2].map(n => `<label>Try ${n + 1}<input data-sb="${t.id}.${n}" inputmode="decimal" placeholder="${t.unit}" value="${esc(v[n])}"></label>`).join('')}</div></div>` : ''}</div>`; }).join('')}</div>
+    <button class="go" onclick="saveBaseline()">Save baseline</button>`;
+}
+function saveBaseline() {
+  baseCap();
+  const S = spd(); let n = 0;
+  for (const t of SPD.tests) {
+    const v = spBase.vals[t.id]; if (!v || !v.some(x => String(x).trim())) continue;
+    const st = S.state[t.id];
+    if (st && st.baseline != null) delete S.state[t.id];        // redoing a baseline starts that test fresh
+    if (spdSetResult(t.id, v, { method: spBase.method, surface: spBase.surface, isTestDay: true })) n++;
+  }
+  if (!n) return showToast('Fill in at least one test, or tap Cancel');
+  S.method = spBase.method; S.surface = spBase.surface; savePrefs();
+  $('#planSet').classList.remove('open'); spBase = null; renderPlan(); renderPlanCard();
+  showToast(`✓ Baseline saved for ${n} test${n > 1 ? 's' : ''}`);
+}
+
 // ---------- grade up! ----------
 function showPlanUp() {
   const u = planUps.shift(); if (!u) return;
@@ -6052,7 +6245,7 @@ function showPlanUp() {
 
 // ---------- setting up / editing the plan ----------
 let ps = null, sceneT = [];
-function pillarFromLib(key) { const [name, acts] = PILLAR_LIB[key]; return { name, grade: 0, fresh: true, acts: acts.map(([skill, n, auto, t]) => ({ skill, n, auto, ...(t ? { kind: 'test', target: t[0], unit: t[1], lower: !!t[2] } : {}), sg: null, marks: 0, days: [] })) }; }
+function pillarFromLib(key) { const [name, acts] = PILLAR_LIB[key]; return { name, grade: 0, fresh: true, ...(key === 'speed' ? { speed: true } : {}), acts: acts.map(([skill, n, auto, t]) => ({ skill, n, auto, ...(t ? { kind: 'test', target: t[0], unit: t[1], lower: !!t[2] } : {}), sg: null, marks: 0, days: [] })) }; }
 function openPlanSetup(fresh) {
   $('#prof').classList.remove('show');
   const P = plan();
