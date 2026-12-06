@@ -1341,6 +1341,7 @@ html.framed .buddy-card{bottom:166px;right:12px}
 .pc-row div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .pc-row i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px;color:var(--gc);
   background:radial-gradient(closest-side,var(--card) 76%,transparent 78%),conic-gradient(var(--gc) var(--p),#262c34 0)}
+.pc-row .unr{position:relative}.pc-row .unr em{position:absolute;top:-7px;z-index:1;font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#c3c9d2;background:#2a3039;border-radius:6px;padding:1px 5px;white-space:nowrap}
 .pc-row small{font-size:9.5px;color:var(--muted);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-set{display:flex;align-items:center;gap:10px;padding:14px 16px}
 .pc-set span{font-weight:800;font-size:15px;color:var(--good)}
@@ -1914,19 +1915,6 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 .ld div.here{background:color-mix(in srgb,var(--rc) 16%,var(--card2));outline:1px solid color-mix(in srgb,var(--rc) 50%,transparent)}
 .ld-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
 
-.ckis{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.cki{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.cki.cdone{opacity:.85}
-.cki-h{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;color:var(--text);text-align:left;min-height:56px}
-.cki-h>i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #36404b;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;color:#04130d}
-.cki.cdone .cki-h>i{background:var(--good);border-color:var(--good)}
-.cki-h>div{flex:1;min-width:0}.cki-h b{display:block;font-size:15px}.cki-h small{font-size:12px;color:var(--muted)}
-.cki-h em{font-style:normal;color:var(--muted);transition:transform .2s}.cki.open .cki-h em{transform:rotate(90deg)}
-.cki-b{padding:0 14px 14px}
-.cki-r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
-.cki-r>span{font-size:14px;font-weight:600}.cki-r>span small{color:var(--good);font-weight:600}
-.cki-r b{font-size:20px}
-.cki-r input[type=time]{background:#0e1115;border:1px solid #262c34;border-radius:12px;padding:9px 10px;color:var(--text);font-size:16px}
 .ynq{display:flex;gap:6px}
 .ynq button{min-width:52px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:800;font-size:14px}
 .ynq.n5 button,.ynq.n4 button{min-width:44px}
@@ -1965,7 +1953,6 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 
   <!-- ================= TODAY VIEW ================= -->
   <section id="todayView">
-    <div id="homeTop"></div>
     <div class="hero">
       <svg width="250" height="250" viewBox="0 0 250 250">
         <circle cx="125" cy="125" r="108" fill="none" stroke="#1d2128" stroke-width="16"/>
@@ -2809,7 +2796,7 @@ function renderToday() {
       ${c.key === 'sleep' && sp.total ? `<span class="pen">−${sp.total}% today</span>` : ''}</div></button>`).join('');
 
   renderDiaryCard(d);
-  renderHomeTop();
+ 
   renderDayWrap(d, s);
   renderPlanCard();
   renderExtras(d);   // Monday recap
@@ -6029,7 +6016,16 @@ function renderPlanCard() {
   el.innerHTML = `<button class="pc" onclick="showView('plan')">
     <div class="pc-top"><span>MY PLAN</span><small>${behind ? `<b class="pc-behind">${behind} goal${behind > 1 ? 's' : ''} behind</b>` : today ? `${today} mark${today > 1 ? 's' : ''} today` : `${planDaysLeft(P)} days left`}</small></div>
     <div class="pc-goal">${esc(P.goal)}</div>
-    <div class="pc-row">${P.pillars.map(pl => `<div><i style="--gc:${GRADE_COL[pl.grade]};--p:${pillarPct(pl) * 100}%">${GRADES[pl.grade]}</i><small>${esc(pl.name.split(/[ &]/)[0])}</small></div>`).join('')}</div></button>`;
+    <div class="pc-row">${P.pillars.map(pcCell).join('')}</div></button>`;
+}
+function pcCell(pl) {                          // speed shows its real rank letter; untested = "Unranked" on top
+  const name = `<small>${esc(pl.name.split(/[ &]/)[0])}</small>`;
+  if (isSpeedPillar(pl)) {
+    const O = spOverall();
+    if (!O) return `<div class="unr"><em>Unranked</em><i style="--gc:#6b737e;--p:0%">–</i>${name}</div>`;
+    return `<div><i style="--gc:${RANK_COL[O.L.r]};--p:${pillarPct(pl) * 100}%">${RT.ranks[O.L.r]}</i>${name}</div>`;
+  }
+  return `<div><i style="--gc:${GRADE_COL[pl.grade]};--p:${pillarPct(pl) * 100}%">${GRADES[pl.grade]}</i>${name}</div>`;
 }
 
 // ---------- the Plan tab ----------
@@ -6370,22 +6366,6 @@ function nextCardHTML() {
     ${canStart ? `<button onclick="startSpeedSession(${N.kind === 'sick' ? "'stretch'" : ''})">Start</button>` : ''}</div>`;
 }
 
-// ---------- Home: streak, next session, the two badges ----------
-function recHomeBadge() {
-  const R = recRank(), N = recNext(R);
-  const nxt = N && N.missing.length ? N.missing[0] : null;
-  return `${R.unranked ? recBadge(null) : recBadge(R.gi)}<div><small>RECOVERY RANK</small><span>${R.unranked ? `Unranked · ${R.M.days}/${RR.minDays} days` : nxt ? `Next: ${RR.req[nxt].label.toLowerCase()} ${recTarget(nxt, N.ng)}` : 'Top rank'}</span></div>`;
-}
-function renderHomeTop() {
-  const el = $('#homeTop'); if (!el) return;
-  if (sel !== todayKey()) { el.innerHTML = ''; return; }
-  const O = spOverall(), P = spPlan();
-  if (!O && !P) { el.innerHTML = checkinHTML() + `<button class="ht-start" onclick="startSpeedFlow()"><div><small>SPEED</small><b>Let's see how fast you are</b><span>A 20-minute test. Then you get your rank.</span></div><em>›</em></button>`; return; }
-  el.innerHTML = `${P ? weekStripHTML() + nextCardHTML() : ''}
-    <div class="ht-badges"><button onclick="showView('speed')">${O ? rankBadge(O.L) : '<b class="rk" style="--rc:#3a414c">—</b>'}<div><small>SPEED RANK</small><span>${O ? `Weakest: ${spT(O.weakest).short} (${spLabel(O.st[O.weakest].L)})` : 'Do the test'}</span></div></button>
-</div>${checkinHTML()}`;
-}
-
 // ---------- the Speed tab ----------
 function renderSpeed() {
   const el = $('#spdIn'); if (!el) return;
@@ -6416,7 +6396,7 @@ function spCardHTML(id, S) {
 function spRecheck(rid, keep) {
   const S = spd(), r = S.results.find(x => x.id === rid); if (!r) return;
   if (keep) delete r.unverified; else S.results = S.results.filter(x => x.id !== rid);
-  savePrefs(); renderSpeed(); renderHomeTop(); spRankUpCheck();
+  savePrefs(); renderSpeed(); spRankUpCheck();
 }
 
 // ---------- log a result from the card (3 tries, best counts) ----------
@@ -6436,7 +6416,7 @@ function saveSpeedLog() {
   const vals = id === 'fly' ? raw.map(mph) : raw, best = vals.reduce((m, v) => spBetter(id, v, m) ? v : m, vals[0]);
   const res = spAddResult(id, best, { source: spl.td ? 'testDay' : 'session', attempts: raw, time: id === 'fly' ? Math.min(...raw) : undefined });
   if (res === 'impossible') return showToast('That looks like a typo. Check the number.');
-  savePrefs(); $('#planUp').classList.remove('open'); renderSpeed(); renderHomeTop();
+  savePrefs(); $('#planUp').classList.remove('open'); renderSpeed();
   showToast(res === 'recheck' ? 'Big jump. Recheck your video, then tap "It\'s right"' : `✓ Saved ${spFmt(id, best)}${spU(id)}`);
   spRankUpCheck();
 }
@@ -6571,7 +6551,7 @@ function csSaveTests() {
     const r = spAddResult(id, v[id], { source: 'testDay', method: id === 'vert' ? v.vMethod : 'phone', time: id === 'fly' ? v.flyTime : undefined });
     if (r === 'impossible') bad.push(spT(id).short);
   }
-  S.tested = true; savePrefs(); renderSpeed(); renderHomeTop();
+  S.tested = true; savePrefs(); renderSpeed();
   if (bad.length) showToast(`Looks like a typo, not saved: ${bad.join(', ')}`);
   spRankUpCheck();
 }
@@ -6587,7 +6567,7 @@ function planScenes() {
         ${warn.length ? `<div class="pw-warn">${[...new Set(warn)].map(w => `<p>${w}</p>`).join('')}</div>` : ''}`; },
       save: () => { if (cs.data.days.length !== cs.data.pw) { showToast(`Pick ${cs.data.pw} day${cs.data.pw > 1 ? 's' : ''}`); return false; } } },
     { icon: ICON.cal, title: 'Remind me at what time?', next: 'Save my plan', html: () => `<input type="time" class="ff-name" id="csTime" value="${cs.data.time}" oninput="cs.data.time = this.value" style="font-size:24px;text-align:center"><p class="cs-p">On session days your calendar reminds you. You can add it after saving.</p>`,
-      save: () => { const d = cs.data, old = spPlan() || {}; spd().plan = { ...old, perWeek: d.pw, days: [...d.days].sort((a, b) => a - b), late: d.late, time: d.time, created: old.created || todayKey() }; savePrefs(); renderSpeed(); renderHomeTop(); } },
+      save: () => { const d = cs.data, old = spPlan() || {}; spd().plan = { ...old, perWeek: d.pw, days: [...d.days].sort((a, b) => a - b), late: d.late, time: d.time, created: old.created || todayKey() }; savePrefs(); renderSpeed(); } },
   ];
 }
 function spDay(i) { const d = cs.data; if (d.days.includes(i)) d.days = d.days.filter(x => x !== i); else { d.days.push(i); if (d.days.length > d.pw) d.days.shift(); } csDraw(); }
@@ -6633,7 +6613,7 @@ function spSaveSession() {
   sel = keep;
   if (P) { if (!['easy', 'stretch'].includes(ss.type)) P.lastType = ss.type; P.nextEasy = false; }
   ss = null;
-  savePrefs(); $('#planUp').classList.remove('open'); renderAll(); renderSpeed(); renderHomeTop();
+  savePrefs(); $('#planUp').classList.remove('open'); renderAll(); renderSpeed();
   showToast('✓ Session saved');
 }
 
@@ -6720,43 +6700,6 @@ function recNext(R) {                             // what's holding you back for
 }
 
 // ---------- the check-in cards on Home ----------
-let ciOpen = null;
-function checkinHTML() {
-  const k = todayKey(), c = ci(k), d = getDay(k), y = ci(addDays(k, -1));
-  const mDone = c.m, eDone = c.e, evening = nowMin() >= 15 * 60;
-  const card = (key, title, sub, done, body) => `<div class="cki ${done ? 'cdone' : ''} ${ciOpen === key ? 'open' : ''}">
-    <button class="cki-h" onclick="ciOpen = ciOpen === '${key}' ? null : '${key}'; renderHomeTop()"><i>${done ? '✓' : ''}</i><div><b>${title}</b><small>${sub}</small></div><em>›</em></button>${ciOpen === key ? `<div class="cki-b">${body}</div>` : ''}</div>`;
-  const sl = d.sleepSet ? d.sleep : 7.5, bed = c.bed || y.bed || '23:00';
-  const morning = card('m', 'Morning check-in', mDone ? `${d.sleep}h sleep · bed ${c.bed || '—'} · soreness ${c.sore || '—'}/5${c.sick ? ' · sick' : ''}` : '15 seconds: sleep, bedtime, sick, soreness', mDone, `
-    <div class="cki-r"><span>Hours slept</span><b id="ciSlV">${sl}h</b></div><input type="range" min="0" max="12" step="0.5" value="${sl}" class="eff-range" id="ciSl" oninput="$('#ciSlV').textContent = this.value + 'h'">
-    <div class="cki-r"><span>Bedtime</span><input type="time" id="ciBed" value="${bed}"></div>
-    <div class="cki-r"><span>Sick?</span><div class="ynq"><button class="${c.sick ? '' : 'on'}" onclick="ciSet('sick', false, this)">No</button><button class="${c.sick ? 'on' : ''}" onclick="ciSet('sick', true, this)">Yes</button></div></div>
-    <div class="cki-r"><span>Soreness</span><div class="ynq n5">${[1, 2, 3, 4, 5].map(n => `<button class="${(c.sore || 0) === n ? 'on' : ''}" onclick="ciSet('sore', ${n}, this)">${n}</button>`).join('')}</div></div>
-    <button class="go" onclick="saveCheckin('m')">Save</button>`);
-  const ph = prehabOn(k) && !c.prehab;
-  const eveningC = card('e', 'Evening check-in', eDone ? `${mealsOn(k)} meals · prehab ${prehabOn(k) ? 'yes' : 'no'}${c.injured ? ' · injured' : ''}` : '10 seconds: meals, prehab, injured', eDone, `
-    <div class="cki-r"><span>Meals today</span><div class="ynq n4">${[0, 1, 2, 3].map(n => `<button class="${Math.max(c.meals ?? -1, mealsOn(k)) === n || (n === 3 && mealsOn(k) >= 3) ? 'on' : ''}" onclick="ciSet('meals', ${n}, this)">${n === 3 ? '3+' : n}</button>`).join('')}</div></div>
-    <div class="cki-r"><span>Mobility / prehab?${ph ? ' <small>(done in a session)</small>' : ''}</span><div class="ynq"><button class="${prehabOn(k) ? '' : 'on'}" onclick="ciSet('prehab', false, this)">No</button><button class="${prehabOn(k) ? 'on' : ''}" onclick="ciSet('prehab', true, this)">Yes</button></div></div>
-    <div class="cki-r"><span>Injured?</span><div class="ynq"><button class="${c.injured ? '' : 'on'}" onclick="ciSet('injured', false, this)">No</button><button class="${c.injured ? 'on' : ''}" onclick="ciSet('injured', true, this)">Yes</button></div></div>
-    <button class="go" onclick="saveCheckin('e')">Save</button>`);
-  return `<div class="ckis">${evening && mDone ? eveningC + morning : morning + eveningC}</div>`;
-}
-let ciDraft = {};
-function ciSet(key, v, btn) { ciDraft[key] = v; btn.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }
-function saveCheckin(part) {
-  const k = todayKey(), keep = sel; sel = k;
-  editDay(d => {
-    const c = d.ci = d.ci || {};
-    if (part === 'm') { const h = +$('#ciSl').value; d.sleep = h; d.sleepSet = true; c.bed = $('#ciBed').value || c.bed; c.m = true; c.mAt = Date.now();
-      if ('sick' in ciDraft) c.sick = ciDraft.sick; if ('sore' in ciDraft) c.sore = ciDraft.sore; if (!c.sore) c.sore = 2; }
-    else { c.e = true; c.eAt = Date.now(); ['meals', 'prehab', 'injured'].forEach(x => { if (x in ciDraft) c[x] = ciDraft[x]; }); }
-  });
-  sel = keep; ciDraft = {}; ciOpen = null; renderAll();
-  const c = ci(k);
-  showToast(part === 'm' && c.sick ? 'Sick? Stretch today. Consistency is the game.' : part === 'm' && c.sore >= 5 ? 'Very sore: easy session or stretch today' : '✓ Checked in');
-  recRankUpCheck();
-}
-
 // ---------- the Recovery tab ----------
 let recSel = null;
 function renderRecovery() {
@@ -6767,7 +6710,6 @@ function renderRecovery() {
     <button class="sp-hero" onclick="openRecLadder()">${R.unranked ? recBadge(null, 'xl') : recBadge(R.gi, 'xl')}<div><small>RECOVERY RANK</small>
       <b>${R.unranked ? `Unranked · ${M.days} of ${RR.minDays} days` : N ? `${N.met} of ${N.keys.length} for ${RGR[N.ng + 1]}` : 'Top rank. Keep it.'}</b>
       <span>${R.unranked ? `Check in ${RR.minDays - M.days} more day${RR.minDays - M.days === 1 ? '' : 's'} to get your rank.` : 'Last 28 days. Tap for the full ladder.'}</span></div></button>
-    ${checkinHTML()}
     ${tipKey ? `<div class="rq-tip"><small>NEXT</small><p>${esc(REC_TIP[tipKey])}</p></div>` : ''}
     <div class="pl-sec">${N ? `What ${RGR[N.ng + 1]} needs` : 'Your numbers'}</div>
     <div class="rq-list">${Object.keys(RR.req).map(key => { const R2 = RR.req[key], g = N ? N.ng : 6, tgt = recTarget(key, g), ok = reqMet(key, g, M);
@@ -6830,7 +6772,7 @@ function renderSettings() {
       <button onclick="spFake()">Fill in fake speed results<span>›</span></button>
       <button onclick="recFake('avg')">Fake 28 days of check-ins (average)<span>›</span></button>
       <button onclick="recFake('great')">Fake 90 great days (to see S / S+)<span>›</span></button>
-      <button class="danger" onclick="askConfirm('Clear all speed data?', 'Results and your speed plan are removed.', 'Clear', () => { prefs.speed = {}; savePrefs(); renderSettings(); renderSpeed(); renderHomeTop(); })">Clear speed data<span>›</span></button>
+      <button class="danger" onclick="askConfirm('Clear all speed data?', 'Results and your speed plan are removed.', 'Clear', () => { prefs.speed = {}; savePrefs(); renderSettings(); renderSpeed(); })">Clear speed data<span>›</span></button>
     </div>
     <div id="setProf"></div>`;
   renderProfile($('#setProf'));
@@ -6848,7 +6790,7 @@ function spFake() {                              // test mode: a few weeks of ma
   S.results = []; [-42, -28, -14, -7, 0].forEach((off, i) => SP_TESTS.forEach(id => { const t = spT(id), v = base[id] + (t.lower ? -1 : 1) * i * (t.unit === 'cm' ? 2 : t.unit === 'mph' ? 0.35 : t.unit === 'm' ? 0.04 : id === 'ten' ? 0.02 : 0.05);
     S.results.push({ id: uid(), testId: id, date: addDays(k, off), value: Math.round(v * 100) / 100, source: off === -42 ? 'testDay' : 'session', method: 'phone' }); }));
   S.plan = S.plan || { perWeek: 2, days: [0, 3], late: [1, 3, 6], time: '17:00', created: addDays(k, -42) };
-  savePrefs(); renderSettings(); renderSpeed(); renderHomeTop(); showToast('✓ Fake results added');
+  savePrefs(); renderSettings(); renderSpeed(); showToast('✓ Fake results added');
 }
 
 // the Speed & power pillar on the Plan tab now points to the Speed tab
