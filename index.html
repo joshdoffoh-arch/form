@@ -271,6 +271,7 @@ button.tf-in{cursor:pointer}
 .wheel.pitchw .wh-i{color:#fff;font-size:28px;font-weight:800}
 .wheel.pitchw::before{height:60px;background:linear-gradient(#215f2f,rgba(33,95,47,0))}
 .wheel.pitchw::after{height:60px;background:linear-gradient(rgba(33,95,47,0),#215f2f)}
+.ss-list{list-style:none;margin:14px 0 18px;padding:0;text-align:left}.ss-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}.ss-list em{font-style:normal;color:var(--muted);white-space:nowrap}
 .diff{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:8px}
 .diff button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:800;color:#c3c9d2;transition:all .2s var(--ease);padding:0}
 .diff button.on{background:var(--dc);border-color:var(--dc);color:#0a0c0f;transform:scale(1.12);box-shadow:0 6px 16px color-mix(in srgb,var(--dc) 40%,transparent)}
@@ -1818,8 +1819,8 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 /* ============ SPEED / MASTER LAYOUT ============ */
 #setProf .pf-bar button:first-child{visibility:hidden}
 #setProf .pf-bar{margin-top:18px}
-.nav-inner.five{grid-template-columns:repeat(5,1fr)!important}
-.nav-inner.five .nav-btn{padding:7px 4px;min-width:0}
+.nav-inner.four{grid-template-columns:repeat(4,1fr)!important}
+.nav-inner.four .nav-btn{padding:7px 4px;min-width:0}
 .home-log{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:14px;border-radius:18px;border:none;background:var(--good);color:#04130d;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(46,230,166,.22)}
 .home-log span{font-size:22px;line-height:1}
 .prog-nav{margin:6px 0 4px;--c:var(--good)}
@@ -2068,13 +2069,11 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
   </section>
 </div>
 
-<nav><div class="nav-inner five">
+<nav><div class="nav-inner four">
   <button class="nav-btn on" id="nav-today" onclick="showView('today')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke-width="3" stroke-linecap="round"/></svg>Home</button>
   <button class="nav-btn" id="nav-speed" onclick="showView('speed')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Speed</button>
-  <button class="nav-btn" id="nav-rec" onclick="showView('rec')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 15a8 8 0 1 1-9-12 6 6 0 0 0 9 12z"/></svg>Recovery</button>
   <button class="nav-btn" id="nav-cal" onclick="showView('cal')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6"/><path d="M5 9l5-4 4 3 5-5"/></svg>Progress</button>
   <button class="nav-btn" id="nav-set" onclick="showView('set')">
@@ -6384,7 +6383,7 @@ function renderHomeTop() {
   if (!O && !P) { el.innerHTML = checkinHTML() + `<button class="ht-start" onclick="startSpeedFlow()"><div><small>SPEED</small><b>Let's see how fast you are</b><span>A 20-minute test. Then you get your rank.</span></div><em>›</em></button>`; return; }
   el.innerHTML = `${P ? weekStripHTML() + nextCardHTML() : ''}
     <div class="ht-badges"><button onclick="showView('speed')">${O ? rankBadge(O.L) : '<b class="rk" style="--rc:#3a414c">—</b>'}<div><small>SPEED RANK</small><span>${O ? `Weakest: ${spT(O.weakest).short} (${spLabel(O.st[O.weakest].L)})` : 'Do the test'}</span></div></button>
-      <button onclick="showView('rec')">${recHomeBadge()}</button></div>${checkinHTML()}`;
+</div>${checkinHTML()}`;
 }
 
 // ---------- the Speed tab ----------
@@ -6396,7 +6395,7 @@ function renderSpeed() {
   const lastTD = spd().results.filter(r => r.source === 'testDay').map(r => r.date).sort().pop();
   const retest = lastTD && (fromIso(todayKey()) - fromIso(lastTD)) / 864e5 >= SR.retestWeeks * 7;
   el.innerHTML = `<div class="view-title">Speed</div>
-    <button class="sp-hero" onclick="openLadder()">${rankBadge(O.L, 'xl')}<div><small>SPEED RANK${O.rusty ? ' · RUSTY' : ''}</small><b>${O.tested < 5 ? `${O.tested} of 5 tests done` : `Weakest: ${spT(O.weakest).short} (${spLabel(O.st[O.weakest].L)})`}</b><span>${O.L.capped ? 'Held back by your slowest sprint test' : 'Only faster times and better jumps raise it'}</span></div></button>
+    <button class="sp-hero" onclick="openLadder()">${rankBadge(O.L, 'xl')}<div><small>SPEED RANK</small><b>${O.tested < 5 ? `${O.tested} of 5 tests done` : `Weakest: ${spT(O.weakest).short}`}</b></div></button>
     ${P ? weekStripHTML() + nextCardHTML() : `<button class="ht-start" onclick="startSpeedFlow('plan')"><div><small>PLAN</small><b>Make your plan</b><span>Pick how many sessions a week and which days.</span></div><em>›</em></button>`}
     ${retest ? `<button class="ht-start" onclick="startSpeedFlow('tests')"><div><small>RETEST</small><b>It's been ${SR.retestWeeks}+ weeks. Retest?</b><span>See if your rank has moved.</span></div><em>›</em></button>` : ''}
     <div class="sp-tests">${SP_TESTS.map(id => spCardHTML(id, O.st[id])).join('')}</div>
@@ -6405,11 +6404,11 @@ function renderSpeed() {
 function spCardHTML(id, S) {
   const t = spT(id);
   if (S.none) return `<div class="spc none"><div class="spc-h"><span>${esc(t.name)}</span><button class="spc-q" onclick="startSpeedFlow('one:${id}')">?</button></div><p>Do this test to unlock your real rank.</p><button class="spc-log" onclick="startSpeedFlow('one:${id}')">Do the test</button></div>`;
-  const nx = spToNext(id, S.confBest), ch = S.n > 1 ? S.confBest - S.first.value : 0, better = ch && spBetter(id, S.confBest, S.first.value);
+  const nx = spToNext(id, S.confBest);
   const rech = spResults(id).filter(r => r.unverified);
   return `<div class="spc" style="--rc:${RANK_COL[S.L.r]}">
-    <div class="spc-h"><span>${esc(t.name)}${S.rusty ? ' <em>rusty</em>' : ''}</span><button class="spc-q" onclick="startSpeedFlow('one:${id}')">?</button></div>
-    <button class="spc-b" onclick="openTestDetail('${id}')">${rankBadge(S.L)}<div><b>${spFmt(id, S.confBest)}${spU(id)}</b><small>${nx ? `${spFmt(id, nx.gap)}${spU(id)} to ${nx.label}` : 'Elite'}${ch ? ` · ${better ? '+' : ''}${spFmt(id, Math.abs(ch))}${spU(id)} ${better ? 'better' : 'slower'} than your first test` : ''}</small></div></button>
+    <div class="spc-h"><span>${esc(t.name)}</span></div>
+    <button class="spc-b" onclick="openTestDetail('${id}')">${rankBadge(S.L)}<div><b>${spFmt(id, S.confBest)}${spU(id)}</b><small>${nx ? `${spFmt(id, nx.gap)}${spU(id)} to ${nx.label}` : 'Elite'}</small></div></button>
     ${S.pending ? `<p class="spc-pend">${spLabel(S.pending)} unlocked? Hit it once more to confirm.</p>` : ''}
     ${rech.map(r => `<div class="spc-re"><span>Big jump: ${spFmt(id, r.value)}${spU(id)} (${noteDate(r.date)}). Recheck your video?</span><button onclick="spRecheck('${r.id}', true)">It's right</button><button onclick="spRecheck('${r.id}', false)">Delete</button></div>`).join('')}
     <button class="spc-log" onclick="openSpeedLog('${id}')">Log a result</button></div>`;
@@ -6612,61 +6611,30 @@ function startSpeedFlow(mode) {
   csOpen(scenes, () => { if (!spPlan() && mode !== 'plan') return; showView('speed'); });
 }
 
-/* ---------- GUIDED SESSION: feel check → one exercise per screen → how hard + tightness ---------- */
-let gs = null;
+/* ---------- SPEED SESSION: one screen. See the list, do it, say how hard, save. ---------- */
+let ss = null;
 function startSpeedSession(forceType) {
   closeSheet();
-  cs = { data: {} }; const data = cs.data; cs = { keep: true, data };
-  const sickToday = ci(todayKey()).sick; if (forceType === 'stretch' || sickToday) cs.data.feel = 'sick';
-  const feel = { icon: ICON.run, title: 'How do you feel?', html: () => `${sickToday ? '<p class="cs-p">You said you\'re sick today. Stretch instead. Consistency is the game.</p>' : ''}<div class="pw feel">${[['good', 'Good', 'Full session'], ['ok', 'OK', 'A third fewer sprints, lighter weights'], ['sore', 'Sore / hurting', 'Easy session only'], ['sick', 'Sick', 'Stretch session only. Still counts for your streak.']].map(([k, l, s]) => `<button class="${cs.data.feel === k ? 'on' : ''}" onclick="cs.data.feel = '${k}'; csDraw()"><b>${l}</b><small>${s}</small></button>`).join('')}</div>`,
-    save: () => { if (!cs.data.feel) { showToast('Pick one'); return false; } cs.scenes = cs.scenes.slice(0, 1); spBuildSession(forceType); } };
-  csOpen([feel], () => {});
-}
-function spBuildSession(forceType) {
-  const feel = cs.data.feel, type = feel === 'sick' ? 'stretch' : feel === 'sore' ? 'easy' : (forceType && forceType !== 'stretch' ? forceType : spNextType()), S = SESS[type], cut = feel === 'ok' ? SR.okDayCutPercent / 100 : 0;
-  gs = { type, feel, t0: Date.now(), sprints: {}, stopped: false, best: null, slowRow: 0, yards: 0 };
-  const items = S.items.map(id => { const e = { ...EX[id] }; if (cut && (e.kind === 'sprint' || e.kind === 'lift') && e.sets) e.sets = Math.max(1, Math.round(e.sets * (1 - cut))); return e; });
-  const scenes = [...(S.noWarmup ? [] : WU.map(id => ({ ...warmScene(id), warm: true }))), ...items.map(e => e.time && !e.sets ? { ...warmScene(e.id), warm: false } : exScene(e)), afterScene()];
-  cs.scenes = cs.scenes.concat(scenes);
-}
-function exScene(e) {
-  return { icon: '', title: e.name, skip: 'csGo(1)', html: () => {
-    if (e.kind === 'sprint' && gs.stopped) return `<p class="cs-p">You're slowing down. Sprints done for today 👍</p>`;
-    const timed = e.kind === 'sprint' && !e.easy, rest = e.restSec || 60;
-    return `${demoSlot(e.id)}<p class="cs-p">${esc(e.tip)}</p><div class="ex-sr"><b>${e.sets || 1} × ${e.reps || 1}</b><small>rest ${rest >= 60 ? Math.round(rest / 60 * 10) / 10 + ' min' : rest + 's'}</small></div>
-      ${timed || e.test ? `<div class="label">${e.test === 'fly' ? 'TIMES (s), OPTIONAL' : e.test ? 'YOUR BEST (' + (e.unit || '') + '), OPTIONAL' : 'TIMES (s), OPTIONAL'}</div><div class="ex-times">${[...Array(e.test && e.kind !== 'sprint' ? 1 : (e.sets || 1))].map((_, n) => `<input data-ex="${e.id}.${n}" inputmode="decimal" placeholder="${n + 1}" value="${esc(((gs.sprints[e.id] || [])[n]) || '')}" onchange="exTime('${e.id}', ${n}, this.value)">`).join('')}</div>` : ''}
-      <div class="cs-timer"><b id="csT">${fmtSecs(rest)}</b><button onclick="csCount(${rest})">Start rest</button></div>`; } };
-}
-function exTime(id, n, val) {
-  const v = parseFloat(String(val).replace(',', '.')); (gs.sprints[id] = gs.sprints[id] || [])[n] = isFinite(v) ? v : '';
-  const e = EX[id]; if (!isFinite(v) || e.kind !== 'sprint') return;
-  gs.yards += e.yards || 0; gs.best = gs.best || {};
-  const best = gs.best[id] ?? v; gs.best[id] = Math.min(best, v);
-  gs.slowRow = v > best * (1 + SR.stopSlowerPercent / 100) ? gs.slowRow + 1 : 0;
-  if (gs.slowRow >= 2 || gs.yards >= SR.maxSprintYards) { gs.stopped = true; showToast(gs.slowRow >= 2 ? "You're slowing down. Sprints done for today 👍" : 'That\'s your max sprint distance for today'); }
-  else csCount(e.test === 'fly' ? SR.restFlying : SR.restShortSprint);
-}
-function afterScene() {
-  return { icon: ICON.list, title: 'Done. How hard was it?', next: 'Save session', html: () => `<div class="diff">${[...Array(10)].map((_, i) => `<button class="${cs.data.rpe === i + 1 ? 'on' : ''}" style="--dc:${effColor(i + 1)}" onclick="cs.data.rpe = ${i + 1}; csDraw()">${i + 1}</button>`).join('')}</div>
-    <div class="label" style="margin-top:18px">ANY TIGHTNESS?</div><div class="ff-meals tr-kinds">${['none', 'hamstring', 'groin', 'calf', 'knee'].map(k => `<button class="${(cs.data.tight || 'none') === k ? 'on' : ''}" onclick="cs.data.tight = '${k}'; csDraw()">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>`,
-    save: () => { if (!cs.data.rpe) { showToast('How hard, 1 to 10?'); return false; } spSaveSession(); } };
+  const type = forceType || (ci(todayKey()).sick ? 'stretch' : spNextType()), S = SESS[type];
+  ss = { type, rpe: 0 };
+  const amount = e => e.sets ? `${e.sets} × ${e.reps || 1}` : e.time ? fmtSecs(e.time) : '';
+  const box = $('#planUp');
+  box.innerHTML = `<div class="pu-card tl ss"><small>${esc(S.name.toUpperCase())} · ~${S.min} MIN</small><b class="tl-n">${esc(S.sub)}</b>
+    <ul class="ss-list">${S.noWarmup ? '' : '<li><span>Warm-up</span><em>10 min</em></li>'}${S.items.map(id => EX[id]).filter(Boolean).map(e => `<li><span>${esc(e.name)}</span><em>${amount(e)}</em></li>`).join('')}</ul>
+    <div class="label">HOW HARD WAS IT?</div>
+    <div class="diff">${[...Array(10)].map((_, i) => `<button style="--dc:${effColor(i + 1)}" onclick="ss.rpe = ${i + 1}; this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === this))">${i + 1}</button>`).join('')}</div>
+    <button class="go" onclick="spSaveSession()">Done</button><button class="text-link" onclick="$('#planUp').classList.remove('open')">Cancel</button></div>`;
+  box.classList.add('open');
 }
 function spSaveSession() {
-  const P = spPlan(), S = SESS[gs.type], min = Math.max(10, Math.round((Date.now() - gs.t0) / 60000)), tight = cs.data.tight || 'none';
-  const t = Math.max(0, nowMin() - min), keep = sel; sel = todayKey();
-  editDay(d => { d.entries.push({ id: uid(), cat: 'train', type: S.name.replace('Session', 'Speed session'), kind: 'Speed', t, min: Math.max(min, 20), rpe: cs.data.rpe, speed: { type: gs.type, feel: gs.feel, tight, stopped: gs.stopped, sprints: gs.sprints } }); d.rest = false; });
+  if (!ss || !ss.rpe) return showToast('How hard, 1 to 10?');
+  const P = spPlan(), S = SESS[ss.type], keep = sel; sel = todayKey();
+  editDay(d => { d.entries.push({ id: uid(), cat: 'train', type: S.name.replace('Session', 'Speed session'), kind: 'Speed', t: Math.max(0, nowMin() - S.min), min: S.min, rpe: ss.rpe, speed: { type: ss.type } }); d.rest = false; });
   sel = keep;
-  if (P) { P.lastType = ['easy', 'stretch'].includes(gs.type) ? P.lastType : gs.type; P.nextEasy = ['hamstring', 'knee'].includes(tight); }
-  // times typed in the session count toward the tests (2 different sessions confirm a rank)
-  const add = (id, v, extra) => { if (v != null && isFinite(v)) spAddResult(id, v, { source: 'session', ...extra }); };
-  const nums = id => (gs.sprints[id] || []).filter(v => isFinite(v) && v > 0);
-  if (nums('sprint_40').length) add('forty', Math.min(...nums('sprint_40')));
-  if (nums('flying_20').length) add('fly', mph(Math.min(...nums('flying_20'))), { time: Math.min(...nums('flying_20')) });
-  if (nums('vert_jump').length) add('vert', Math.max(...nums('vert_jump')));
-  if (nums('broad_jump').length) add('broad', Math.max(...nums('broad_jump')));
-  savePrefs(); renderAll(); renderSpeed(); renderHomeTop();
-  showToast(P && P.nextEasy ? '✓ Saved. Next session is Easy because of that tightness' : '✓ Session saved');
-  spRankUpCheck();
+  if (P) { if (!['easy', 'stretch'].includes(ss.type)) P.lastType = ss.type; P.nextEasy = false; }
+  ss = null;
+  savePrefs(); $('#planUp').classList.remove('open'); renderAll(); renderSpeed(); renderHomeTop();
+  showToast('✓ Session saved');
 }
 
 /* =====================================================================
