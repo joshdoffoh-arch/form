@@ -6379,6 +6379,7 @@ function recHomeBadge() {
 }
 function renderHomeTop() {
   const el = $('#homeTop'); if (!el) return;
+  el.innerHTML = ''; el.style.display = 'none'; return; // top section removed: Home is back to the plain outline
   if (sel !== todayKey()) { el.innerHTML = ''; return; }
   const O = spOverall(), P = spPlan();
   if (!O && !P) { el.innerHTML = checkinHTML() + `<button class="ht-start" onclick="startSpeedFlow()"><div><small>SPEED</small><b>Let's see how fast you are</b><span>A 20-minute test. Then you get your rank.</span></div><em>›</em></button>`; return; }
