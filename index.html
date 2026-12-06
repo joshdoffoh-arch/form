@@ -1948,6 +1948,10 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 .rl-t th{font-weight:900;font-size:13px}
 .rl-t .here{background:color-mix(in srgb,var(--good) 14%,transparent)}
 .nx.sick{border-color:color-mix(in srgb,var(--sleep) 50%,var(--line))}.nx.sick b{color:var(--sleep)}
+.vw-all{background:none;border:0;color:var(--muted,#8a93a0);font:inherit;font-size:13px;padding:6px 8px;cursor:pointer}
+.av-list{overflow-y:auto;flex:1;width:100%;padding:8px 14px 40px;box-sizing:border-box;align-self:stretch}
+.av-day{font-size:12px;letter-spacing:.06em;color:var(--muted,#8a93a0);margin:16px 2px 8px;text-transform:uppercase}
+.av-grid{flex-wrap:wrap;overflow:visible}
 </style>
 </head>
 <body>
@@ -5034,12 +5038,23 @@ async function renderVideos(force) {
   const add = `<label class="vw-add"><input type="file" accept="image/*,video/*" multiple onchange="addVideos(this.files); this.value=''">+ Add</label>`;
   el.innerHTML = `<div class="vwin ${min ? 'min' : ''}">
     <div class="vw-bar"><button class="vw-t" onclick="toggleVids()"><span class="vw-dot"></span>Photos &amp; videos${vids.length ? ` <b>${vids.length}</b>` : ''}${vidSaving ? ' <small>saving…</small>' : ''}</button>
-      ${add}<button class="vw-min" onclick="toggleVids()" aria-label="${min ? 'Open' : 'Minimise'}">${min ? '<i class="sq"></i>' : '<i class="ln"></i>'}</button></div>
+      <button class="vw-all" onclick="openAllVids()">All</button>${add}<button class="vw-min" onclick="toggleVids()" aria-label="${min ? 'Open' : 'Minimise'}">${min ? '<i class="sq"></i>' : '<i class="ln"></i>'}</button></div>
     ${min ? '' : `<div class="vw-body">${vids.length || vidSaving ? `<div class="vw-strip">${vids.map(v => `<button class="vw-th" onclick="playVideo('${v.id}')" style="${v.thumb ? `background-image:url(${v.thumb})` : ''}">
         ${v.thumb ? '' : `<span>${isPhoto(v) ? '▢' : '▶'}</span>`}${v.dur && !isPhoto(v) ? `<em>${fmtSecs(v.dur)}</em>` : ''}${v.entry && entryName(v.entry) ? `<i class="vw-tag">${esc(entryName(v.entry))}</i>` : ''}</button>`).join('')}${vidSaving ? '<div class="vw-th vw-load"><span class="vw-spin"></span></div>'.repeat(vidSaving) : ''}</div>
         <p class="vw-note">${fmtSize(vids.reduce((a, v) => a + v.size, 0))} · on this phone only</p>`
       : `<p class="vw-note">Tap <b>+ Add</b> to save photos or clips from this day (training, matches, technique). Stays on this phone.</p>`}</div>`}
   </div>`;
+}
+// every saved photo/video from every day, newest day first (tap one to play it)
+async function openAllVids() {
+  let all = [];
+  try { const db_ = await vdb(); all = await new Promise((res, rej) => { const r = db_.transaction(VSTORE).objectStore(VSTORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); } catch (e) {}
+  all = all.filter(v => !String(v.day || '').startsWith('demo:')).sort((a, b) => b.added - a.added);
+  const days = {}; all.forEach(v => (days[v.day] = days[v.day] || []).push(v));
+  const box = $('#vidPlayer');
+  box.innerHTML = `<div class="vp-top"><button onclick="closeVideo()">✕</button><span>All photos &amp; videos · ${all.length}</span><span></span></div>
+    <div class="av-list">${all.length ? Object.keys(days).sort().reverse().map(d => `<div class="av-day">${noteDate(d)}</div><div class="vw-strip av-grid">${days[d].map(v => `<button class="vw-th" onclick="playVideo('${v.id}')" style="${v.thumb ? `background-image:url(${v.thumb})` : ''}">${v.thumb ? '' : `<span>${isPhoto(v) ? '▢' : '▶'}</span>`}${v.dur && !isPhoto(v) ? `<em>${fmtSecs(v.dur)}</em>` : ''}${v.entry && entryName(v.entry) ? `<i class="vw-tag">${esc(entryName(v.entry))}</i>` : ''}</button>`).join('')}</div>`).join('') : '<p class="vw-note" style="padding:20px">No photos or videos saved in this app on this phone.</p>'}</div>`;
+  box.classList.add('open');
 }
 function toggleVids() { localStorage.setItem('form.vidsOpen', localStorage.getItem('form.vidsOpen') === '0' ? '1' : '0'); renderVideos(true); }
 async function playVideo(id) {
