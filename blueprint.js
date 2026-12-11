@@ -482,6 +482,7 @@ function BPset(what, a, b) {
 
 /* ---------- HOME CARD (one small card under "+ Log activity") ---------- */
 function renderBpCard() {
+  const old = $('#bpCard'); if (old) old.remove(); return;   // no card on Home: open the Blueprint from Settings
   let el = $('#bpCard');
   if (!el) { const log = document.querySelector('#todayView .home-log'); if (!log) return; log.insertAdjacentHTML('afterend', '<div id="bpCard"></div>'); el = $('#bpCard'); }
   if (!me()) { el.innerHTML = ''; return; }
