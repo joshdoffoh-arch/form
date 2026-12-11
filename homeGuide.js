@@ -1,0 +1,221 @@
+/* =====================================================================
+   FORM: HOME GUIDE. A calm, numbers-based Home.
+   Every number comes from rulesConfig.js. The old Home parts are hidden (not deleted),
+   so all saved data and every other tab stay the same.
+   Saved: prefs.home = { over: { day: type } }  ·  recovery timer entries: db[day].entries (cat 'mob', guided: true)
+   ===================================================================== */
+(function () {
+const H = window.RULES; if (!H) return;
+const HP = () => prefs.home || (prefs.home = { over: {} });
+const dowOf = k => (fromIso(k).getDay() + 6) % 7;
+const dayMs = (k, min) => fromIso(k).getTime() + min * 60000;
+const trainEntries = k => getDay(k).entries.filter(e => e.cat === 'train' || e.cat === 'rehab');
+const workNights = () => (prefs.bp && prefs.bp.work) || H.workNights;
+const afterShift = k => workNights().includes(dowOf(addDays(k, -1)));
+const r1 = n => Math.round(n * 10) / 10;
+const fmtN = n => Math.round(n).toLocaleString();
+const BPR = window.BLUEPRINT;
+
+/* ---------- 1. TRAINING LOAD ---------- */
+function loadInfo(k) {
+  let week = 0, all = 0, logged = 0;
+  for (let i = 0; i < 28; i++) { const d = addDays(k, -i), l = loadOfKey(d); if (i < 7) week += l; all += l; if (db[d] && hasData(db[d])) logged++; }
+  const chronic = all / 4, ok = logged >= H.minDaysForRatio && chronic > 0, ratio = ok ? week / chronic : null;
+  const label = ratio == null ? `Baseline: ${logged} of ${H.minDaysForRatio} days logged` : ratio < H.ratioLow ? 'Room to add a session' : ratio <= H.ratioHigh ? 'On target' : 'High. Suggested: easy day';
+  return { week, chronic, ratio, label, logged };
+}
+/* ---------- 2. SLEEP DEBT ---------- */
+const isHard = k => trainEntries(k).some(e => (e.rpe || 0) >= H.hardEffort);
+function sleepInfo(k) {
+  const nights = []; let sum = 0;
+  for (let i = H.debtNights - 1; i >= 0; i--) { const d = addDays(k, -i), day = db[d], target = isHard(addDays(d, -1)) ? H.sleepTargetAfterHard : H.sleepTarget;
+    const got = day && day.sleepSet ? day.sleep : null; if (got != null) sum += target - got; nights.push({ d, got, target }); }
+  const debt = Math.max(0, r1(sum));
+  return { debt, nights, label: debt <= H.debtOk ? 'Fine' : debt <= H.debtHigh ? 'Suggested: skill or easy day, nap if possible' : 'Suggested: easy or rest day' };
+}
+/* ---------- 3. HARD-DAY SPACING ---------- */
+function lastHardEnd(beforeMs) {
+  let best = null;
+  for (let i = 0; i < 21; i++) { const d = addDays(iso(new Date(beforeMs)), -i);
+    trainEntries(d).forEach(e => { if ((e.rpe || 0) < H.hardEffort) return; const end = dayMs(d, (e.t ?? H.defaultEndTime - (e.min || 0)) + (e.min || 0)); if (end <= beforeMs && (!best || end > best)) best = end; }); }
+  return best;
+}
+function nextHard(nowMs) {
+  const last = lastHardEnd(nowMs); let t = last ? last + H.hardGapHours * 3.6e6 : nowMs;
+  if (t < nowMs) t = nowMs;
+  for (let i = 0; i < 8; i++) { const k = iso(new Date(t)); if (!afterShift(k)) break; t = Math.max(t, dayMs(addDays(k, 1), H.nextDayStart)); }
+  return { at: t, hours: Math.max(0, Math.ceil((t - nowMs) / 3.6e6)), last };
+}
+function daysSinceRest(k) {
+  let n = 0;
+  for (let i = 1; i <= 30; i++) { const d = addDays(k, -i); if (!trainEntries(d).some(e => (e.rpe || 0) > H.restMaxEffort)) break; n++; }
+  return n;
+}
+
+/* ---------- TODAY'S SUGGESTION ---------- */
+function suggest(k) {
+  const now = Date.now(), isToday = k === todayKey();
+  const judgeAt = isToday ? Math.max(now, dayMs(k, 17 * 60)) : dayMs(k, 17 * 60);   // judged at session time (5pm or now, whichever is later)
+  const dayStart = dayMs(k, 0);
+  const planned = ((prefs.bp && prefs.bp.week) || H.weekPlan)[dowOf(k)] || 'easy';
+  const L = loadInfo(addDays(k, -1)), S = sleepInfo(k), last = lastHardEnd(dayStart), sinceH = last ? (judgeAt - last) / 3.6e6 : null, rest = daysSinceRest(k), shift = afterShift(k);
+  const facts = [`Sleep debt ${S.debt} hrs`, sinceH == null ? 'no hard day in 3 weeks' : `last hard day ${Math.round(sinceH)} hrs ago`, L.ratio == null ? 'load ratio not ready' : `load ratio ${L.ratio.toFixed(2)}`, `${rest} day${rest === 1 ? '' : 's'} since rest`];
+  const hard = id => id === 'skill' || id === 'strength';
+  let id = planned, why = '';
+  if (rest >= H.restAfterDays) { id = 'rest'; why = `${rest} days since last rest day`; }
+  else if (S.debt > H.debtHigh) { id = 'rest'; why = `Sleep debt ${S.debt} hrs (over ${H.debtHigh})`; }
+  else if (hard(planned)) {
+    if (L.ratio != null && L.ratio > H.ratioHigh) { id = 'easy'; why = `Load ratio ${L.ratio.toFixed(2)} (over ${H.ratioHigh})`; }
+    else if (S.debt > H.debtOk) { id = 'easy'; why = `Sleep debt ${S.debt} hrs (over ${H.debtOk})`; }
+    else if (sinceH != null && sinceH < H.hardGapHours) { id = 'easy'; why = `Last hard day ${Math.round(sinceH)} hrs ago (under ${H.hardGapHours})`; }
+    else if (shift) { id = 'easy'; why = 'Morning after a late shift'; }
+  }
+  const key = why.split(' ').slice(0, 2).join(' ').toLowerCase(), dup = { 'sleep debt': 'Sleep debt', 'load ratio': 'load ratio', 'last hard': 'last hard' }[key] || (/since last rest/.test(why) ? 'since rest' : null);
+  const facts2 = dup ? facts.filter(f => !f.includes(dup)) : facts;
+  facts.length = 0; facts.push(...facts2);
+  const over = HP().over[k];
+  return { id: over || id, auto: id, planned, over: !!over, why, facts, L, S, rest, shift };
+}
+function skillName() {
+  const B = prefs.bp, id = B && B.focus && B.focus.imp; if (!id || !BPR) return 'Skill work';
+  const sk = { ...(BPR.skills[id] || {}), ...((B.skills || {})[id] || {}) }; return sk.name || 'Skill work';
+}
+function plan(id) {
+  const D = H.days[id], rec = H.warmupMin + H.cooldownMin + H.stretchMin;
+  const total = D.total != null ? D.total : D.main + rec;
+  const fill = t => t.replace('{warm}', H.warmupMin).replace('{cool}', H.cooldownMin + H.stretchMin).replace('{skill}', skillName()).replace('{sleep}', H.sleepTarget);
+  return { name: D.name, total, effort: D.effort, steps: D.steps.map(fill) };
+}
+const mealsOnDay = k => getDay(k).entries.filter(e => e.cat === 'meal').length;
+function recoveryMin(k, restDay) {
+  return getDay(k).entries.reduce((a, e) => {
+    if (e.cat === 'mob' && e.guided) return a + (e.min || 0);
+    if (restDay && ((e.cat === 'rehab') || (e.cat === 'mob' && H.restDayRecovery.includes(e.rec)))) return a + (e.min || 0);
+    return a; }, 0);
+}
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function renderHome() {
+  const tv = $('#todayView'); if (!tv) return;
+  let el = $('#hgHome'); if (!el) { tv.insertAdjacentHTML('afterbegin', '<div id="hgHome"></div>'); el = $('#hgHome'); }
+  tv.classList.add('hg-on'); document.body.classList.add('hg-body');
+  const k = sel, isToday = k === todayKey(), G = suggest(k), P = plan(G.id), now = Date.now();
+  const L = loadInfo(k), S = sleepInfo(k), N = nextHard(isToday ? now : dayMs(k, 12 * 60));
+  const logged = trainEntries(k).filter(e => entryLoad(e) > 0), lload = logged.reduce((a, e) => a + entryLoad(e), 0);
+  const meals = mealsOnDay(k), mealT = G.id === 'rest' ? H.mealsRestDay : H.mealsTrainingDay, rec = recoveryMin(k, G.id === 'rest');
+  const max = Math.max(L.week, L.chronic * 1.5, 1), nd = new Date(N.at);
+  el.innerHTML = `<div class="hg-card">
+      <small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
+      <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
+      <p class="hg-why"><span>Why this suggestion:</span> ${esc(G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
+      <ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <div class="hg-meta"><span>Meals ${meals} of ${mealT}</span><span>Recovery ${rec} of ${H.recoveryMinMin} min</span>${lload ? `<span>Logged load ${fmtN(lload)}</span>` : ''}</div>
+      <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
+      <div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>
+    </div>
+    <div class="hg-box"><div class="hg-bh"><span>THIS WEEK</span><button class="hg-i" onclick="hgInfo()">i</button></div>
+      <div class="hg-big"><b>${L.ratio == null ? '—' : L.ratio.toFixed(2)}</b><span>${esc(L.label)}</span></div>
+      <div class="hg-bar"><i style="width:${Math.min(100, L.week / max * 100)}%"></i><em style="left:${Math.min(100, L.chronic / max * 100)}%"></em></div>
+      <div class="hg-lg"><span>Last 7 days ${fmtN(L.week)}</span><span>Usual week ${fmtN(L.chronic)}</span></div></div>
+    <div class="hg-box"><div class="hg-bh"><span>SLEEP DEBT</span><em>last ${H.debtNights} nights</em></div>
+      <div class="hg-big"><b>${S.debt}<small> hrs</small></b><span>${esc(S.label)}</span></div>
+      <div class="hg-bars">${S.nights.map(n => `<div title="${n.got ?? '—'}h"><i class="${n.got == null ? 'none' : n.got >= n.target ? 'ok' : ''}" style="height:${n.got == null ? 6 : Math.max(8, Math.min(100, n.got / 10 * 100))}%"></i><small>${DOW[dowOf(n.d)][0]}</small></div>`).join('')}</div></div>
+    <div class="hg-box"><div class="hg-bh"><span>NEXT HARD DAY</span><em>${H.hardGapHours} hrs apart · none after a late shift</em></div>
+      <div class="hg-big"><b>${N.hours === 0 ? 'Now' : `${DOW[dowOf(iso(nd))]} ${nd.getDate()} ${nd.toLocaleString(undefined, { month: 'short' })}`}</b><span>${N.hours === 0 ? 'Allowed now' : `Allowed in ${N.hours} hrs · from ${pad(nd.getHours())}:${pad(nd.getMinutes())}`}</span></div></div>
+    <div class="hg-links"><button onclick="openSheet()">+ Log activity</button><button onclick="openDiary()">Notes</button><button onclick="openAllVids()">Photos & videos</button></div>`;
+}
+function hgOver(id) { const o = HP().over; if (suggest(sel).auto === id) delete o[sel]; else o[sel] = id; savePrefs(); renderHome(); }
+function hgInfo() {
+  askConfirm('Load ratio', `Session load = minutes × effort. Last 7 days ÷ your usual week (last 28 days ÷ 4). Under ${H.ratioLow}: room to add a session. ${H.ratioLow}–${H.ratioHigh}: on target. Over ${H.ratioHigh}: high. ${H.ratioNote}`, 'OK', () => {});
+}
+
+/* =====================================================================
+   SESSION (Start)
+   ===================================================================== */
+let hs = null;
+function hgSheet(html) {
+  if (!$('#hgSet')) document.body.insertAdjacentHTML('beforeend', '<div class="plan-set hg-set" id="hgSet"><div class="plan-set-in" id="hgIn"></div></div>');
+  $('#hgIn').innerHTML = `<div class="ps-top"><span class="hg-ttl">${hs && hs.title ? esc(hs.title) : ''}</span><span></span><button class="hg-x" onclick="hgClose()">✕</button></div>` + html;
+  $('#hgSet').classList.add('open');
+}
+function hgClose() { hgStopTick(); hs = null; const el = $('#hgSet'); if (el) el.classList.remove('open'); renderAll(); }
+function hgStart() {
+  const G = suggest(sel); if (G.id === 'rest') return hgRecovery();
+  const P = plan(G.id); hs = { kind: 'sess', id: G.id, title: P.name.toUpperCase(), P, done: [], min: P.total, eff: P.effort, t0: Date.now() };
+  hgSessDraw();
+}
+function hgSessDraw() {
+  const P = hs.P, canCount = !!window.bpOpen && hs.id !== 'easy';
+  hgSheet(`<h2 class="ps-h">${P.name}</h2><p class="ps-p">${P.total} min · effort ${P.effort} · includes ${H.warmupMin + H.cooldownMin + H.stretchMin} min warm-up, cooldown and stretch</p>
+    <div class="hg-sl">${P.steps.map((s, i) => `<div class="${hs.done.includes(i) ? 'hg-ok' : ''}"><button class="hg-tick" onclick="hgStep(${i})"><i>${hs.done.includes(i) ? '✓' : i + 1}</i><span>${esc(s)}</span></button>
+      ${i === 1 && canCount ? `<button class="hg-sm" onclick="bpOpen('skill')">Count reps</button>` : ''}${/cooldown|stretch|Mobility/i.test(s) ? `<button class="hg-sm" onclick="hgRecovery('Home stretch')">Guided stretch</button>` : ''}</div>`).join('')}</div>
+    <div class="hg-h">WHEN YOU'RE DONE</div>
+    <div class="hg-fin"><label><span>Minutes</span><input type="number" inputmode="numeric" id="hgMin" value="${hs.min}" oninput="hgMinIn(this.value)"></label>
+      <div><span>Effort (1–10)</span><div class="hg-eff">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="${hs.eff === n ? 'on' : ''}" onclick="hgEff(${n})">${n}</button>`).join('')}</div></div></div>
+    <p class="hg-fine">Session load = minutes × effort = <b id="hgLoad">${hs.min * hs.eff}</b></p>
+    <button class="go hg-gb" onclick="hgFinish()">Save session</button>`);
+}
+function hgMinIn(v) { hs.min = +v || 0; const el = $('#hgLoad'); if (el) el.textContent = hs.min * hs.eff; }
+function hgStep(i) { hs.done = hs.done.includes(i) ? hs.done.filter(x => x !== i) : [...hs.done, i]; hs.min = +($('#hgMin') || {}).value || hs.min; hgSessDraw(); }
+function hgEff(n) { hs.eff = n; hs.min = +($('#hgMin') || {}).value || hs.min; hgSessDraw(); }
+function hgFinish() {
+  const min = Math.round(+$('#hgMin').value); if (!(min > 0)) return showToast('Type the minutes');
+  const k = sel, d = db[k] = db[k] || blankDay(), t = k === todayKey() ? Math.max(0, Math.round(nowMin() / 5) * 5 - min) : H.defaultEndTime - min;
+  const cats = hs.id === 'skill' ? ['speed'] : hs.id === 'strength' ? ['str'] : [];
+  d.entries.push({ id: uid(), cat: 'train', type: hs.P.name + ' session', t, min, rpe: hs.eff, cats, guide: true });
+  if (hs.id !== 'easy') d.rest = false;
+  save(); const load = min * hs.eff; hgClose(); showToast(`Saved · load ${load}`);
+}
+
+/* =====================================================================
+   RECOVERY TIMER (counts only at 10+ min, done with this timer)
+   ===================================================================== */
+let hgTick = null;
+const hgStopTick = () => { if (hgTick) clearInterval(hgTick); hgTick = null; };
+function hgRecovery(type) {
+  if (!type) { hs = { kind: 'pick', title: 'RECOVERY' };
+    return hgSheet(`<h2 class="ps-h">Recovery</h2><p class="ps-p">Anywhere counts: home, field, gym, studio. It counts at ${H.recoveryMinMin}+ min with this timer.</p>
+      <div class="hg-types">${H.recoveryTypes.map(t => `<button onclick="hgRecovery('${t}')"><b>${t}</b><span>${t === 'Home stretch' ? `Guided, moves on by itself · ${hgRoutineMin()} min` : 'Timer'}</span></button>`).join('')}</div>
+      ${suggest(sel).id === 'rest' ? `<p class="hg-fine">On a rest day, a ${H.restDayRecovery.join(', ').replace(/, ([^,]*)$/, ' or $1').toLowerCase()} session can count as the day's recovery. Optional.</p>` : ''}`); }
+  const back = hs && hs.kind === 'sess' ? hs : null;
+  hs = { kind: 'rec', type, title: type.toUpperCase(), t0: Date.now(), paused: 0, pausedAt: null, back, steps: type === 'Home stretch' ? hgRoutine() : null };
+  hgStopTick(); hgTick = setInterval(hgRecDraw, 500); hgRecDraw();
+}
+function hgRoutine() { const out = [];
+  for (let r = 0; r < H.stretchRounds; r++) H.stretchRoutine.forEach(([n, sides]) => { if (sides === 2) { out.push([n + ' · left', H.stretchSec]); out.push([n + ' · right', H.stretchSec]); } else out.push([n, H.groinSec]); });
+  return out; }
+const hgRoutineMin = () => Math.round(hgRoutine().reduce((a, s) => a + s[1], 0) / 60);
+const hgElapsed = () => { const r = hs; return ((r.pausedAt || Date.now()) - r.t0 - r.paused) / 1000; };
+function hgRecDraw() {
+  if (!hs || hs.kind !== 'rec') return hgStopTick();
+  const sec = hgElapsed(), mins = Math.floor(sec / 60), ss = Math.floor(sec % 60), ok = sec >= H.recoveryMinMin * 60;
+  let cur = '';
+  if (hs.steps) { let t = 0, i = 0; for (; i < hs.steps.length; i++) { if (sec < t + hs.steps[i][1]) break; t += hs.steps[i][1]; }
+    if (i >= hs.steps.length) { cur = `<div class="hg-st"><b>Routine done</b><span>Save it below</span></div>`; if (!hs.pausedAt) { hs.pausedAt = Date.now(); hgBuzz(); } }
+    else { if (hs.si !== i) { if (hs.si != null) hgBuzz(); hs.si = i; } const left = Math.ceil(t + hs.steps[i][1] - sec), nx = hs.steps[i + 1];
+      cur = `<div class="hg-st"><small>${i + 1} of ${hs.steps.length}</small><b>${esc(hs.steps[i][0])}</b><em>${left}s</em><span>${nx ? 'Next: ' + esc(nx[0]) : 'Last one'}</span></div>`; } }
+  hgSheet(`${cur}<div class="hg-clock"><b>${mins}:${pad(ss)}</b><span class="${ok ? 'ok' : ''}">${ok ? '✓ Counts as recovery' : `Counts at ${H.recoveryMinMin}:00`}</span></div>
+    <div class="hg-btns"><button class="hg-rec" onclick="hgPause()">${hs.pausedAt ? 'Resume' : 'Pause'}</button><button class="hg-go" onclick="hgRecSave()">Stop & save</button></div>`);
+}
+function hgBuzz() { try { navigator.vibrate && navigator.vibrate(250); } catch (e) {} }
+function hgPause() { if (hs.pausedAt) { hs.paused += Date.now() - hs.pausedAt; hs.pausedAt = null; } else hs.pausedAt = Date.now(); hgRecDraw(); }
+function hgRecSave() {
+  const min = Math.floor(hgElapsed() / 60), type = hs.type, back = hs.back; hgStopTick();
+  if (min < H.recoveryMinMin) { askConfirm(`${min} min: doesn't count yet`, `Recovery counts at ${H.recoveryMinMin}+ min with the timer.`, 'Keep going', () => { hgRecDraw(); hgTick = setInterval(hgRecDraw, 500); }); return; }
+  const k = sel, d = db[k] = db[k] || blankDay(), name = { 'Home stretch': 'Stretching', 'Foam roll': 'Foam rolling' }[type] || type;
+  d.entries.push({ id: uid(), cat: 'mob', type: name, rec: type, min, t: k === todayKey() ? Math.max(0, Math.round(nowMin() / 5) * 5 - min) : null, guided: true });
+  save(); showToast(`✓ ${min} min recovery saved`);
+  if (back) { hs = back; hgSessDraw(); } else hgClose();
+}
+
+/* ---------- hook in: Home is replaced on screen, nothing else changes ---------- */
+const _rt = renderToday;
+renderToday = function () { const r = _rt.apply(this, arguments); try { renderHome(); } catch (e) { console.error(e); } return r; };
+// the old "yesterday, wrapped" score pop-up belongs to the old Home: close it
+try { const yw = document.querySelector('#planUp .yw'); if (yw) $('#planUp').classList.remove('open'); } catch (e) {}
+maybeYesterdayWrap = function () {};
+Object.assign(window, { hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
+try { renderHome(); } catch (e) { console.error(e); }
+})();

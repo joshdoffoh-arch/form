@@ -1,0 +1,68 @@
+/* FORM: Home guide (classes start with hg-) */
+#todayView.hg-on>*:not(#hgHome){display:none!important}
+body.hg-body #buddy,body.hg-body #buddyCard{display:none!important}
+#hgHome{padding-top:6px}
+.hg-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px}
+.hg-card>small{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted)}
+.hg-t{display:block;font-size:28px;font-weight:800;letter-spacing:-.5px;margin:4px 0 8px}
+.hg-why{font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 14px}
+.hg-why span{color:var(--text);font-weight:700}
+.hg-steps{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.hg-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #1d2128;font-size:15px;line-height:1.35}
+.hg-steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted)}
+.hg-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:14px}
+.hg-btns{display:flex;gap:8px}
+.hg-go{flex:1.4;background:var(--good);color:#0a0c0f;border:none;border-radius:16px;padding:15px;font-weight:800;font-size:15px}
+.hg-rec{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:15px;font-weight:700;font-size:14px}
+.hg-ovr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.hg-ovr button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:8px 2px;font-size:11px;font-weight:700}
+.hg-ovr button.on{border-color:var(--text);color:var(--text)}
+.hg-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px}
+.hg-bh{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted)}
+.hg-bh em{font-style:normal;letter-spacing:0;font-weight:600;font-size:11px}
+.hg-i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:12px;font-weight:800;font-style:italic;padding:0}
+.hg-big{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px;flex-wrap:wrap}
+.hg-big b{font-size:26px;font-weight:800}.hg-big b small{font-size:14px;color:var(--muted)}
+.hg-big span{font-size:13px;color:var(--muted)}
+.hg-bar{position:relative;height:10px;border-radius:6px;background:#232830}
+.hg-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--train)}
+.hg-bar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);border-radius:2px}
+.hg-lg{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px}
+.hg-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:64px;align-items:end}
+.hg-bars>div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.hg-bars i{width:100%;border-radius:5px;background:color-mix(in srgb,var(--sleep) 55%,#232830)}
+.hg-bars i.ok{background:var(--sleep)}.hg-bars i.none{background:#232830}
+.hg-bars small{font-size:10px;color:var(--muted)}
+.hg-links{display:flex;justify-content:center;gap:18px;margin:16px 0 8px}
+.hg-links button{background:none;border:none;color:var(--muted);font-size:13px;font-weight:700;padding:8px 4px}
+.hg-links button:first-child{color:var(--good)}
+/* session + recovery screens */
+.hg-set{z-index:65}.hg-set .plan-set-in{text-align:left}
+.hg-ttl{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--muted)}
+.hg-x{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:7px 12px;font-size:14px;font-weight:700}
+.hg-sl>div{display:flex;align-items:center;gap:8px;border-bottom:1px solid #1d2128}
+.hg-tick{flex:1;display:flex;align-items:center;gap:12px;background:none;border:none;color:var(--text);text-align:left;padding:14px 2px;font-size:15px;line-height:1.35}
+.hg-tick i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #3a414c;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.hg-ok .hg-tick i{background:var(--good);border-color:var(--good);color:#0a0c0f}
+.hg-ok .hg-tick span{color:var(--muted);text-decoration:line-through;text-decoration-color:#4a525d}
+.hg-sm{flex:none;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700}
+.hg-h{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:22px 2px 8px}
+.hg-fin label,.hg-fin>div{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.hg-fin span{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.hg-fin input{width:100%;background:none;border:none;color:var(--text);font-size:20px;font-weight:800;outline:none}
+.hg-eff{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.hg-eff button{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 0;font-size:13px;font-weight:800}
+.hg-eff button.on{background:var(--text);color:#0a0c0f}
+.hg-fine{font-size:12px;color:var(--muted);margin:10px 2px}
+.go.hg-gb{--c:var(--good);margin-top:8px}
+.hg-types{display:flex;flex-direction:column;gap:8px}
+.hg-types button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--text)}
+.hg-types b{display:block;font-size:16px}.hg-types span{font-size:12px;color:var(--muted)}
+.hg-st{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 14px;margin:6px 0 16px}
+.hg-st small{font-size:12px;color:var(--muted);font-weight:700}
+.hg-st b{display:block;font-size:30px;font-weight:800;margin:6px 0}
+.hg-st em{display:block;font-style:normal;font-size:44px;font-weight:800;color:var(--mob)}
+.hg-st span{font-size:13px;color:var(--muted)}
+.hg-clock{text-align:center;margin:10px 0 18px}
+.hg-clock b{display:block;font-size:54px;font-weight:800;font-variant-numeric:tabular-nums}
+.hg-clock span{font-size:13px;color:var(--muted)}.hg-clock span.ok{color:var(--good)}
