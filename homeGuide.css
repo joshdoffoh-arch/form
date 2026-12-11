@@ -1,5 +1,5 @@
 /* FORM: Home guide (classes start with hg-) */
-#todayView.hg-mix #planCard,#todayView.hg-mix #balance{display:none!important}   /* My Plan lives in Progress; the ratio row became the load tile */
+#todayView.hg-mix #planCard,#todayView.hg-mix #tiles{display:none!important}   /* My Plan lives in Progress; the 4 tiles are off */   /* My Plan lives in Progress; the ratio row became the load tile */
 #hgHome{margin:12px 0}
 .hg-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px}
 .hg-card>small{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted)}
@@ -67,7 +67,7 @@
 .hg-clock span{font-size:13px;color:var(--muted)}.hg-clock span.ok{color:var(--good)}
 
 /* the 3 small number tiles */
-.hg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.hg-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
 .hg-mt{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;color:var(--text);min-width:0}
 .hg-mt small{font-size:9px;letter-spacing:1.2px;font-weight:800;color:var(--muted)}
 .hg-mt b{font-size:22px;font-weight:800}.hg-mt b em{font-style:normal;font-size:13px;color:var(--muted);margin-left:2px}

@@ -116,13 +116,12 @@ function renderHome() {
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
       <div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>
     </div>
-    <div class="hg-row">
+`;
+  let row = $('#hgRow'); if (!row) { const bal = $('#balance'); (bal || el).insertAdjacentHTML('afterend', '<div id="hgRow"></div>'); row = $('#hgRow'); }
+  row.innerHTML = `<div class="hg-row">
       <button class="hg-mt" onclick="hgInfo()"><small>LOAD RATIO</small><b>${L.ratio == null ? '—' : L.ratio.toFixed(2)}</b>
         <div class="hg-bar"><i style="width:${Math.min(100, L.week / max * 100)}%"></i><em style="left:${Math.min(100, L.chronic / max * 100)}%"></em></div>
         <span>${esc(L.ratio == null ? `Baseline ${L.logged}/${H.minDaysForRatio} days` : L.label.replace('High. Suggested: easy day', 'High'))}</span></button>
-      <div class="hg-mt"><small>SLEEP DEBT</small><b>${S.debt}<em>h</em></b>
-        <div class="hg-bars">${S.nights.map(n => `<i class="${n.got == null ? 'none' : n.got >= n.target ? 'ok' : ''}" style="height:${n.got == null ? 10 : Math.max(15, Math.min(100, n.got / 10 * 100))}%"></i>`).join('')}</div>
-        <span>${S.debt <= H.debtOk ? 'Fine' : S.debt <= H.debtHigh ? 'Easy or skill' : 'Easy or rest'}</span></div>
       <div class="hg-mt"><small>NEXT HARD</small><b>${N.hours === 0 ? 'Now' : DOW[dowOf(iso(nd))]}</b><div class="hg-sp"></div>
         <span>${N.hours === 0 ? 'Allowed now' : `in ${N.hours} hrs`}</span></div>
     </div>`;
