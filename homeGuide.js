@@ -99,8 +99,9 @@ function recoveryMin(k, restDay) {
    ===================================================================== */
 function renderHome() {
   const tv = $('#todayView'); if (!tv) return;
-  let el = $('#hgHome'); if (!el) { tv.insertAdjacentHTML('afterbegin', '<div id="hgHome"></div>'); el = $('#hgHome'); }
-  tv.classList.add('hg-on'); document.body.classList.add('hg-body');
+  let el = $('#hgHome');   // the mix: your old Home stays, the guide sits right under "+ Log activity"
+  if (!el) { const log = tv.querySelector('.home-log'); if (!log) return; log.insertAdjacentHTML('afterend', '<div id="hgHome"></div>'); el = $('#hgHome'); }
+  tv.classList.add('hg-mix');
   const k = sel, isToday = k === todayKey(), G = suggest(k), P = plan(G.id), now = Date.now();
   const L = loadInfo(k), S = sleepInfo(k), N = nextHard(isToday ? now : dayMs(k, 12 * 60));
   const logged = trainEntries(k).filter(e => entryLoad(e) > 0), lload = logged.reduce((a, e) => a + entryLoad(e), 0);
@@ -115,16 +116,16 @@ function renderHome() {
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
       <div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>
     </div>
-    <div class="hg-box"><div class="hg-bh"><span>THIS WEEK</span><button class="hg-i" onclick="hgInfo()">i</button></div>
-      <div class="hg-big"><b>${L.ratio == null ? '—' : L.ratio.toFixed(2)}</b><span>${esc(L.label)}</span></div>
-      <div class="hg-bar"><i style="width:${Math.min(100, L.week / max * 100)}%"></i><em style="left:${Math.min(100, L.chronic / max * 100)}%"></em></div>
-      <div class="hg-lg"><span>Last 7 days ${fmtN(L.week)}</span><span>Usual week ${fmtN(L.chronic)}</span></div></div>
-    <div class="hg-box"><div class="hg-bh"><span>SLEEP DEBT</span><em>last ${H.debtNights} nights</em></div>
-      <div class="hg-big"><b>${S.debt}<small> hrs</small></b><span>${esc(S.label)}</span></div>
-      <div class="hg-bars">${S.nights.map(n => `<div title="${n.got ?? '—'}h"><i class="${n.got == null ? 'none' : n.got >= n.target ? 'ok' : ''}" style="height:${n.got == null ? 6 : Math.max(8, Math.min(100, n.got / 10 * 100))}%"></i><small>${DOW[dowOf(n.d)][0]}</small></div>`).join('')}</div></div>
-    <div class="hg-box"><div class="hg-bh"><span>NEXT HARD DAY</span><em>${H.hardGapHours} hrs apart · none after a late shift</em></div>
-      <div class="hg-big"><b>${N.hours === 0 ? 'Now' : `${DOW[dowOf(iso(nd))]} ${nd.getDate()} ${nd.toLocaleString(undefined, { month: 'short' })}`}</b><span>${N.hours === 0 ? 'Allowed now' : `Allowed in ${N.hours} hrs · from ${pad(nd.getHours())}:${pad(nd.getMinutes())}`}</span></div></div>
-    <div class="hg-links"><button onclick="openSheet()">+ Log activity</button><button onclick="openDiary()">Notes</button><button onclick="openAllVids()">Photos & videos</button></div>`;
+    <div class="hg-row">
+      <button class="hg-mt" onclick="hgInfo()"><small>LOAD RATIO</small><b>${L.ratio == null ? '—' : L.ratio.toFixed(2)}</b>
+        <div class="hg-bar"><i style="width:${Math.min(100, L.week / max * 100)}%"></i><em style="left:${Math.min(100, L.chronic / max * 100)}%"></em></div>
+        <span>${esc(L.ratio == null ? `Baseline ${L.logged}/${H.minDaysForRatio} days` : L.label.replace('High. Suggested: easy day', 'High'))}</span></button>
+      <div class="hg-mt"><small>SLEEP DEBT</small><b>${S.debt}<em>h</em></b>
+        <div class="hg-bars">${S.nights.map(n => `<i class="${n.got == null ? 'none' : n.got >= n.target ? 'ok' : ''}" style="height:${n.got == null ? 10 : Math.max(15, Math.min(100, n.got / 10 * 100))}%"></i>`).join('')}</div>
+        <span>${S.debt <= H.debtOk ? 'Fine' : S.debt <= H.debtHigh ? 'Easy or skill' : 'Easy or rest'}</span></div>
+      <div class="hg-mt"><small>NEXT HARD</small><b>${N.hours === 0 ? 'Now' : DOW[dowOf(iso(nd))]}</b><div class="hg-sp"></div>
+        <span>${N.hours === 0 ? 'Allowed now' : `in ${N.hours} hrs`}</span></div>
+    </div>`;
 }
 function hgOver(id) { const o = HP().over; if (suggest(sel).auto === id) delete o[sel]; else o[sel] = id; savePrefs(); renderHome(); }
 function hgInfo() {
@@ -214,8 +215,6 @@ function hgRecSave() {
 const _rt = renderToday;
 renderToday = function () { const r = _rt.apply(this, arguments); try { renderHome(); } catch (e) { console.error(e); } return r; };
 // the old "yesterday, wrapped" score pop-up belongs to the old Home: close it
-try { const yw = document.querySelector('#planUp .yw'); if (yw) $('#planUp').classList.remove('open'); } catch (e) {}
-maybeYesterdayWrap = function () {};
 Object.assign(window, { hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
 try { renderHome(); } catch (e) { console.error(e); }
 })();
