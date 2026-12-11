@@ -141,7 +141,7 @@ function bpEndSkill(why) {
   const k = bpK, s = dayBp(k);
   if (s.cur && s.cur.length) { s.sets = s.sets || []; s.sets.push({ r: s.cur, note: '', mode: bpSetMode(s) }); s.cur = []; }
   s.t1 = Date.now(); if (why === 'qd') s.qd = true; s.ticks.skill = true;
-  bpSyncEntry(k); bpSave(); bpView = 'today'; bpDraw(); renderAll();
+  bpSyncEntry(k); bpSave(); bpDraw(); renderAll();
   showToast(why === 'qd' ? 'Quality\'s gone, skill work done for today 👍' : `✓ Skill block done${bpScore(s) ? ' · ' + bpScore(s) : ''}`);
 }
 
@@ -213,68 +213,59 @@ const bpCountdown = () => { const g = BPB().pre.game; if (!BPB().pre.on || !g) r
 let bpView = 'today', bpK = todayKey(), bpOpenRow = null, bpAsk = false, bpQ = '', bpEditId = null, bpTab = 'today';
 function bpOpen(view, k) {
   if (!document.getElementById('bpSet')) document.body.insertAdjacentHTML('beforeend', '<div class="plan-set bp-set" id="bpSet"><div class="plan-set-in" id="bpIn"></div></div>');
-  BPB(); bpK = k || (typeof sel !== 'undefined' ? sel : todayKey()); bpView = view || 'today'; if (['today', 'week', 'focus', 'jrnl', 'pre'].includes(bpView)) bpTab = bpView;
+  BPB(); bpK = k || (typeof sel !== 'undefined' ? sel : todayKey()); bpView = view || 'today'; if (['today', 'week', 'jrnl'].includes(bpView)) bpTab = bpView;
   bpDraw(); const el = $('#bpSet'); el.classList.add('open'); el.scrollTop = 0;
 }
 function bpClose() { const el = $('#bpSet'); if (el) el.classList.remove('open'); bpAsk = false; renderAll(); }
-function bpGo(v) { bpView = v; if (['today', 'week', 'focus', 'jrnl', 'pre'].includes(v)) bpTab = v; bpAsk = false; bpDraw(); const el = $('#bpSet'); if (el) el.scrollTop = 0; }
+function bpGo(v) { bpView = v; if (['today', 'week', 'jrnl'].includes(v)) bpTab = v; bpAsk = false; bpDraw(); const el = $('#bpSet'); if (el) el.scrollTop = 0; }
 function bpDraw() {
   const el = $('#bpIn'); if (!el || !$('#bpSet')) return;
-  const tabs = [['today', 'Today'], ['week', 'Week'], ['focus', 'Focus'], ['jrnl', 'Journal'], ...(BPB().pre.on ? [['pre', 'Pre-season']] : [])];
-  const sub = !['today', 'week', 'focus', 'jrnl', 'pre'].includes(bpView);
+  const tabs = [['today', 'Today'], ['week', 'Week'], ['jrnl', 'Journal']];
+  const sub = !['today', 'week', 'jrnl'].includes(bpView);
   const top = sub ? `<div class="ps-top"><button class="bp-x" onclick="bpGo('${bpTab}')">‹ Back</button><span></span><button class="bp-x" onclick="bpClose()">✕</button></div>`
     : `<div class="ps-top"><span class="bp-ttl">BLUEPRINT</span><span></span><button class="bp-x" onclick="bpClose()">✕</button></div>
        <div class="bp-tabs">${tabs.map(([id, n]) => `<button class="${bpView === id ? 'on' : ''}" onclick="bpGo('${id}')">${n}</button>`).join('')}</div>`;
-  const body = { today: bpTodayHTML, week: bpWeekHTML, focus: bpFocusHTML, jrnl: bpJrnlHTML, pre: bpPreHTML, skill: bpSkillHTML, j: bpJHTML, rev: bpRevHTML, edit: bpEditHTML, typepick: bpTypePickHTML }[bpView] || bpTodayHTML;
+  const body = { today: bpTodayHTML, week: bpWeekHTML, focus: bpFocusHTML, jrnl: bpJrnlHTML, pre: bpPreHTML, skill: bpSkillHTML, j: bpJHTML, rev: bpRevHTML, edit: bpEditHTML, typepick: bpTypePickHTML, body: bpBodyHTML }[bpView] || bpTodayHTML;
   el.innerHTML = top + body();
 }
 const tickI = on => `<i class="bp-tk ${on ? 'bp-ok' : ''}">${on ? '✓' : ''}</i>`;
 
-// ---- TODAY ----
+// ---- TODAY: just today's checklist and the one thing to do next ----
 function bpTodayHTML() {
-  const k = bpK, D = bpType(k), s = peekBp(k), P = bpProgress(k), rec = bpRecovery(k), d = getDay(k), B = BPB();
-  const isToday = k === todayKey(), notes = [];
-  if (D.reason) notes.push(D.reason);
-  if (D.shiftLast) notes.push('Late shift last night. Sleep in. Aim for 8 hrs (about 2am–10am).');
-  if (D.shiftTonight && isToday) notes.push(`Work tonight till ${R.shiftEnds.replace(/^0/, '')}am. Tomorrow morning is Easy.`);
-  if (d.sleepSet && d.sleep < R.shortNight) notes.push('Short night. Take a nap if you can, and keep today Easy or skill-only.');
-  if (D.light) notes.push(`Week ${R.lightWeekEvery} of ${R.lightWeekEvery}: light week. About half the volume.`);
-  const dow = dowOf(k), strict = !!D.pre, eve = !isToday || nowMin() >= 17 * 60;
-  if ((dow === 4 || dow === 5 || strict) && eve) notes.push(`Bedtime ${B.bed || R.bedtime}, same as weekdays${strict ? `. Wake ${B.wake || R.wake}, every day this pre-season` : ''}.`);
-  if (B.nudge !== false && (dow === 4 || dow === 5) && eve) notes.push('Is this going to help me?');
-  const ch = s.sk ? bpLastChange(s.sk, k) : (B.focus.imp ? bpLastChange(B.focus.imp, k) : null);
-  const pains = bpPainCount();
-  const movable = !D.moved && D.shiftLast && R.dayTypes[D.planned].hard && !B.easy[k] && !B.over[k];
-  return `<div class="bp-day">
-      <div><small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()} · ${DOW_LONG[dow].toUpperCase()}</small><b>${D.T.name}</b><span>${esc(D.T.legs)}${D.moved ? ' · afternoon session' : ''}${D.pre ? ` · Pre-season week ${D.pre.week}` : ''}</span></div>
-      <div class="bp-ring" style="--p:${rec.pct}%"><b>${rec.pct}%</b><small>Recovery</small></div></div>
-    ${notes.map(n => `<p class="bp-note">${esc(n)}</p>`).join('')}
-    ${movable ? `<button class="bp-link" onclick="BPset('pm', '${k}')">Move the ${R.dayTypes[D.planned].name} session to the afternoon instead ›</button>` : ''}
-    <div class="bp-chg"><button class="bp-link" onclick="bpGo('typepick')">Change today's day type ›</button></div>
-    ${ch ? `<div class="bp-carry"><small>LAST TIME YOU SAID · ${esc(noteDate(ch.k))}</small><b>${esc(ch.text)}</b></div>` : ''}
-    ${s.ended ? `<div class="bp-stop">Session ended (joint pain). Tomorrow is Easy.${pains >= R.painLimit ? ' <b>Get this checked by a physio.</b>' : ''}</div>` : ''}
-    <div class="bp-h"><span>SESSION</span><em>${D.id === 'rest' ? '' : bpComplete(k) ? '<b class="bp-done">✓ Complete</b>' : `${P.n}/${P.of} · Complete needs warm-up + cooldown`}</em></div>
-    <div class="bp-rows">${P.rows.map((r, i) => { const on = bpTicked(k, r.id), open = bpOpenRow === r.id;
-      const det = [r.note ? `<p>${esc(r.note)}</p>` : '', r.list ? `<ul>${r.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '',
-        r.pairs ? `<p class="bp-sm"><b>Overload → release</b></p><ul>${r.pairs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '',
-        r.id === 'speed' ? `<button class="bp-mini" onclick="bpClose(); startSpeedSession()">Open the guided speed session ›</button>${speedOnDay(k) ? '<p class="bp-sm">Speed session logged today ✓</p>' : ''}` : '',
-        r.id === 'fuel' ? '<p class="bp-sm">Ticking this also ticks "Post-training snack" below.</p>' : ''].join('');
-      const act = r.deliberate ? `<button class="bp-go" onclick="bpGo('skill')">${s.t1 ? (bpScore(s) || 'Done') : s.t0 ? 'Continue' : 'Start'}</button>`
-        : r.id === 'jrnl' ? `<button class="bp-go" onclick="bpGo('j')">${on ? 'Edit' : 'Write'}</button>` : '';
-      return `<div class="bp-row ${on ? 'bp-on' : ''} ${open ? 'open' : ''}">
-        <div class="bp-rh"><button class="bp-tb" onclick="bpTick('${k}', '${r.id}')" aria-label="Tick">${tickI(on)}</button>
-          <button class="bp-rt" onclick="bpOpenRow = bpOpenRow === '${r.id}' ? null : '${r.id}'; bpDraw()"><small>${i + 1}</small><div><b>${esc(r.name)}${r.opt ? ' <em>optional</em>' : ''}</b><span>${esc(r.time)}${r.id === 'warm' ? ' · Dynamic before, static holds after' : ''}</span></div></button>${act}</div>
-        ${open && det ? `<div class="bp-det">${det}</div>` : ''}</div>`; }).join('')}</div>
-    ${BPB().pre.on && D.pre ? `<div class="bp-partner"><span>Trained with</span><input value="${esc(s.partner || '')}" placeholder="Training partner" onchange="BPset('partner', this.value)"></div>` : ''}
-    ${D.id !== 'rest' && !s.ended && isToday ? '<button class="bp-pain" onclick="bpPain()">Knees burning / joint pain</button>' : ''}
-
-    <div class="bp-h"><span>RECOVERY BUDGET</span><em>${rec.ok}/${rec.boxes.length} · ${rec.pct}%</em></div>
-    <div class="bp-boxes">${rec.boxes.map(b => `<div class="${b.ok ? 'bp-on' : ''}">${tickI(b.ok)}<span>${esc(b.name)}</span></div>`).join('')}</div>
+  const k = bpK, D = bpType(k), s = peekBp(k), P = bpProgress(k), d = getDay(k), isToday = k === todayKey();
+  let note = '';                                   // only ONE note, the most important
+  if (s.ended) note = `Session ended (joint pain). Tomorrow is Easy.${bpPainCount() >= R.painLimit ? ' Get this checked by a physio.' : ''}`;
+  else if (D.reason) note = D.reason;
+  else if (d.sleepSet && d.sleep < R.shortNight) note = 'Short night. Keep today Easy or skill-only.';
+  else if (D.shiftLast) note = 'Late shift last night. Sleep in, aim for 8 hours.';
+  else if (D.light) note = 'Light week: about half the volume.';
+  const next = P.rows.find(r => !bpTicked(k, r.id) && !r.opt), done = bpComplete(k);
+  const nextBtn = !next ? '' : next.deliberate ? `<button class="go bp-gb" onclick="bpGo('skill')">${s.t0 ? 'Continue' : 'Start'} ${esc(next.name.toLowerCase())}</button>`
+    : next.id === 'jrnl' ? `<button class="go bp-gb" onclick="bpGo('j')">Write 3 lines</button>`
+    : `<button class="go bp-gb" onclick="bpTick('${k}', '${next.id}')">✓ Done</button>`;
+  return `<div class="bp-hero"><small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()}</small><b>${D.T.name}</b>${note ? `<span>${esc(note)}</span>` : ''}</div>
+    ${D.id === 'rest' ? `<div class="bp-nx"><small>TODAY</small><b>Rest. That's the plan.</b><span>A walk and 10 min of mobility if you want. Rest is training.</span></div>`
+      : done && !next ? `<div class="bp-nx bp-fin"><b>✓ Session complete</b><span>Nice. That counts.</span></div>`
+      : next ? `<div class="bp-nx"><small>${done ? 'SESSION COUNTS · KEEP GOING' : 'NEXT'}</small><b>${esc(next.name)}</b><span>${esc(next.time)}${next.note ? ' · ' + esc(next.note) : ''}</span>${nextBtn}</div>` : ''}
+    <div class="bp-rows">${P.rows.map(r => { const on = bpTicked(k, r.id);
+      const tap = r.deliberate ? `bpGo('skill')` : r.id === 'jrnl' ? `bpGo('j')` : `bpTick('${k}', '${r.id}')`;
+      return `<button class="bp-sr ${on ? 'bp-on' : ''} ${next && next.id === r.id ? 'bp-nxr' : ''}" onclick="${tap}">${tickI(on)}<b>${esc(r.name)}</b>${r.deliberate && bpScore(s) ? `<em>${bpScore(s)}</em>` : r.opt ? '<em>optional</em>' : ''}</button>`; }).join('')}</div>
+    ${D.id === 'rest' ? '' : '<p class="bp-fine">Complete = warm-up + cooldown ticked. On a bad day that\'s enough.</p>'}
+    <div class="bp-more">
+      <button onclick="bpGo('body')">Food & sleep<span>›</span></button>
+      <button onclick="bpGo('typepick')">Change today<span>›</span></button>
+      ${D.id !== 'rest' && !s.ended && isToday ? '<button onclick="bpPain()">Joint pain<span>›</span></button>' : ''}
+      ${dowOf(k) === 6 ? `<button onclick="bpGo('rev')">Sunday review<span>›</span></button>` : ''}
+    </div>`;
+}
+// food, sleep, recovery % and the 5 Rs: on their own page
+function bpBodyHTML() {
+  const k = bpK, rec = bpRecovery(k), d = getDay(k), D = bpType(k);
+  return `<h2 class="ps-h">Food & sleep</h2><p class="ps-p">Recovery today: <b>${rec.pct}%</b> (${rec.ok} of ${rec.boxes.length})</p>
     <div class="bp-h"><span>FOOD</span><em>tap to tick</em></div>
     <div class="bp-food">${R.food.map(t => { const on = d.entries.some(e => e.cat === 'meal' && e.type === t); return `<button class="${on ? 'bp-on' : ''}" onclick="bpFood('${t}')">${tickI(on)}<span>${t === 'Recovery snack' ? 'Post-training snack' : t}</span></button>`; }).join('')}</div>
     ${bpSleepHTML(k)}
     ${D.pre ? bp5RHTML(k) : ''}
-    ${dow === 6 ? `<button class="bp-big" onclick="bpGo('rev')">Sunday review · 2 min ›</button>` : ''}
     <div class="bp-fine">${R.notes.map(esc).join('<br>')}</div>`;
 }
 function bpSleepHTML(k) {
@@ -298,36 +289,38 @@ function bpTypePickHTML() {
     ${B.over[k] || B.easy[k] || B.pm[k] ? `<button class="bp-link" onclick="BPset('reset')">Back to the plan for today ›</button>` : ''}`;
 }
 
-// ---- DELIBERATE BLOCK ----
+// ---- DELIBERATE BLOCK: goal, ✓ / ✗, done ----
+let bpOpts = false;
 function bpSkillHTML() {
   const k = bpK, s = peekBp(k), B = BPB(), SK = skillsAll(), row = bpRows(k).find(r => r.id === 'skill') || { cap: 40 };
   const choices = [B.focus.imp, ...(B.focus.mnt || [])].filter(id => id && SK[id]);
-  if (!choices.length && !s.sk) return `<h2 class="ps-h">Pick your focus first</h2><p class="ps-p">Choose 1 skill to Improve for the next ${R.focusWeeks} weeks. The block uses it.</p><button class="go bp-gb" onclick="bpGo('focus')">Pick my focus</button>`;
+  if (!choices.length && !s.sk) return `<h2 class="ps-h">Pick one skill first</h2><p class="ps-p">The one thing you want to get better at for the next ${R.focusWeeks} weeks.</p>
+    <div class="bp-pick">${Object.values(SK).map(x => `<button onclick="BPset('focus', '${x.id}', 'imp'); bpGo('skill')"><b>${esc(x.name)}</b><span>${esc(x.goal || '')}</span></button>`).join('')}</div>`;
   const id = s.sk || choices[0], sk = SK[id] || { name: 'Skill', goal: '', cue: '' };
   if (!s.sk && db[k]) { const x = dayBp(k); x.sk = id; }
   const goal = s.goal ?? sk.goal, cue = s.cue ?? sk.cue, cur = s.cur || [], sets = s.sets || [], J = bpJudge(s), mins = bpMinsToday(s), ch = bpLastChange(id, k);
   const mode = s.ovr ? bpSetMode(s) : '', ended = !!s.t1;
   return `<h2 class="ps-h">${esc(sk.name)}</h2>
-    ${choices.length > 1 && !sets.length && !cur.length ? `<div class="bp-chips">${choices.map(c => `<button class="${c === id ? 'on' : ''}" onclick="BPset('sk', '${c}')">${esc(SK[c].name)}${c === B.focus.imp ? ' · Improve' : ' · Maintain'}</button>`).join('')}</div>` : ''}
-    ${ch ? `<div class="bp-carry"><small>CHANGE FROM LAST TIME</small><b>${esc(ch.text)}</b></div>` : ''}
-    <label class="bp-fld"><span>GOAL</span><input value="${esc(goal)}" onchange="BPset('goal', this.value)"></label>
-    <label class="bp-fld"><span>ONE CUE</span><input value="${esc(cue)}" onchange="BPset('cue', this.value)"></label>
-    <div class="bp-tg">${R.pressure.map(p => `<button class="${(s.press || []).includes(p) ? 'on' : ''}" onclick="BPset('press', '${p}')">${esc(p)}</button>`).join('')}
-      ${sk.over ? `<button class="${s.ovr ? 'on' : ''}" onclick="BPset('ovr')">Overload → Release</button>` : ''}</div>
-    ${s.ovr && sk.over ? `<p class="bp-sm">Set ${sets.length + 1}: <b>${mode === 'over' ? 'OVERLOAD' : 'RELEASE'}</b> · ${esc(mode === 'over' ? sk.over : sk.release)}</p>` : ''}
-    <div class="bp-timer"><span>${mins} min</span><small>${mins >= R.dailyCapMin ? `${R.dailyCapMin} min cap reached today. Stop here.` : mins >= row.cap ? `Past ${row.cap} min. Wrap it up.` : `Cap ${row.cap} min · phone away`}</small></div>
+    <p class="bp-goal">${esc(goal)}</p>
+    ${cue ? `<p class="bp-cue">Focus on: <b>${esc(cue)}</b></p>` : ''}
+    ${ch ? `<p class="bp-cue">Last time: <b>${esc(ch.text)}</b></p>` : ''}
+    ${s.ovr && sk.over && !ended ? `<p class="bp-cue">This set: <b>${mode === 'over' ? 'harder' : 'normal'}</b> · ${esc(mode === 'over' ? sk.over : sk.release)}</p>` : ''}
     ${ended ? `<div class="bp-res"><b>${bpScore(s) || '—'}</b><span>${s.qd ? "Quality's gone, skill work done for today 👍" : 'Skill block done'}</span></div>
-      <button class="bp-link" onclick="BPset('reopen')">Reopen the block ›</button>`
+      <button class="go bp-gb" onclick="bpGo('today')">Back to today</button><button class="bp-link" onclick="BPset('reopen')">Reopen the block ›</button>`
     : `<div class="bp-set"><div class="bp-dots">${Array.from({ length: R.repsPerSet }, (_, i) => `<i class="${i < cur.length ? (cur[i] ? 'bp-hit' : 'bp-miss') : ''}"></i>`).join('')}</div>
-        <small>Set ${sets.length + 1} · rep ${Math.min(cur.length + 1, R.repsPerSet)} of ${R.repsPerSet}</small></div>
+        <small>Set ${sets.length + 1}${sets.length ? ' · so far ' + sets.map(x => x.r.filter(Boolean).length + '/' + x.r.length).join(', ') : ''}</small></div>
       <div class="bp-yn"><button class="bp-no" onclick="bpRep(0)">✗</button><button class="bp-yes" onclick="bpRep(1)">✓</button></div>
-      <button class="bp-link" onclick="bpUndo()">Undo last rep</button>`}
-    ${J.msg ? `<p class="bp-judge ${J.kind}">${esc(J.msg)}</p>` : ''}
-    ${J.drop && !ended ? `<div class="bp-drop">Your score fell ${R.qualityDropPoints}+ points from set 1. Quality dropped?<button onclick="bpEndSkill('qd')">End skill work</button></div>` : ''}
-    ${bpAsk && sets.length && !ended ? `<label class="bp-fld"><span>CHANGE ONE THING? (OPTIONAL)</span><input placeholder="e.g. strike lower" onchange="BPset('note', this.value)"></label>` : ''}
-    ${sets.length ? `<div class="bp-sets">${sets.map((x, i) => `<div><b>Set ${i + 1}</b><span>${x.r.filter(Boolean).length}/${x.r.length}</span><em>${pctOf(x)}%</em>${x.mode ? `<small>${x.mode === 'over' ? 'overload' : 'release'}</small>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>` : ''}
-    ${ended ? '' : `<div class="bp-two"><button class="bp-qd" onclick="bpEndSkill('qd')">Quality dropped</button><button class="go bp-gb" onclick="bpEndSkill()">Finish block</button></div>`}
-    <p class="bp-fine">Aim for ${R.sweetSpot[0]}–${R.sweetSpot[1]}% success. Vary it once the basic rep is solid: angles, distances, service.</p>`;
+      ${J.drop ? `<div class="bp-drop">Your score dropped a lot since set 1. Quality gone?<button onclick="bpEndSkill('qd')">Stop skill work</button></div>` : J.msg ? `<p class="bp-judge ${J.kind}">${esc(J.msg)}</p>` : ''}
+      ${mins >= row.cap ? `<p class="bp-judge up">${mins} min. Time to wrap up.</p>` : ''}
+      <div class="bp-two"><button class="bp-qd" onclick="bpUndo()">Undo</button><button class="go bp-gb" onclick="bpEndSkill()">Finish</button></div>`}
+    <button class="bp-link" onclick="bpOpts = !bpOpts; bpDraw()">${bpOpts ? 'Hide options' : 'Options: goal, cue, pressure ›'}</button>
+    ${bpOpts ? `${choices.length > 1 && !sets.length && !cur.length ? `<div class="bp-chips">${choices.map(c => `<button class="${c === id ? 'on' : ''}" onclick="BPset('sk', '${c}')">${esc(SK[c].name)}</button>`).join('')}</div>` : ''}
+      <label class="bp-fld"><span>GOAL</span><input value="${esc(goal)}" onchange="BPset('goal', this.value)"></label>
+      <label class="bp-fld"><span>ONE CUE</span><input value="${esc(cue)}" onchange="BPset('cue', this.value)"></label>
+      <div class="bp-tg">${R.pressure.map(p => `<button class="${(s.press || []).includes(p) ? 'on' : ''}" onclick="BPset('press', '${p}')">${esc(p)}</button>`).join('')}
+        ${sk.over ? `<button class="${s.ovr ? 'on' : ''}" onclick="BPset('ovr')">Harder set, then normal</button>` : ''}</div>
+      ${!ended ? `<button class="bp-link" onclick="bpEndSkill('qd')">Quality dropped: stop now ›</button>` : ''}
+      <p class="bp-fine">Aim to hit 6–8 out of 10. Always 9–10 = make it harder. Under 6 = make it easier.</p>` : ''}`;
 }
 
 // ---- JOURNAL (after a session) ----
@@ -398,6 +391,7 @@ function bpWeekHTML() {
       <label class="bp-setrow"><span>Bedtime target</span><input type="time" value="${B.bed || R.bedtime}" onchange="BPset('bed', this.value)"></label>
       <label class="bp-setrow"><span>Wake target</span><input type="time" value="${B.wake || R.wake}" onchange="BPset('wake', this.value)"></label>
       <button onclick="BPset('nudge')">"Is this going to help me?" weekend nudge<span>${B.nudge === false ? 'Off' : 'On'}</span></button>
+      <button onclick="bpGo('focus')">Focus skill<span>${B.focus.imp && skillsAll()[B.focus.imp] ? esc(skillsAll()[B.focus.imp].name) + ' ›' : 'Pick ›'}</span></button>
       <button onclick="bpGo('pre')">Pre-season mode<span>${B.pre.on ? 'On ›' : 'Off ›'}</span></button>
     </div>
     <p class="bp-fine">Rules: never heavy legs and long finishing on the same day · no two hard days in a row · at least 1 rest day · no hard morning after a late shift · every ${R.lightWeekEvery}th week is light.</p>`;
@@ -508,6 +502,7 @@ renderSettings = function () { const r = _renderSettings.apply(this, arguments);
 
 Object.assign(window, { bpOpen, bpClose, bpGo, bpDraw, bpTick, bpRep, bpUndo, bpEndSkill, bpFood, bpSaveSleep, bpSlPrev, bpPain, bpRead, bpSaveJ, bpSaveRev, bpSaveSkill, BPset, renderBpCard, bpListOnly, bpType, bpComplete, bpRecovery });
 Object.defineProperty(window, 'bpOpenRow', { get: () => bpOpenRow, set: v => { bpOpenRow = v; } });
+Object.defineProperty(window, 'bpOpts', { get: () => bpOpts, set: v => { bpOpts = v; } });
 Object.defineProperty(window, 'bpQ', { get: () => bpQ, set: v => { bpQ = v; } });
 Object.defineProperty(window, 'bpEditId', { get: () => bpEditId, set: v => { bpEditId = v; } });
 Object.defineProperty(window, 'bpK', { get: () => bpK, set: v => { bpK = v; } });

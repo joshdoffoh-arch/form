@@ -21,9 +21,9 @@ window.BLUEPRINT = {
   blocks: [
     { id: 'warm',  name: 'Warm-up (dynamic)',  time: '10–15 min', note: 'Dynamic before, static holds after.',
       list: ['Easy jog', 'Leg swings', 'Walking lunges', 'A-skips', 'B-skips', '3 build-up runs'] },
-    { id: 'skill', name: 'Deliberate block',   time: '20–40 min', note: 'Done fresh. One skill, one goal, every rep counted.' },
-    { id: 'speed', name: 'Speed block',        time: '10–15 min', note: 'Sprints with full rest.' },
-    { id: 'phys',  name: 'Physical block',     time: '15–30 min', note: 'Always after skill work, never before.' },
+    { id: 'skill', name: 'Skill work',         time: '20–40 min', note: 'Done fresh. One skill, one goal, every rep counted.' },
+    { id: 'speed', name: 'Sprints',            time: '10–15 min', note: 'Sprints with full rest.' },
+    { id: 'phys',  name: 'Physical',           time: '15–30 min', note: 'Always after skill work, never before.' },
     { id: 'cool',  name: 'Cooldown + stretch', time: '10 min',    note: 'Easy jog, then static holds, 30s each.',
       list: ['Easy jog 2–3 min', 'Hips 30s each side', 'Hamstrings 30s each leg', 'Quads 30s each leg', 'Calves 30s each leg'] },
     { id: 'fuel',  name: 'Refuel',             time: 'within ~1 hr', note: 'Tick when you ate after training.' },
