@@ -111,6 +111,7 @@ function renderHome() {
       <small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
       <p class="hg-why"><span>Why this suggestion:</span> ${esc(G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
+      ${isToday ? hgPrioHTML(k, G.id) : ''}
       <ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <div class="hg-meta"><span>Meals ${meals} of ${mealT}</span><span>Recovery ${rec} of ${H.recoveryMinMin} min</span>${lload ? `<span>Logged load ${fmtN(lload)}</span>` : ''}</div>
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
@@ -125,6 +126,16 @@ function renderHome() {
       <div class="hg-mt"><small>NEXT HARD</small><b>${N.hours === 0 ? 'Now' : DOW[dowOf(iso(nd))]}</b><div class="hg-sp"></div>
         <span>${N.hours === 0 ? 'Allowed now' : `in ${N.hours} hrs`}</span></div>
     </div>`;
+}
+// what isn't logged yet today (only items whose time has come). Tap one to log it.
+function hgPrioHTML(k, id) {
+  const P = H.priorities, t = nowMin(), d = getDay(k), has = type => d.entries.some(e => e.cat === 'meal' && e.type === type), out = [];
+  if (!d.sleepSet && t >= P.sleep) out.push(['Sleep', "openSheet('sleep')"]);
+  [['Breakfast', P.breakfast], ['Lunch', P.lunch], ['Dinner', P.dinner]].forEach(([m, at]) => { if (t >= at && !has(m)) out.push([m, "openSheet('fuel')"]); });
+  if (id !== 'rest' && t >= P.session && !trainEntries(k).some(e => entryLoad(e) > 0)) out.push(['Session', 'hgStart()']);
+  if (id === 'rest' && t >= P.recovery && recoveryMin(k, true) < H.recoveryMinMin) out.push(['Recovery', 'hgRecovery()']);
+  if (!out.length) return '';
+  return `<div class="hg-prio"><span>Not logged yet:</span>${out.map(([n, fn]) => `<button onclick="${fn}">${n}</button>`).join('')}</div>`;
 }
 function hgOver(id) { const o = HP().over; if (suggest(sel).auto === id) delete o[sel]; else o[sel] = id; savePrefs(); renderHome(); }
 function hgInfo() {

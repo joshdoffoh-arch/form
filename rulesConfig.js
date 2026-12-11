@@ -60,6 +60,13 @@ window.RULES = {
                 steps: ['No training. A walk is optional', 'Recovery: 10+ min guided (optional)', 'Sleep target tonight: {sleep} hrs'], total: 0 },
   },
 
+  // ---- TODAY'S PRIORITIES (a quiet line on the Today card: what isn't logged yet) ----
+  // Each item shows only after its time (24h clock, minutes) and disappears once it's logged.
+  priorities: { sleep: 0, breakfast: 10 * 60, lunch: 14 * 60 + 30, dinner: 20 * 60 + 30, session: 19 * 60, recovery: 19 * 60 },
+
+  // ---- PUSH REMINDER ----
+  pushDefaultTime: '09:00',      // a notification at this time if last night's sleep isn't logged yet (once a day)
+
   // ---- RECOVERY ----
   // Counts anywhere (home, field, gym, studio). Only counts if 10+ min AND done with the in-app timer.
   recoveryMinMin: 10,

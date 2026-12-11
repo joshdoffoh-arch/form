@@ -77,3 +77,5 @@
 .hg-mt .hg-bars{display:flex;gap:3px;height:18px;align-items:flex-end;grid-template-columns:none;margin:0}
 .hg-mt .hg-bars i{flex:1;border-radius:2px}
 .hg-sp{height:18px}
+.hg-prio{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px;font-size:12px;color:var(--muted)}
+.hg-prio button{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:700}

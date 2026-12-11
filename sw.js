@@ -1,7 +1,7 @@
 // Service worker: caches the app so it opens instantly and works offline.
 // Bump VERSION whenever you change the app so phones pick up the new files.
-const VERSION = 'form-v121';
-const FILES = ['./', './index.html', './rankTables.js', './speedRules.js', './exercises.js', './recoveryRules.js', './blueprintRules.js', './blueprint.js', './blueprint.css', './rulesConfig.js', './homeGuide.js', './homeGuide.css', './manifest.json', './phone.html', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg', './icons/favicon-64.png',
+const VERSION = 'form-v122';
+const FILES = ['./', './index.html', './rankTables.js', './speedRules.js', './exercises.js', './recoveryRules.js', './blueprintRules.js', './blueprint.js', './blueprint.css', './rulesConfig.js', './homeGuide.js', './homeGuide.css', './reminders.js', './manifest.json', './phone.html', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg', './icons/favicon-64.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'];
 
 self.addEventListener('install', e => {
@@ -27,5 +27,19 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       if (!done) { done = true; resolve(res); }
     }).catch(() => { clearTimeout(timer); fallback().then(r => { if (!done) { done = true; resolve(r || Response.error()); } }); });
+  }));
+});
+
+// Push reminders (sent by the Supabase function form-push)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'FORM', { body: d.body || '', icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: d.url || './index.html?full=1' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if ('focus' in c) { if ('navigate' in c) c.navigate(url); return c.focus(); }
+    return clients.openWindow(url);
   }));
 });
