@@ -2152,6 +2152,7 @@ html.framed .tr-run-in,html.framed .trainer .prof-in{padding-top:58px}
 <script src="speedRules.js"></script>
 <script src="exercises.js"></script>
 <script src="recoveryRules.js"></script>
+<script src="blueprintRules.js"></script>
 <script>
 /* =====================================================================
    DATA — everything is saved in your browser's localStorage.
@@ -7334,5 +7335,7 @@ setTimeout(maybeYesterdayWrap, 1200);   // yesterday's wrap, once a day
 // Register the service worker (offline support). Only works over https, not file://
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
+<link rel="stylesheet" href="blueprint.css">
+<script src="blueprint.js"></script>
 </body>
 </html>
