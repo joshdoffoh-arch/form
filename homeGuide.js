@@ -119,6 +119,7 @@ function renderHome() {
     </div>
 `;
   let row = $('#hgRow'); if (!row) { const bal = $('#balance'); (bal || el).insertAdjacentHTML('afterend', '<div id="hgRow"></div>'); row = $('#hgRow'); }
+  hgPartsRender(k);
   row.innerHTML = `<div class="hg-row">
       <button class="hg-mt" onclick="hgInfo()"><small>LOAD RATIO</small><b>${L.ratio == null ? '—' : L.ratio.toFixed(2)}</b>
         <div class="hg-bar"><i style="width:${Math.min(100, L.week / max * 100)}%"></i><em style="left:${Math.min(100, L.chronic / max * 100)}%"></em></div>
@@ -136,6 +137,40 @@ function hgPrioHTML(k, id) {
   if (id === 'rest' && t >= P.recovery && recoveryMin(k, true) < H.recoveryMinMin) out.push(['Recovery', 'hgRecovery()']);
   if (!out.length) return '';
   return `<div class="hg-prio"><span>Not logged yet:</span>${out.map(([n, fn]) => `<button onclick="${fn}">${n}</button>`).join('')}</div>`;
+}
+/* ---------- THE % BREAKDOWN: what makes up today's consistency %, and how it's worked out ---------- */
+function hgPartsRender(k) {
+  let el = $('#hgParts'); if (!el) { const st = $('#streak'); if (!st) return; st.insertAdjacentHTML('afterend', '<div id="hgParts"></div>'); el = $('#hgParts'); }
+  const d = getDay(k), p = parts(d, k), w = MODE_WEIGHTS[p.mode], sp = sleepPenalty(d, k);
+  const name = { mob: 'Recovery', train: 'Training', fuel: 'Eating', rehab: 'Rehab' };
+  const cats = Object.keys(w); if (!cats.includes('train') && !cats.includes('rehab')) cats.splice(1, 0, 'train');
+  el.innerHTML = `<div class="hg-parts">${cats.map(c => `<button onclick="hgHow()"><small>${name[c]}</small><b>${w[c] == null ? 'Rest' : Math.round(Math.min(1, p[c]) * 100) + '%'}</b></button>`).join('')}
+    <button onclick="hgHow()"><small>Sleep</small><b>${!d.sleepSet ? '—' : sp.total ? '−' + sp.total + '%' : 'OK'}</b></button><button class="hg-pq" onclick="hgHow()">%</button></div>`;
+}
+function hgHow() {
+  const k = sel, d = getDay(k), p = parts(d, k), w = MODE_WEIGHTS[p.mode], sp = sleepPenalty(d, k), total = score(d, k);
+  const row = (n, pct, pts, how) => `<div class="hg-hw"><div><b>${n}</b><span>${how}</span></div><em>${pct}</em><small>${pts}</small></div>`;
+  const pts = c => `${Math.round(Math.min(1, p[c]) * w[c])} of ${Math.round(w[c])} pts`;
+  const lines = [];
+  if (w.mob != null) lines.push(row('Recovery', Math.round(Math.min(1, p.mob) * 100) + '%', pts('mob'), `${p.recMin} of ${p.mobTarget} min recovery work (stretching, foam roll, naps).${p.need.why ? ` ${p.mobTarget} min because of a heavy day ${p.need.why}.` : ''}`));
+  if (w.train == null && w.rehab == null) lines.push(row('Training', 'Rest', '', `No training logged, so today counts as a recovery day. Training isn't scored.`));
+  if (w.train != null) lines.push(row('Training', Math.round(Math.min(1, p.train) * 100) + '%', pts('train'), `${p.trainMin} of ${TRAIN_MIN_TARGET} min of training.`));
+  if (w.rehab != null) lines.push(row('Rehab', Math.round(Math.min(1, p.rehab) * 100) + '%', pts('rehab'), `${p.rehabMin} of 30 min rehab.`));
+  if (w.fuel != null) lines.push(row('Eating', Math.round(Math.min(1, p.fuel) * 100) + '%', pts('fuel'), `${p.meals} of 3 meals${p.rf ? `, water, and eating within 2 hrs after your session (${p.rf.ok ? 'done' : 'not yet'})` : ' and water'}.`));
+  lines.push(row('Sleep', !d.sleepSet ? '—' : sp.total ? '−' + sp.total + '%' : 'OK', '', !d.sleepSet ? 'Not logged. Sleep never adds points.' : sp.total ? `${sp.totalH}h. Short sleep takes ${sp.total}% off the whole day${sp.debt ? ` (incl. ${sp.debt}% for sleep debt)` : ''}.` : `${sp.totalH}h. No points taken off.`));
+  hs = { title: 'HOW YOUR % WORKS' };
+  hgSheet(`<div class="hg-tot"><b>${total}%</b><span>${p.mode === 'rest' ? 'Recovery day: recovery and eating count 50/50' : p.mode === 'injured' ? 'Injury mode: rehab, recovery and eating count equally' : 'Training day: recovery, training and eating count a third each'}</span></div>
+    <div class="hg-hws">${lines.join('')}</div>
+    <p class="hg-fine">${GOOD_DAY}%+ counts as a good day and keeps your streak going.</p>
+    <div class="hg-h">HOW TODAY'S SUGGESTION IS PICKED</div>
+    <ol class="hg-alg">
+      <li><b>Load</b> = minutes × effort (1–10) for every session. Last 7 days ÷ your usual week (last 28 days ÷ 4) = load ratio. Under ${H.ratioLow}: room to add. ${H.ratioLow}–${H.ratioHigh}: on target. Over ${H.ratioHigh}: high.</li>
+      <li><b>Sleep debt</b> = hours under ${H.sleepTarget} (${H.sleepTargetAfterHard} after a hard day), added up over ${H.debtNights} nights.</li>
+      <li><b>Rest</b> if ${H.restAfterDays}+ days since a rest day, or sleep debt over ${H.debtHigh} hrs.</li>
+      <li><b>Easy</b> if load ratio over ${H.ratioHigh}, sleep debt over ${H.debtOk} hrs, under ${H.hardGapHours} hrs since the last hard day (effort ${H.hardEffort}+), or the morning after a late shift.</li>
+      <li>Otherwise <b>your planned day</b>. Every session = warm-up ${H.warmupMin} + main work + cooldown ${H.cooldownMin} + stretch ${H.stretchMin} min.</li>
+    </ol>
+    <p class="hg-fine">${H.ratioNote} All numbers can be changed in rulesConfig.js.</p>`);
 }
 function hgOver(id) { const o = HP().over; if (suggest(sel).auto === id) delete o[sel]; else o[sel] = id; savePrefs(); renderHome(); }
 function hgInfo() {
@@ -225,6 +260,6 @@ function hgRecSave() {
 const _rt = renderToday;
 renderToday = function () { const r = _rt.apply(this, arguments); try { renderHome(); } catch (e) { console.error(e); } return r; };
 // the old "yesterday, wrapped" score pop-up belongs to the old Home: close it
-Object.assign(window, { hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
+Object.assign(window, { hgHow, hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
 try { renderHome(); } catch (e) { console.error(e); }
 })();

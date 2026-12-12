@@ -51,11 +51,11 @@ window.RULES = {
   // {skill} = your Improve skill from Blueprint → Focus. min = minutes of the main work (recovery time is added on top).
   days: {
     skill:    { name: 'Skill + Speed', effort: 7, main: 50,
-                steps: ['Warm-up {warm} min', '{skill}: 4 sets of 10, target 6–8 per set', '6 × 20yd sprints, 2 min rest · cooldown + stretch {cool} min'] },
+                steps: ['Warm-up {warm} min', '{skill}: 4 sets of 10, target 6–8 per set', '6 × 20yd sprints, 2 min rest', 'Cooldown + stretch {cool} min'] },
     strength: { name: 'Strength', effort: 7, main: 40,
-                steps: ['Warm-up {warm} min', 'Skill touch 10 min, then lifting: trap bar 4 × 4, split squat 3 × 6, Nordics 3 × 4', 'Cooldown + stretch {cool} min'] },
+                steps: ['Warm-up {warm} min', 'Skill touch 10 min', 'Lifting: trap bar 4 × 4, split squat 3 × 6, Nordics 3 × 4', 'Cooldown + stretch {cool} min'] },
     easy:     { name: 'Easy', effort: 3, main: 20, noWarm: true,
-                steps: ['Mobility 15 min', 'Light touches 20 min, effort 3–4', 'Sleep target tonight: {sleep} hrs'] , total: 35 },
+                steps: ['Warm-up: mobility 15 min', 'Light touches 20 min, effort 3–4', 'Cooldown: easy stretch 5 min', 'Sleep target tonight: {sleep} hrs'], total: 40 },
     rest:     { name: 'Rest', effort: 0, main: 0, noWarm: true,
                 steps: ['No training. A walk is optional', 'Recovery: 10+ min guided (optional)', 'Sleep target tonight: {sleep} hrs'], total: 0 },
   },
