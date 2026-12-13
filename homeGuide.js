@@ -111,11 +111,13 @@ function plan(id) {
   const total = D.total != null ? D.total : D.main + rec, g = goalPick();
   const fill = t => t.replace('{warm}', H.warmupMin).replace('{cool}', H.cooldownMin + H.stretchMin).replace('{skill}', skillName()).replace('{sleep}', H.sleepTarget);
   const steps = D.steps.map(fill);
-  if (g && id === 'skill') steps[1] = `${g.pillar}: ${g.act}`;
-  if (g && id === 'strength') steps[1] = `${g.pillar} touch 10 min: ${g.skill.toLowerCase()}`;
+  if (g && id === 'skill') steps[1] = D.steps[1].replace('{skill}', g.pillar);   // the real workout, aimed at your priority
+  // a chart action is only added if you choose it ("+ Chart action" on the Today card)
+  let cIdx = null;
+  if (g && (id === 'skill' || id === 'strength') && (HP().chart || {})[sel]) { steps.splice(steps.length - 1, 0, `From your chart: ${g.act}`); cIdx = steps.length - 2; }
   const pr = prios(), spdPr = pr && prefs.plan.pillars.some((pl, pi) => pr.includes(pi) && typeof isSpeedPillar === 'function' && isSpeedPillar(pl));
   if (spdPr && id === 'skill') steps[2] = 'Speed (your priority): 6 × 20yd sprints + 2 flying 20s, full rest';
-  return { name: D.name, total, effort: D.effort, steps, goal: g && (id === 'skill' || id === 'strength') ? g : null };
+  return { name: D.name, total, effort: D.effort, steps, goal: cIdx != null ? { ...g, idx: cIdx } : null, g: g && (id === 'skill' || id === 'strength') ? g : null };
 }
 const mealsOnDay = k => getDay(k).entries.filter(e => e.cat === 'meal').length;
 function recoveryMin(k, restDay) {
@@ -147,7 +149,7 @@ function renderHome() {
       ${hgGoalHTML(P)}
       ${hgOpen.steps ? `<ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
       ${hgOpen.chg ? `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>` : ''}
-      <div class="hg-lnk">${P.steps.length ? `<button onclick="hgTog('steps')">${hgOpen.steps ? 'Hide steps' : `See the ${P.steps.length} steps`}</button>` : ''}<button onclick="hgTog('chg')">${hgOpen.chg ? 'Done' : 'Change day'}</button><span>Meals ${meals}/${mealT} · Recovery ${rec}/${H.recoveryMinMin} min${lload ? ` · Load ${fmtN(lload)}` : ''}</span></div>
+      <div class="hg-lnk">${P.steps.length ? `<button onclick="hgTog('steps')">${hgOpen.steps ? 'Hide steps' : `See the ${P.steps.length} steps`}</button>` : ''}<button onclick="hgTog('chg')">${hgOpen.chg ? 'Done' : 'Change day'}</button>${P.g ? `<button onclick="hgChart('${k}')">${(HP().chart || {})[k] ? '− Chart action' : '+ Chart action'}</button>` : ''}<span>Meals ${meals}/${mealT} · Recovery ${rec}/${H.recoveryMinMin} min${lload ? ` · Load ${fmtN(lload)}` : ''}</span></div>
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
     </div>
 `;
@@ -165,10 +167,10 @@ function renderHome() {
 function hgGoalHTML(P) {
   if (!prefs.plan) return `<button class="hg-goal hg-goal-set" onclick="openPlanSetup(true)"><b>Fill in your goals (1 min)</b><span>Your sessions get built around them: your position, your goal, your weakest skills.</span></button>`;
   const pr = prios();
-  if (!pr) return `<button class="hg-goal hg-goal-set" onclick="hgPrioPick()"><b>Pick your priorities (30 sec)</b><span>Choose 1 to 3 things to work on for the next 8 to 12 weeks. Your sessions follow them.</span></button>`;
+  if (!pr) return `<button class="hg-goal hg-goal-set" onclick="hgPrioPick()"><b>Pick your priorities (30 sec)</b><span>Choose 2 things to work on for the next 8 to 12 weeks. Your sessions follow them.</span></button>`;
   const b = blockOn(), names = pr.map(i => prefs.plan.pillars[i] && prefs.plan.pillars[i].name).filter(Boolean).join(' · ');
-  const g = P.goal || goalPick();
-  return `<button class="hg-goal" onclick="hgPrioPick()"><small>PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks} · ${esc(names)}</small><span>${g ? `${P.goal ? 'This session works on' : 'Next skill session works on'} <b>${esc(g.pillar)}</b> (grade ${g.grade}) · ${esc(g.skill)}` : esc(prefs.plan.goal || 'Your goal')}</span></button>`;
+  const g = P.g || goalPick();
+  return `<button class="hg-goal" onclick="hgPrioPick()"><small>PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}</small><span>${esc(names)}${g ? ` · ${P.g ? 'today' : 'next skill day'}: <b>${esc(g.pillar)}</b>` : ''}</span></button>`;
 }
 function hgPrioPick() {
   const P = prefs.plan; if (!P) return openPlanSetup(true);
@@ -176,7 +178,7 @@ function hgPrioPick() {
   if (!(hs && hs.kind === 'prio')) hs = { kind: 'prio', title: 'PRIORITIES', pick: (prios() || []).slice(), weeks: b ? b.weeks : 8 };
   const cur = hs.pick;
   hgSheet(`<h2 class="ps-h">Your priorities</h2>
-    <p class="ps-p">Pick 1 to 3. Skill sessions work on the weakest one you pick. When the block ends, you pick again.</p>
+    <p class="ps-p">Pick 1 or 2. Skill sessions work on the weakest one you pick. When the block ends, you pick again.</p>
     <div class="hg-pp">${P.pillars.map((pl, i) => `<button class="${cur.includes(i) ? 'on' : ''}" onclick="hgPrioTap(${i})"><span><b>${esc(pl.name)}</b><small>grade ${GRADES[pl.grade]}</small></span><i>${cur.includes(i) ? '✓' : ''}</i></button>`).join('')}</div>
     <div class="hg-h">HOW LONG</div>
     <div class="hg-wk">${[8, 10, 12].map(w => `<button class="${hs.weeks === w ? 'on' : ''}" onclick="hgPrioWeeks(${w})">${w} weeks</button>`).join('')}</div>
@@ -185,7 +187,7 @@ function hgPrioPick() {
     <button class="text-link" onclick="hgClose(); showView('plan')">Open my plan</button>`);
 }
 function hgPrioWeeks(w) { hs.weeks = w; hgPrioPick(); }
-function hgPrioTap(i) { const p = hs.pick; if (p.includes(i)) hs.pick = p.filter(x => x !== i); else if (p.length >= 3) return showToast('3 max'); else p.push(i); hgPrioPick(); }
+function hgPrioTap(i) { const p = hs.pick; if (p.includes(i)) hs.pick = p.filter(x => x !== i); else if (p.length >= 2) return showToast('2 max. Untick one first'); else p.push(i); hgPrioPick(); }
 function hgPrioSave() {
   if (!hs.pick.length) return showToast('Pick at least 1');
   const P = prefs.plan, b = blockOn(); P.block = { start: b ? b.start : todayKey(), weeks: hs.weeks, picks: hs.pick.slice() }; savePrefs(); hgClose(); showToast(`Priorities set for ${hs.weeks} weeks`);
@@ -200,6 +202,7 @@ function hgWeekHTML(k, todayId) {
   const parts = ['skill', 'strength', 'rest'].filter(id => grp[id]).map(id => `${label[id]}${id === 'rest' ? '' : ' ' + grp[id].length + '×'}: ${grp[id].map(i => i === td ? `<b>${DN[i]}</b>` : DN[i]).join(' ')}`);
   return `<div class="hg-week"><small>THIS WEEK</small><span>${parts.join(' · ')}</span></div>`;
 }
+function hgChart(k) { const h = HP(); h.chart = h.chart || {}; if (h.chart[k]) delete h.chart[k]; else h.chart[k] = true; savePrefs(); renderHome(); }
 function hgDismiss(k) { const h = HP(); h.dis = h.dis || {}; h.dis[k] = true; savePrefs(); renderHome(); }
 // what isn't logged yet today (only items whose time has come). Tap one to log it.
 function hgPrioHTML(k, id) {
@@ -242,7 +245,7 @@ function hgHow() {
       <li><b>Rest</b> if ${H.restAfterDays}+ days since a rest day, or sleep debt over ${H.debtHigh} hrs.</li>
       <li><b>Easy</b> if load ratio over ${H.ratioHigh}, sleep debt over ${H.debtOk} hrs, under ${H.hardGapHours} hrs since the last hard day (effort ${H.hardEffort}+), or the morning after a late shift.</li>
       <li>Otherwise <b>your planned day</b>. Every session = warm-up ${H.warmupMin} + main work + cooldown ${H.cooldownMin} + stretch ${H.stretchMin} min.</li>
-      <li><b>The main work comes from your goals</b> (My plan): your priorities (8 to 12 weeks) first, then the lowest-graded skill pillar, and inside it the skill you graded lowest. Tick it in a session and it counts toward that pillar's grade.</li>
+      <li><b>The main work comes from your goals</b> (My plan): your priorities (8 to 12 weeks) first, then the lowest-graded skill pillar, and inside it the skill you graded lowest. Tap "+ Chart action" to add one of your chart actions to the session; tick it and it counts toward that pillar's grade.</li>
     </ol>
     <p class="hg-fine">${H.ratioNote} All numbers can be changed in rulesConfig.js.</p>`);
 }
@@ -286,7 +289,7 @@ function hgFinish() {
   const cats = hs.id === 'skill' ? ['speed'] : hs.id === 'strength' ? ['str'] : [];
   d.entries.push({ id: uid(), cat: 'train', type: hs.P.name + ' session', t, min, rpe: hs.eff, cats, guide: true });
   if (hs.id !== 'easy') d.rest = false;
-  if (hs.P.goal && hs.done.includes(1) && typeof markAct === 'function') { try { markAct(hs.P.goal.pi, hs.P.goal.ai, k, true); savePrefs(); } catch (e) { console.error(e); } }
+  if (hs.P.goal && hs.done.includes(hs.P.goal.idx) && typeof markAct === 'function') { try { markAct(hs.P.goal.pi, hs.P.goal.ai, k, true); savePrefs(); } catch (e) { console.error(e); } }
   save(); const load = min * hs.eff; hgClose(); showToast(`Saved · load ${load}`);
 }
 
@@ -335,6 +338,6 @@ function hgRecSave() {
 const _rt = renderToday;
 renderToday = function () { const r = _rt.apply(this, arguments); try { renderHome(); } catch (e) { console.error(e); } return r; };
 // the old "yesterday, wrapped" score pop-up belongs to the old Home: close it
-Object.assign(window, { hgPrioWeeks, hgTog, hgDismiss, hgPrioPick, hgPrioTap, hgPrioSave, hgHow, hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
+Object.assign(window, { hgChart, hgPrioWeeks, hgTog, hgDismiss, hgPrioPick, hgPrioTap, hgPrioSave, hgHow, hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
 try { renderHome(); } catch (e) { console.error(e); }
 })();
