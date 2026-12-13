@@ -28,3 +28,6 @@
 .hg-pp i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1.5px solid #3a434e;display:grid;place-items:center;font-size:12px}
 .hg-pp button.on i{background:#2fe0a0;border-color:#2fe0a0;color:#06120d}
 .hg-pp small{color:#8a929c;font-size:12px;margin-left:6px}
+.pr-gate{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:8px}
+.pr-gate small{font-size:10px;letter-spacing:.1em;font-weight:800;color:#2fe0a0}
+.pr-gate b{font-size:20px}

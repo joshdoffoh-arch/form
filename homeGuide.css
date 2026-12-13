@@ -98,3 +98,29 @@
 .hg-goal b{color:#2fe0a0;font-weight:700}
 .hg-goal-set{border-color:#2fe0a0;background:rgba(47,224,160,.08)}
 .hg-goal-set b{display:block;font-size:14px;margin-bottom:2px}
+/* v126: smaller Today card */
+#hgHome .hg-card{padding:14px 14px 12px;border-radius:20px}
+#hgHome .hg-card>small{font-size:10px;letter-spacing:1.2px}
+#hgHome .hg-t{font-size:20px;letter-spacing:-.3px;margin:2px 0 4px}
+#hgHome .hg-why{font-size:12px;line-height:1.4;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hgHome .hg-steps{margin:6px 0 4px}
+#hgHome .hg-steps li{padding:7px 0;font-size:13px}
+#hgHome .hg-steps li::before{width:20px;height:20px;font-size:11px}
+#hgHome .hg-ovr{margin:8px 0 2px}
+#hgHome .hg-goal{margin:6px 0 2px;padding:7px 10px}
+#hgHome .hg-goal span{font-size:12px}
+#hgHome .hg-prio{margin:0 0 6px}
+#hgHome .hg-btns{margin-top:2px}
+#hgHome .hg-go,#hgHome .hg-rec{padding:11px;border-radius:13px;font-size:14px}
+.hg-week{font-size:12px;line-height:1.45;color:var(--muted);margin:0 0 8px}
+.hg-week small{font-size:10px;letter-spacing:.08em;font-weight:800;margin-right:6px}
+.hg-week b{color:var(--good)}
+.hg-lnk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 10px;font-size:12px;color:var(--muted)}
+.hg-lnk button{background:none;border:none;padding:0;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.hg-lnk span{margin-left:auto}
+.hg-sess{display:inline-flex;align-items:stretch;border:1px solid var(--good);background:rgba(47,224,160,.12);border-radius:10px;overflow:hidden}
+.hg-sess button{background:none!important;border:none!important;color:var(--good)!important;padding:5px 9px;font-size:12px;font-weight:800}
+.hg-sess .hg-dx{padding:5px 8px 5px 2px;color:var(--good)!important;opacity:.75;font-size:11px}
+.hg-wk{display:flex;gap:6px;margin:6px 0 10px}
+.hg-wk button{flex:1;background:#14181e;border:1px solid #232a33;border-radius:10px;padding:10px;color:inherit;font:inherit;font-weight:700}
+.hg-wk button.on{border-color:#2fe0a0;background:rgba(47,224,160,.08);color:#2fe0a0}

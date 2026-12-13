@@ -12,10 +12,10 @@ const ORDER = RTX.levelOrder, LV = RTX.levels, ROMAN = ['', 'I', 'II', 'III'];
 const PRO_CUTS = {}; Object.keys(RTX.tests).forEach(id => PRO_CUTS[id] = RTX.tests[id].cuts.slice());
 
 const SPX = () => { const S = prefs.speed || (prefs.speed = {}); S.results = S.results || [];
-  if (!S.level) S.level = S.results.length ? 'pro' : 'amateur';   // people already ranked keep the numbers they had
-  S.banners = S.banners || []; return S; };
+  S.banners = S.banners || []; return S; };   // S.level is unset until you pick it (you must pick before ranks show)
+const curLvl = () => SPX().level || 'pro';
 function applyLevel() {
-  const l = LV[SPX().level] || LV.pro;
+  const l = LV[curLvl()] || LV.pro;
   Object.keys(RTX.tests).forEach(id => RTX.tests[id].cuts = (l.cuts && l.cuts[id]) ? l.cuts[id].slice() : PRO_CUTS[id].slice());
 }
 const lvlName = id => (LV[id] || LV.pro).name;
@@ -29,7 +29,7 @@ function speedBanners() {
   return out.join('');
 }
 function speedStrip() {
-  const S = SPX(), O = spOverall(), atS = O && O.L.r === 6, nx = nextLvl(S.level);
+  const S = SPX(), O = spOverall(), atS = O && O.L.r === 6, nx = nextLvl(curLvl());
   if (atS && !nx && !S.worldClass) { S.worldClass = todayKey(); savePrefs(); }
   return `<div class="pr-strip">
     <button class="pr-cmp" onclick="prLevelPick()"><small>COMPARED TO</small><b>${lvlName(S.level)}</b><span>S = 40 yd ${fortyS(S.level)}s · change</span></button>
@@ -39,22 +39,29 @@ function speedStrip() {
   </div>`;
 }
 function prSpeed() {
-  const S = SPX(), nx = nextLvl(S.level); if (!nx) return;
-  askConfirm(`Prestige to ${lvlName(nx)}?`, `Your results stay. Your rank is worked out again against ${lvlName(nx)} numbers, so it drops back down. You keep a Prestige ${ROMAN[S.banners.length + 1]} banner for good.`, 'Prestige', () => {
-    S.banners.push({ n: S.banners.length + 1, lvl: S.level, date: todayKey() }); S.level = nx; applyLevel();
-    prAfterChange(); showToast(`Prestige ${ROMAN[S.banners.length]} · now ${lvlName(nx)}`);
+  const S = SPX(), nx = nextLvl(curLvl()); if (!nx) return;
+  askConfirm(`Prestige to ${lvlName(nx)}?`, `Speed resets to D. Your old times are kept in your history but stop counting. Do the speed test against ${lvlName(nx)} numbers to rank up again. You keep a Prestige ${ROMAN[S.banners.length + 1]} banner for good.`, 'Prestige', () => {
+    S.banners.push({ n: S.banners.length + 1, lvl: curLvl(), date: todayKey() });
+    S.archive = (S.archive || []).concat(S.results.map(r => ({ ...r, lvl: curLvl() }))); S.results = [];
+    S.level = nx; applyLevel(); S.shownRank = 0;
+    try { (prefs.plan && prefs.plan.pillars || []).forEach(pl => { if (isSpeedPillar(pl)) pl.grade = 0; }); } catch (e) {}
+    savePrefs(); renderAll(); showToast(`Prestige ${ROMAN[S.banners.length]} · speed back to D`);
   });
 }
+function lvlButtons() { const S = SPX(); return `<div class="pr-lvls">${ORDER.map(id => `<button class="${S.level === id ? 'on' : ''}" onclick="prSetLevel('${id}')"><b>${LV[id].name}</b><span>${esc(LV[id].who)}</span><em>S = 40 yd ${fortyS(id)}s</em></button>`).join('')}</div>`; }
 function prLevelPick() {
-  const S = SPX(), box = $('#planUp');
+  const box = $('#planUp');
   box.innerHTML = `<div class="pu-card td"><small>WHO DO YOU COMPARE YOURSELF TO?</small>
     <p class="pr-p">Pick where you are now, not where you want to be. Ranks F to S use these numbers. Reach S and you can Prestige up.</p>
-    <div class="pr-lvls">${ORDER.map(id => `<button class="${S.level === id ? 'on' : ''}" onclick="prSetLevel('${id}')"><b>${LV[id].name}</b><span>${esc(LV[id].who)}</span><em>S = 40 yd ${fortyS(id)}s</em></button>`).join('')}</div>
+    ${lvlButtons()}
     <p class="pr-fine">Changing this here doesn't give a banner. Only Prestige does.</p>
     <button class="text-link" onclick="$('#planUp').classList.remove('open')">Close</button></div>`;
   box.classList.add('open');
 }
-function prSetLevel(id) { SPX().level = id; applyLevel(); $('#planUp').classList.remove('open'); prAfterChange(); showToast(`Compared to ${lvlName(id)}`); }
+// must pick a level before the Speed tab shows anything
+const pickGate = () => `<div class="view-title">Speed</div><div class="pr-gate"><small>BEFORE YOU START</small><b>Which level are you at?</b>
+  <p class="pr-p">Pick where you are now. Your speed rank (F to S) is measured against this level. Reach S and you can Prestige up a level. Pro is the top.</p>${lvlButtons()}</div>`;
+function prSetLevel(id) { SPX().level = id; SPX().picked = true; applyLevel(); $('#planUp').classList.remove('open'); prAfterChange(); showToast(`Compared to ${lvlName(id)}`); }
 function prAfterChange() {
   const S = SPX(), O = spOverall();
   if (O) S.shownRank = O.L.r === 6 ? 16 : O.L.r === 0 ? 0 : (O.L.r - 1) * 3 + (4 - O.L.sub);   // no fake "rank up" pop-up
@@ -79,18 +86,24 @@ function prPillar(pi) {
 /* ---------- hook in ---------- */
 const _rs = renderSpeed;
 renderSpeed = function () { const r = _rs.apply(this, arguments);
-  try { const h = document.querySelector('#spdIn .sp-hero'); if (h && !document.querySelector('#spdIn .pr-strip')) h.insertAdjacentHTML('afterend', speedStrip()); } catch (e) { console.error(e); }
+  try { const el = document.querySelector('#spdIn'); if (!el) return r;
+    if (!SPX().picked) { el.innerHTML = pickGate(); return r; }
+    if (el.querySelector('.pr-strip')) return r;
+    const h = el.querySelector('.sp-hero'), z = el.querySelector('.sp0');
+    if (h) h.insertAdjacentHTML('afterend', speedStrip());
+    else if (z) z.insertAdjacentHTML('beforebegin', speedStrip() + (SPX().banners.length ? `<p class="pr-p">After your Prestige, speed is back at D. Do the test against ${lvlName(curLvl())} numbers to rank up.</p>` : ''));
+  } catch (e) { console.error(e); }
   return r; };
 const _td = openTestDetail;
 openTestDetail = function () { const r = _td.apply(this, arguments);
-  const n = document.querySelector('#planUp .ld-note'); if (n) n.textContent = `Compared to ${lvlName(SPX().level)}. ${LV[SPX().level].who}.`;
+  const n = document.querySelector('#planUp .ld-note'); if (n) n.textContent = `Compared to ${lvlName(curLvl())}. ${LV[curLvl()].who}.`;
   return r; };
 const _rp = renderPlan;
 renderPlan = function () { const r = _rp.apply(this, arguments);
   try { const P = prefs.plan; if (P) P.pillars.forEach((pl, pi) => {
     const box = document.getElementById('plp' + pi); if (!box || box.querySelector('.pr-pl')) return;
     let inner = '';
-    if (isSpeedPillar(pl)) { const b = speedBanners(); inner = `<span class="pr-lv">vs ${lvlName(SPX().level)}</span>${b}`; }
+    if (isSpeedPillar(pl)) { const b = speedBanners(); inner = SPX().picked ? `<span class="pr-lv">vs ${lvlName(curLvl())}</span>${b}` : `<button class="pr-pgo" onclick="showView('speed')">Pick your speed level</button>`; }
     else {
       if (pl.grade >= 4 && pl.acts.every(a => (a.marks || 0) >= MARKS_TO_FILL)) {
         if ((pl.prestige || 0) >= 2) { if (!pl.master) { pl.master = todayKey(); savePrefs(); } }
@@ -102,7 +115,7 @@ renderPlan = function () { const r = _rp.apply(this, arguments);
   }); } catch (e) { console.error(e); }
   return r; };
 
-Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(SPX().level) });
+Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(curLvl()) });
 applyLevel();
 try { spdSyncGrade(); renderAll(); } catch (e) {}
 })();
