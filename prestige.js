@@ -142,6 +142,13 @@ try { const P = prefs.plan; if (P && P.pillars && prefs.gradeReset1 && !prefs.gr
     pl.acts.forEach(a => { a.marks = Math.min(MARKS_TO_FILL, (a.days || []).filter(d => d >= prefs.gradeReset1).length); }); });
   prefs.gradeReset2 = todayKey(); savePrefs(); } } catch (e) { console.error(e); }
 
+// D rank finishing renamed (v132): existing plans keep their marks, days and grades, only names change
+try { const P = prefs.plan, OLD = ['Placement reps', 'Weak-foot reps', 'First-time reps', '1v1 reps', 'Finishing drill score', 'Eye test'];
+  const fin = P && P.pillars && P.pillars.find(pl => pl.name === 'Finishing');
+  if (fin && !prefs.finNames1 && typeof PILLAR_LIB !== 'undefined') {
+    PILLAR_LIB.fin[1].forEach(([skill, n], i) => { const a = fin.acts[i]; if (a && OLD.includes(a.skill)) { a.skill = skill; a.n = n; } });
+    prefs.finNames1 = 1; savePrefs(); } } catch (e) { console.error(e); }
+
 Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(curLvl()) });
 applyLevel();
 try { spdSyncGrade(); renderAll(); } catch (e) {}
