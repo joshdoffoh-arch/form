@@ -127,6 +127,21 @@ try { resetGradesOnce(); } catch (e) { console.error(e); }
 // renamed pillar: "Dribbling at speed" is now "Ball control"
 try { const P = prefs.plan; if (P && P.pillars && P.pillars.some(pl => pl.name === 'Dribbling at speed')) { P.pillars.forEach(pl => { if (pl.name === 'Dribbling at speed') pl.name = 'Ball control'; }); savePrefs(); } } catch (e) {}
 
+/* ---------- MARKS ONLY COUNT FOR THE LAST 7 DAYS ----------
+   You can't log Dec 7 to a pillar on Dec 13+. Nothing from before the grade reset counts either. */
+const okDay = k => k >= addDays(todayKey(), -6) && (!prefs.gradeReset1 || k >= prefs.gradeReset1);
+let okToast = 0;
+const _ma = markAct;
+markAct = function (pi, ai, k, on) {
+  if (on && !okDay(k)) { if (Date.now() - okToast > 3000) { okToast = Date.now(); showToast('Too old: only the last 7 days count'); } return; }
+  return _ma.apply(this, arguments);
+};
+// one-time clean-up (v131): marks only from days since the reset, every non-speed pillar stays at D
+try { const P = prefs.plan; if (P && P.pillars && prefs.gradeReset1 && !prefs.gradeReset2) {
+  P.pillars.forEach(pl => { if (isSpeedPillar(pl)) return; pl.grade = 0;
+    pl.acts.forEach(a => { a.marks = Math.min(MARKS_TO_FILL, (a.days || []).filter(d => d >= prefs.gradeReset1).length); }); });
+  prefs.gradeReset2 = todayKey(); savePrefs(); } } catch (e) { console.error(e); }
+
 Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(curLvl()) });
 applyLevel();
 try { spdSyncGrade(); renderAll(); } catch (e) {}

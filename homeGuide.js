@@ -75,6 +75,10 @@ function suggest(k) {
   facts.length = 0; facts.push(...facts2);
   const over = HP().over[k], fo = over === 'f0' || over === 'f1' ? +over[1] : null;
   const fa = focusAuto(k), fOn = !!focusList();
+  const xo = over && over[0] === 'x' ? +over.slice(1) : null;
+  if (fOn && xo != null && prefs.plan.pillars[xo]) {   // an extra session in another area (not a priority)
+    return { id: id === 'rest' ? (why ? 'easy' : 'skill') : id, auto: id, planned, over: true, why, facts, L, S, rest, shift, focus: null, focusAuto: fa, extra: xo };
+  }
   if (fOn) {   // focus mode: only your 2 priorities. Picking one on a rule-rest day makes it the easy version
     // you picked a priority on a rest day: planned rest = full session, rest because of a rule (fatigue) = easy version
     const f = fo != null ? fo : fa, fid = fo != null && id === 'rest' ? (why ? 'easy' : 'skill') : (over && fo == null && over !== 'rest' ? over : id);
@@ -127,6 +131,7 @@ function goalPick() {
 }
 function plan(id, G) {
   const F = focusList();
+  if (F && G && G.extra != null) { const pl = prefs.plan.pillars[G.extra]; return focusPlan({ pi: G.extra, name: pl.name, key: pillarKey(pl) }, id === 'easy'); }
   if (F && G && G.focus != null && id !== 'rest') return focusPlan(F[G.focus], id === 'easy');
   const D = H.days[id], rec = H.warmupMin + H.cooldownMin + H.stretchMin;
   const total = D.total != null ? D.total : D.main + rec, g = goalPick();
@@ -180,12 +185,13 @@ function renderHome() {
   el.innerHTML = `<div class="hg-card">
       <small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
-      <p class="hg-why">${esc(F ? (G.over ? `You picked this. Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : `${F[G.focus].name} day. `) : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
+      <p class="hg-why">${esc(F ? (G.over ? `${G.extra != null ? 'Extra session, your pick.' : 'You picked this.'} Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : `${F[G.focus].name} day. `) : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
       ${hgWeekHTML(k, G.id)}
       ${isToday ? hgPrioHTML(k, G.id) : ''}
       ${hgGoalHTML(P)}
       ${hgOpen.steps ? `<ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-      ${hgOpen.chg ? (F ? `<div class="hg-ovr hg-ovr2">${F.map((f, i) => `<button class="${G.id !== 'rest' && G.focus === i ? 'on' : ''}" onclick="hgOver('f${i}')">${esc(f.name)}</button>`).join('')}</div>` : `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>`) : ''}
+      ${hgOpen.chg ? (F ? `<div class="hg-ovr hg-ovr2">${F.map((f, i) => `<button class="${G.id !== 'rest' && G.extra == null && G.focus === i ? 'on' : ''}" onclick="hgOver('f${i}')">${esc(f.name)}</button>`).join('')}</div>
+        <div class="hg-oth"><span>Extra session, not a priority:</span>${prefs.plan.pillars.map((pl, i) => F.some(f => f.pi === i) || isBody(pl) ? '' : `<button class="${G.extra === i ? 'on' : ''}" onclick="hgOver('x${i}')">${esc(pl.name)}</button>`).join('')}</div>` : `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>`) : ''}
       <div class="hg-lnk">${P.steps.length ? `<button onclick="hgTog('steps')">${hgOpen.steps ? 'Hide steps' : `See the ${P.steps.length} steps`}</button>` : ''}<button onclick="hgTog('chg')">${hgOpen.chg ? 'Done' : 'Change day'}</button>${P.g ? `<button onclick="hgChart('${k}')">${(HP().chart || {})[k] ? '− Chart action' : '+ Chart action'}</button>` : ''}<span>Meals ${meals}/${mealT} · Recovery ${rec}/${H.recoveryMinMin} min${lload ? ` · Load ${fmtN(lload)}` : ''}</span></div>
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
     </div>
@@ -293,7 +299,8 @@ function hgHow() {
     <p class="hg-fine">${H.ratioNote} All numbers can be changed in rulesConfig.js.</p>`);
 }
 function hgOver(id) { const o = HP().over, G = suggest(sel);
-  if (id === 'f0' || id === 'f1') { if (G.auto !== 'rest' && G.focusAuto === +id[1]) delete o[sel]; else o[sel] = id; }
+  if (id[0] === 'x') { if (o[sel] === id) delete o[sel]; else o[sel] = id; }
+  else if (id === 'f0' || id === 'f1') { if (G.auto !== 'rest' && G.focusAuto === +id[1]) delete o[sel]; else o[sel] = id; }
   else if (G.auto === id) delete o[sel]; else o[sel] = id;
   savePrefs(); renderHome(); }
 function hgInfo() {
