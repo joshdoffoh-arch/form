@@ -1,0 +1,30 @@
+/* prestige + compared-to */
+.pr-strip{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.pr-cmp{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#14181e;border:1px solid #232a33;border-radius:12px;padding:9px 12px;color:inherit;font:inherit}
+.pr-cmp small{font-size:10px;letter-spacing:.08em;color:#8a929c}
+.pr-cmp b{font-size:15px;margin:1px 0}
+.pr-cmp span{font-size:12px;color:#8a929c}
+.pr-bans,.pr-pl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pr-pl{padding:0 12px 10px}
+.pr-ban{font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 8px;border-radius:6px;background:linear-gradient(135deg,#ffb347,#ff7a45);color:#1a0f05}
+.pr-ban.pr-wc{background:linear-gradient(135deg,#ff5fa2,#b06bff);color:#fff}
+.pr-lv{font-size:11px;color:#8a929c;margin-right:2px}
+.pr-go{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid #ffb347;background:rgba(255,179,71,.1);border-radius:12px;padding:10px 12px;color:inherit;font:inherit}
+.pr-go b{color:#ffb347;font-size:15px}
+.pr-go span,.pr-top span{font-size:12px;color:#c9d0d8;margin-top:2px}
+.pr-top{display:flex;flex-direction:column;border:1px solid #ff5fa2;border-radius:12px;padding:10px 12px}
+.pr-top b{color:#ff5fa2}
+.pr-pgo{font:inherit;font-size:12px;font-weight:700;color:#ffb347;background:rgba(255,179,71,.1);border:1px solid #ffb347;border-radius:8px;padding:5px 9px}
+.pr-p,.pr-fine{font-size:13px;color:#c9d0d8;text-align:left;line-height:1.45}
+.pr-fine{font-size:11px;color:#8a929c}
+.pr-lvls{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.pr-lvls button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#14181e;border:1px solid #232a33;border-radius:12px;padding:10px 12px;color:inherit;font:inherit}
+.pr-lvls button.on{border-color:#2fe0a0;background:rgba(47,224,160,.08)}
+.pr-lvls b{font-size:15px}.pr-lvls span{font-size:12px;color:#8a929c}.pr-lvls em{font-style:normal;font-size:12px;color:#2fe0a0;margin-top:2px}
+/* monthly priorities sheet */
+.hg-pp{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.hg-pp button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#14181e;border:1px solid #232a33;border-radius:12px;padding:12px;color:inherit;font:inherit}
+.hg-pp button.on{border-color:#2fe0a0;background:rgba(47,224,160,.08)}
+.hg-pp i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1.5px solid #3a434e;display:grid;place-items:center;font-size:12px}
+.hg-pp button.on i{background:#2fe0a0;border-color:#2fe0a0;color:#06120d}
+.hg-pp small{color:#8a929c;font-size:12px;margin-left:6px}

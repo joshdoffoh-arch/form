@@ -6426,7 +6426,7 @@ function spCardHTML(id, S) {
   const rech = spResults(id).filter(r => r.unverified);
   return `<div class="spc" style="--rc:${RANK_COL[S.L.r]}">
     <div class="spc-h"><span>${esc(t.name)}${S.rusty ? ' <em>rusty</em>' : ''}</span><button class="spc-q" onclick="startSpeedFlow('one:${id}')">?</button></div>
-    <button class="spc-b" onclick="openTestDetail('${id}')">${rankBadge(S.L)}<div><b>${spFmt(id, S.confBest)}${spU(id)}</b><small>${nx ? `${spFmt(id, nx.gap)}${spU(id)} to ${nx.label}` : 'Elite'}${ch ? ` · ${better ? '+' : ''}${spFmt(id, Math.abs(ch))}${spU(id)} ${better ? 'better' : 'slower'} than your first test` : ''}</small></div></button>
+    <button class="spc-b" onclick="openTestDetail('${id}')">${rankBadge(S.L)}<div><b>${spFmt(id, S.confBest)}${spU(id)}</b><small>${nx ? `${spFmt(id, nx.gap)}${spU(id)} to ${nx.label}` : (window.prLevelName ? 'Top of ' + prLevelName() : 'Elite')}${ch ? ` · ${better ? '+' : ''}${spFmt(id, Math.abs(ch))}${spU(id)} ${better ? 'better' : 'slower'} than your first test` : ''}</small></div></button>
     ${S.pending ? `<p class="spc-pend">${spLabel(S.pending)} unlocked? Hit it once more to confirm.</p>` : ''}
     ${rech.map(r => `<div class="spc-re"><span>Big jump: ${spFmt(id, r.value)}${spU(id)} (${noteDate(r.date)}). Recheck your video?</span><button onclick="spRecheck('${r.id}', true)">It's right</button><button onclick="spRecheck('${r.id}', false)">Delete</button></div>`).join('')}
     <button class="spc-log" onclick="openSpeedLog('${id}')">Log a result</button></div>`;
@@ -7341,5 +7341,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 <link rel="stylesheet" href="homeGuide.css">
 <script src="homeGuide.js"></script>
 <script src="reminders.js"></script>
+<link rel="stylesheet" href="prestige.css">
+<script src="prestige.js"></script>
 </body>
 </html>
