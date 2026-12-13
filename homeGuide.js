@@ -80,11 +80,33 @@ function skillName() {
   const B = prefs.bp, id = B && B.focus && B.focus.imp; if (!id || !BPR) return 'Skill work';
   const sk = { ...(BPR.skills[id] || {}), ...((B.skills || {})[id] || {}) }; return sk.name || 'Skill work';
 }
+/* ---------- YOUR GOALS -> THE SESSION ----------
+   The goals survey is "My plan" (goal, position, 6 pillars you grade yourself on).
+   Skill sessions work on your WEAKEST training pillar, and inside it the skill you graded lowest
+   (ties: the one you've done least lately). Match-only and film-only actions are skipped. */
+const GOAL_TRAIN = ['fin', 'drib', 'pass', 'def', 'aerial', 'gk', 'gkdist'];
+function goalPick() {
+  const P = prefs.plan; if (!P || !P.pillars || typeof PILLAR_LIB === 'undefined') return null;
+  const keyOf = {}; Object.entries(PILLAR_LIB).forEach(([key, v]) => keyOf[v[0]] = key);
+  const selfG = pl => { const g = pl.acts.filter(a => a.sg != null); return g.length ? g.reduce((x, a) => x + a.sg, 0) / g.length : 0; };
+  const cands = P.pillars.map((pl, pi) => ({ pl, pi, key: keyOf[pl.name] })).filter(c => GOAL_TRAIN.includes(c.key));
+  if (!cands.length) return null;
+  cands.sort((a, b) => (a.pl.grade - b.pl.grade) || (selfG(a.pl) - selfG(b.pl)) || (a.pi - b.pi));
+  const c = cands[0], acts = c.pl.acts.map((a, ai) => ({ a, ai })).filter(x => !/match|film/i.test(x.a.n));
+  if (!acts.length) return null;
+  const recent = a => (a.days || []).filter(d => d > addDays(todayKey(), -14)).length;
+  acts.sort((x, y) => ((x.a.sg ?? -1) - (y.a.sg ?? -1)) || (recent(x.a) - recent(y.a)) || (x.ai - y.ai));
+  const x = acts[0];
+  return { goal: P.goal || '', pillar: c.pl.name, grade: GRADES[c.pl.grade], pi: c.pi, ai: x.ai, skill: x.a.skill, act: x.a.n };
+}
 function plan(id) {
   const D = H.days[id], rec = H.warmupMin + H.cooldownMin + H.stretchMin;
-  const total = D.total != null ? D.total : D.main + rec;
+  const total = D.total != null ? D.total : D.main + rec, g = goalPick();
   const fill = t => t.replace('{warm}', H.warmupMin).replace('{cool}', H.cooldownMin + H.stretchMin).replace('{skill}', skillName()).replace('{sleep}', H.sleepTarget);
-  return { name: D.name, total, effort: D.effort, steps: D.steps.map(fill) };
+  const steps = D.steps.map(fill);
+  if (g && id === 'skill') steps[1] = `${g.pillar}: ${g.act}`;
+  if (g && id === 'strength') steps[1] = `${g.pillar} touch 10 min: ${g.skill.toLowerCase()}`;
+  return { name: D.name, total, effort: D.effort, steps, goal: g && (id === 'skill' || id === 'strength') ? g : null };
 }
 const mealsOnDay = k => getDay(k).entries.filter(e => e.cat === 'meal').length;
 function recoveryMin(k, restDay) {
@@ -112,6 +134,7 @@ function renderHome() {
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
       <p class="hg-why"><span>Why this suggestion:</span> ${esc(G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
       ${isToday ? hgPrioHTML(k, G.id) : ''}
+      ${hgGoalHTML(P)}
       <ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <div class="hg-meta"><span>Meals ${meals} of ${mealT}</span><span>Recovery ${rec} of ${H.recoveryMinMin} min</span>${lload ? `<span>Logged load ${fmtN(lload)}</span>` : ''}</div>
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
@@ -127,6 +150,13 @@ function renderHome() {
       <div class="hg-mt"><small>NEXT HARD</small><b>${N.hours === 0 ? 'Now' : DOW[dowOf(iso(nd))]}</b><div class="hg-sp"></div>
         <span>${N.hours === 0 ? 'Allowed now' : `in ${N.hours} hrs`}</span></div>
     </div>`;
+}
+// one quiet line: what your goals make this session about (or a nudge to fill them in)
+function hgGoalHTML(P) {
+  if (!prefs.plan) return `<button class="hg-goal hg-goal-set" onclick="openPlanSetup(true)"><b>Fill in your goals (1 min)</b><span>Your sessions get built around them: your position, your goal, your weakest skills.</span></button>`;
+  const g = P.goal || goalPick();
+  if (!g) return prefs.plan.goal ? `<div class="hg-goal"><small>YOUR GOAL</small><span>${esc(prefs.plan.goal)}</span></div>` : '';
+  return `<button class="hg-goal" onclick="showView('plan')"><small>YOUR GOAL${g.goal ? ' · ' + esc(g.goal) : ''}</small><span>${P.goal ? 'This session works on' : 'Next skill session works on'} <b>${esc(g.pillar)}</b> (grade ${g.grade}, your lowest) · ${esc(g.skill)}</span></button>`;
 }
 // what isn't logged yet today (only items whose time has come). Tap one to log it.
 function hgPrioHTML(k, id) {
@@ -169,6 +199,7 @@ function hgHow() {
       <li><b>Rest</b> if ${H.restAfterDays}+ days since a rest day, or sleep debt over ${H.debtHigh} hrs.</li>
       <li><b>Easy</b> if load ratio over ${H.ratioHigh}, sleep debt over ${H.debtOk} hrs, under ${H.hardGapHours} hrs since the last hard day (effort ${H.hardEffort}+), or the morning after a late shift.</li>
       <li>Otherwise <b>your planned day</b>. Every session = warm-up ${H.warmupMin} + main work + cooldown ${H.cooldownMin} + stretch ${H.stretchMin} min.</li>
+      <li><b>The main work comes from your goals</b> (My plan): your lowest-graded skill pillar, and inside it the skill you graded lowest. Tick it in a session and it counts toward that pillar's grade.</li>
     </ol>
     <p class="hg-fine">${H.ratioNote} All numbers can be changed in rulesConfig.js.</p>`);
 }
@@ -212,6 +243,7 @@ function hgFinish() {
   const cats = hs.id === 'skill' ? ['speed'] : hs.id === 'strength' ? ['str'] : [];
   d.entries.push({ id: uid(), cat: 'train', type: hs.P.name + ' session', t, min, rpe: hs.eff, cats, guide: true });
   if (hs.id !== 'easy') d.rest = false;
+  if (hs.P.goal && hs.done.includes(1) && typeof markAct === 'function') { try { markAct(hs.P.goal.pi, hs.P.goal.ai, k, true); savePrefs(); } catch (e) { console.error(e); } }
   save(); const load = min * hs.eff; hgClose(); showToast(`Saved · load ${load}`);
 }
 
