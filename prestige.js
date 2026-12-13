@@ -115,6 +115,16 @@ renderPlan = function () { const r = _rp.apply(this, arguments);
   }); } catch (e) { console.error(e); }
   return r; };
 
+/* ---------- ONE-TIME RESET (v127): every pillar back to D, self grades back to D.
+   Speed is left alone: it comes from your real test numbers. A copy of the old grades is kept in prefs.gradeBackup. ---------- */
+function resetGradesOnce() {
+  const P = prefs.plan; if (!P || !P.pillars || prefs.gradeReset1) return;
+  prefs.gradeBackup = { date: todayKey(), pillars: P.pillars.map(pl => ({ name: pl.name, grade: pl.grade, acts: pl.acts.map(a => ({ sg: a.sg, marks: a.marks })) })) };
+  P.pillars.forEach(pl => { if (isSpeedPillar(pl)) return; pl.grade = 0; pl.acts.forEach(a => { a.marks = 0; a.sg = 0; }); });
+  prefs.gradeReset1 = todayKey(); savePrefs();
+}
+try { resetGradesOnce(); } catch (e) { console.error(e); }
+
 Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(curLvl()) });
 applyLevel();
 try { spdSyncGrade(); renderAll(); } catch (e) {}
