@@ -50,7 +50,7 @@ window.RULES = {
   // ---- WHAT EACH DAY TYPE LOOKS LIKE ----
   // {skill} = your Improve skill from Blueprint → Focus. min = minutes of the main work (recovery time is added on top).
   days: {
-    skill:    { name: 'Skill + Speed', effort: 7, main: 50,
+    skill:    { name: 'Skill', effort: 7, main: 50,
                 steps: ['Warm-up {warm} min', '{skill}: 4 sets of 10, target 6–8 per set', '6 × 20yd sprints, 2 min rest', 'Cooldown + stretch {cool} min'] },
     strength: { name: 'Strength', effort: 7, main: 40,
                 steps: ['Warm-up {warm} min', 'Skill touch 10 min', 'Lifting: trap bar 4 × 4, split squat 3 × 6, Nordics 3 × 4', 'Cooldown + stretch {cool} min'] },
@@ -65,7 +65,8 @@ window.RULES = {
   // Hard or easy still comes from the rules above (load, sleep, 48 hrs between hard days). Rest days stay rest.
   // {focus} = the priority's name. Key = the pillar (speed, fin, drib, pass, def, aerial, gk, gkdist, move, iq, mind). 'any' = every other pillar.
   focusSessions: {
-    speed: { effort: 8, main: 40, steps: ['Warm-up {warm} min: A-skips, B-skips, 3 build-up runs', 'Acceleration: 6 × 10yd, 90s rest', 'Sprints: 4 × 20yd, 2 min rest', 'Top speed: 3 flying 20s, 3–4 min rest', 'Jumps: 3 × 5 broad jumps', 'Cooldown + stretch {cool} min'],
+    // Speed / explosive training: sprints first (fresh), then gym. Gym = power lifts, low reps, full rest.
+    speed: { effort: 8, main: 55, steps: ['Warm-up {warm} min: A-skips, B-skips, 3 build-up runs', 'Acceleration: 6 × 10yd, 90s rest', 'Sprints: 4 × 20yd, 2 min rest', 'Top speed: 3 flying 20s, 3–4 min rest', 'Gym, explosive: trap bar jumps 4 × 3, box jumps 3 × 5, split squat 3 × 6', 'Cooldown + stretch {cool} min'],
              easy: ['Warm-up: mobility 15 min', 'Sprint technique 20 min: wall drills, A-skips. No max sprints', 'Cooldown: easy stretch 5 min', 'Sleep target tonight: {sleep} hrs'] },
     move:  { effort: 7, main: 40, steps: ['Warm-up {warm} min', 'Runs in behind: 6 reps off a partner or wall pass', 'Check short, then spin: 3 sets of 5', 'Blindside runs: 2 sets of 5 around a cone defender', 'Cooldown + stretch {cool} min'] },
     iq:    { effort: 5, main: 40, steps: ['Warm-up {warm} min', 'Scanning: check your shoulder before every first touch, 4 sets of 10', 'Watch 20 min of a pro in your position, note 2 things', 'Cooldown + stretch {cool} min'] },

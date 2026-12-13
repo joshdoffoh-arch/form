@@ -98,9 +98,17 @@ const GOAL_TRAIN = ['fin', 'drib', 'pass', 'def', 'aerial', 'gk', 'gkdist'];
 // THIS MONTH'S PRIORITIES: you pick 1–3 of your pillars each month. Sessions work on the weakest of those.
 // A priorities block lasts 8, 10 or 12 weeks (you pick). When it ends, you pick again.
 const blockOn = () => { const P = prefs.plan, b = P && P.block; return b && todayKey() < addDays(b.start, b.weeks * 7) ? b : null; };
-const prios = () => { const b = blockOn(); return b ? b.picks : null; };
+// priorities saved the old way (by month, v125) or with Recovery & diet / 3 picks: cleaned up into one block
+function prioMigrate() {
+  const P = prefs.plan; if (!P || !P.pillars) return;
+  if (!P.block && P.months) { const m = P.months[todayKey().slice(0, 7)] || Object.values(P.months).pop(); if (m && m.length) { P.block = { start: todayKey(), weeks: 8, picks: m.slice() }; savePrefs(); } }
+  const b = P.block; if (!b || !b.picks) return;
+  const clean = b.picks.filter(i => P.pillars[i] && !isBody(P.pillars[i])).slice(0, 2);
+  if (clean.length !== b.picks.length) { b.picks = clean; savePrefs(); }
+}
+const prios = () => { const b = blockOn(); return b && b.picks.length ? b.picks : null; };
 const blockWeek = b => Math.floor((fromIso(todayKey()) - fromIso(b.start)) / (7 * 864e5)) + 1;
-const pillarKey = pl => { if (typeof PILLAR_LIB === 'undefined') return null; for (const key in PILLAR_LIB) if (PILLAR_LIB[key][0] === pl.name) return key; return null; };
+const pillarKey = pl => { if (typeof isSpeedPillar === 'function' && isSpeedPillar(pl)) return 'speed'; if (typeof PILLAR_LIB === 'undefined') return null; for (const key in PILLAR_LIB) if (PILLAR_LIB[key][0] === pl.name) return key; return null; };
 // your 2 priorities as [{pi, name, key}], or null if not picked
 function focusList() {
   const pr = prios(), P = prefs.plan; if (!pr || !P) return null;
@@ -174,6 +182,7 @@ function recoveryMin(k, restDay) {
    ===================================================================== */
 function renderHome() {
   const tv = $('#todayView'); if (!tv) return;
+  try { prioMigrate(); } catch (e) {}
   let el = $('#hgHome');   // the mix: your old Home stays, the guide sits right under "+ Log activity"
   if (!el) { const log = tv.querySelector('.home-log'); if (!log) return; log.insertAdjacentHTML('afterend', '<div id="hgHome"></div>'); el = $('#hgHome'); }
   tv.classList.add('hg-mix');
@@ -183,7 +192,7 @@ function renderHome() {
   const meals = mealsOnDay(k), mealT = G.id === 'rest' ? H.mealsRestDay : H.mealsTrainingDay, rec = recoveryMin(k, G.id === 'rest');
   const max = Math.max(L.week, L.chronic * 1.5, 1), nd = new Date(N.at);
   el.innerHTML = `<div class="hg-card">
-      <small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
+      <small>${isToday ? "TODAY'S PLAN" : esc(noteDate(k)).toUpperCase() + ' PLAN'} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
       <p class="hg-why">${esc(F ? (G.over ? `${G.extra != null ? 'Extra session, your pick.' : 'You picked this.'} Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : `${F[G.focus].name} day. `) : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
       ${hgWeekHTML(k, G.id)}
@@ -209,8 +218,10 @@ function renderHome() {
 // one quiet line: what your goals make this session about (or a nudge to fill them in)
 function hgGoalHTML(P) {
   if (!prefs.plan) return `<button class="hg-goal hg-goal-set" onclick="openPlanSetup(true)"><b>Fill in your goals (1 min)</b><span>Your sessions get built around them: your position, your goal, your weakest skills.</span></button>`;
-  const pr = prios();
+  prioMigrate();
+  const pr = focusList() ? prios() : null;
   if (!pr) return `<button class="hg-goal hg-goal-set" onclick="hgPrioPick()"><b>Pick your priorities (30 sec)</b><span>Choose 2 things to work on for the next 8 to 12 weeks. Your sessions follow them.</span></button>`;
+  if (focusList()) return '';   // the week strip above already shows your priorities (tap it to change)
   const b = blockOn(), names = pr.map(i => prefs.plan.pillars[i] && prefs.plan.pillars[i].name).filter(Boolean).join(' · ');
   const g = P.g || goalPick();
   return `<button class="hg-goal" onclick="hgPrioPick()"><small>PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}</small><span>${esc(names)}${focusList() ? '' : g ? ` · ${P.g ? 'today' : 'next skill day'}: <b>${esc(g.pillar)}</b>` : ''}</span></button>`;
@@ -236,19 +247,22 @@ function hgPrioSave() {
   if (hs.pick.length !== 2) return showToast('Pick 2');
   const P = prefs.plan, b = blockOn(); P.block = { start: b ? b.start : todayKey(), weeks: hs.weeks, picks: hs.pick.slice() }; savePrefs(); hgClose(); showToast(`Priorities set for ${hs.weeks} weeks`);
 }
-const hgOpen = { steps: false, chg: false };
+const hgOpen = { steps: true, chg: false };
 function hgTog(w) { hgOpen[w] = !hgOpen[w]; renderHome(); }
 // THIS WEEK, in one line: how many of each session and which days
 function hgWeekHTML(k, todayId) {
+  // THE WEEK AT A GLANCE: 7 boxes, what each day is. Priority 1 = green, priority 2 = blue, rest = grey.
   const wk = (prefs.bp && prefs.bp.week) || H.weekPlan, td = dowOf(k), DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const F = focusList();
-  if (F) { const grp = [[], []], rs = []; let n = 0; wk.forEach((id, i) => { if (id === 'rest') rs.push(i); else grp[n++ % 2].push(i); });
-    const dd = i => i === td ? `<b>${DN[i]}</b>` : DN[i];
-    return `<div class="hg-week"><small>THIS WEEK</small><span>${F.map((f, j) => `${esc(f.name)} ${grp[j].length}×: ${grp[j].map(dd).join(' ')}`).join(' · ')}${rs.length ? ` · Rest: ${rs.map(dd).join(' ')}` : ''}</span></div>`; }
-  const label = { skill: 'Skill + speed', strength: 'Strength', rest: 'Rest' }, grp = {};
-  wk.forEach((id, i) => { if (!label[id]) return; (grp[id] = grp[id] || []).push(i); });
-  const parts = ['skill', 'strength', 'rest'].filter(id => grp[id]).map(id => `${label[id]}${id === 'rest' ? '' : ' ' + grp[id].length + '×'}: ${grp[id].map(i => i === td ? `<b>${DN[i]}</b>` : DN[i]).join(' ')}`);
-  return `<div class="hg-week"><small>THIS WEEK</small><span>${parts.join(' · ')}</span></div>`;
+  const F = focusList(), short = n => n.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), b = blockOn();
+  let n = 0;
+  const cells = wk.map((id, i) => {
+    let lab, cls;
+    if (id === 'rest') { lab = F ? 'REST' : 'Rest'; cls = 'r'; }
+    else if (F) { const f = n++ % 2; lab = short(F[f].name); cls = 'p' + f; }
+    else { lab = { skill: 'Skill', strength: 'Strength', easy: 'Easy' }[id] || id; cls = id === 'easy' ? 'e' : 'p0'; }
+    return `<div class="hg-wd ${cls} ${i === td ? 'now' : ''}"><small>${DN[i]}</small><b>${esc(lab)}</b></div>`;
+  });
+  return `<button class="hg-wkl" ${F ? 'onclick="hgPrioPick()"' : ''}><small>${F && b ? `YOUR PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}` : 'THIS WEEK'}</small>${F ? `<span><i class="p0"></i>${esc(F[0].name)} <i class="p1"></i>${esc(F[1].name)}</span>` : ''}</button><div class="hg-wks">${cells.join('')}</div>`;
 }
 function hgChart(k) { const h = HP(); h.chart = h.chart || {}; if (h.chart[k]) delete h.chart[k]; else h.chart[k] = true; savePrefs(); renderHome(); }
 function hgDismiss(k) { const h = HP(); h.dis = h.dis || {}; h.dis[k] = true; savePrefs(); renderHome(); }
