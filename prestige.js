@@ -124,6 +124,8 @@ function resetGradesOnce() {
   prefs.gradeReset1 = todayKey(); savePrefs();
 }
 try { resetGradesOnce(); } catch (e) { console.error(e); }
+// renamed pillar: "Dribbling at speed" is now "Ball control"
+try { const P = prefs.plan; if (P && P.pillars && P.pillars.some(pl => pl.name === 'Dribbling at speed')) { P.pillars.forEach(pl => { if (pl.name === 'Dribbling at speed') pl.name = 'Ball control'; }); savePrefs(); } } catch (e) {}
 
 Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(curLvl()) });
 applyLevel();

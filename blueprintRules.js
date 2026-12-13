@@ -65,7 +65,7 @@ window.BLUEPRINT = {
                 over: 'Defender chasing from behind', release: 'No chaser' },
     headers:  { name: 'Headers',                   goal: '7/10 headers on target', cue: 'Eyes open, attack the ball',
                 over: 'Jump with a partner leaning on you', release: 'Free jump' },
-    dribble:  { name: 'Dribbling at speed',        goal: '8/10 clean runs through the gates', cue: 'Touch every stride, eyes up',
+    dribble:  { name: 'Ball control',              goal: '8/10 clean runs through the gates', cue: 'Touch every stride, eyes up',
                 over: 'Tighter gates, 1 touch per gate', release: 'Normal gates' },
     crossing: { name: 'Crossing',                  goal: '7/10 crosses into the target zone', cue: 'Lock the ankle, strike through the middle',
                 over: 'Cross on the run with a defender closing', release: 'Cross from a standing start' },

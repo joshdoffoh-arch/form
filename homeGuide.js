@@ -175,21 +175,22 @@ function hgGoalHTML(P) {
 function hgPrioPick() {
   const P = prefs.plan; if (!P) return openPlanSetup(true);
   const b = blockOn();
-  if (!(hs && hs.kind === 'prio')) hs = { kind: 'prio', title: 'PRIORITIES', pick: (prios() || []).slice(), weeks: b ? b.weeks : 8 };
+  if (!(hs && hs.kind === 'prio')) hs = { kind: 'prio', title: 'PRIORITIES', pick: (prios() || []).filter(i => P.pillars[i] && !isBody(P.pillars[i])), weeks: b ? b.weeks : 8 };
   const cur = hs.pick;
   hgSheet(`<h2 class="ps-h">Your priorities</h2>
-    <p class="ps-p">Pick 1 or 2. Skill sessions work on the weakest one you pick. When the block ends, you pick again.</p>
-    <div class="hg-pp">${P.pillars.map((pl, i) => `<button class="${cur.includes(i) ? 'on' : ''}" onclick="hgPrioTap(${i})"><span><b>${esc(pl.name)}</b><small>grade ${GRADES[pl.grade]}</small></span><i>${cur.includes(i) ? '✓' : ''}</i></button>`).join('')}</div>
+    <p class="ps-p">Pick 2. Skill sessions work on the weaker of the two. Recovery & diet is always on (blue), so it isn't a pick. When the block ends, you pick again.</p>
+    <div class="hg-pp">${P.pillars.map((pl, i) => isBody(pl) ? `<div class="hg-must"><span><b>${esc(pl.name)}</b><small>grade ${GRADES[pl.grade]}</small></span><em>Always on</em></div>` : `<button class="${cur.includes(i) ? 'on' : ''}" onclick="hgPrioTap(${i})"><span><b>${esc(pl.name)}</b><small>grade ${GRADES[pl.grade]}</small></span><i>${cur.includes(i) ? '✓' : ''}</i></button>`).join('')}</div>
     <div class="hg-h">HOW LONG</div>
     <div class="hg-wk">${[8, 10, 12].map(w => `<button class="${hs.weeks === w ? 'on' : ''}" onclick="hgPrioWeeks(${w})">${w} weeks</button>`).join('')}</div>
     ${b ? `<p class="hg-fine">You're in week ${blockWeek(b)} of ${b.weeks}. Saving keeps the same start date.</p>` : ''}
     <button class="go hg-gb" onclick="hgPrioSave()">Save</button>
     <button class="text-link" onclick="hgClose(); showView('plan')">Open my plan</button>`);
 }
+const isBody = pl => typeof PILLAR_LIB !== 'undefined' && pl.name === PILLAR_LIB.body[0];
 function hgPrioWeeks(w) { hs.weeks = w; hgPrioPick(); }
 function hgPrioTap(i) { const p = hs.pick; if (p.includes(i)) hs.pick = p.filter(x => x !== i); else if (p.length >= 2) return showToast('2 max. Untick one first'); else p.push(i); hgPrioPick(); }
 function hgPrioSave() {
-  if (!hs.pick.length) return showToast('Pick at least 1');
+  if (hs.pick.length !== 2) return showToast('Pick 2');
   const P = prefs.plan, b = blockOn(); P.block = { start: b ? b.start : todayKey(), weeks: hs.weeks, picks: hs.pick.slice() }; savePrefs(); hgClose(); showToast(`Priorities set for ${hs.weeks} weeks`);
 }
 const hgOpen = { steps: false, chg: false };
