@@ -60,6 +60,21 @@ window.RULES = {
                 steps: ['No training. A walk is optional', 'Recovery: 10+ min guided (optional)', 'Sleep target tonight: {sleep} hrs'], total: 0 },
   },
 
+  // ---- FOCUS SESSIONS (when you've picked your 2 priorities) ----
+  // Home only shows a session for one of your 2 priorities. Training days alternate between them.
+  // Hard or easy still comes from the rules above (load, sleep, 48 hrs between hard days). Rest days stay rest.
+  // {focus} = the priority's name. Key = the pillar (speed, fin, drib, pass, def, aerial, gk, gkdist, move, iq, mind). 'any' = every other pillar.
+  focusSessions: {
+    speed: { effort: 8, main: 40, steps: ['Warm-up {warm} min: A-skips, B-skips, 3 build-up runs', 'Acceleration: 6 × 10yd, 90s rest', 'Sprints: 4 × 20yd, 2 min rest', 'Top speed: 3 flying 20s, 3–4 min rest', 'Jumps: 3 × 5 broad jumps', 'Cooldown + stretch {cool} min'],
+             easy: ['Warm-up: mobility 15 min', 'Sprint technique 20 min: wall drills, A-skips. No max sprints', 'Cooldown: easy stretch 5 min', 'Sleep target tonight: {sleep} hrs'] },
+    move:  { effort: 7, main: 40, steps: ['Warm-up {warm} min', 'Runs in behind: 6 reps off a partner or wall pass', 'Check short, then spin: 3 sets of 5', 'Blindside runs: 2 sets of 5 around a cone defender', 'Cooldown + stretch {cool} min'] },
+    iq:    { effort: 5, main: 40, steps: ['Warm-up {warm} min', 'Scanning: check your shoulder before every first touch, 4 sets of 10', 'Watch 20 min of a pro in your position, note 2 things', 'Cooldown + stretch {cool} min'] },
+    mind:  { effort: 6, main: 40, steps: ['Warm-up {warm} min', 'Picture 3 good actions before you start (2 min)', 'Your hardest drill: 4 sets of 10. Note how you react to misses', 'Cooldown + stretch {cool} min'] },
+    any:   { effort: 7, main: 45, steps: ['Warm-up {warm} min', '{focus}: 4 sets of 10, target 6–8 per set', '{focus} under pressure: 2 sets of 10 with a timer or defender', 'Cooldown + stretch {cool} min'],
+             easy: ['Warm-up: mobility 15 min', 'Light {focus} work 20 min, effort 3–4', 'Cooldown: easy stretch 5 min', 'Sleep target tonight: {sleep} hrs'] },
+  },
+  focusEasyTotal: 40,
+
   // ---- TODAY'S PRIORITIES (a quiet line on the Today card: what isn't logged yet) ----
   // Each item shows only after its time (24h clock, minutes) and disappears once it's logged.
   priorities: { sleep: 0, breakfast: 10 * 60, lunch: 14 * 60 + 30, dinner: 20 * 60 + 30, session: 19 * 60, recovery: 19 * 60 },

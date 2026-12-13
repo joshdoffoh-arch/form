@@ -73,7 +73,13 @@ function suggest(k) {
   const key = why.split(' ').slice(0, 2).join(' ').toLowerCase(), dup = { 'sleep debt': 'Sleep debt', 'load ratio': 'load ratio', 'last hard': 'last hard' }[key] || (/since last rest/.test(why) ? 'since rest' : null);
   const facts2 = dup ? facts.filter(f => !f.includes(dup)) : facts;
   facts.length = 0; facts.push(...facts2);
-  const over = HP().over[k];
+  const over = HP().over[k], fo = over === 'f0' || over === 'f1' ? +over[1] : null;
+  const fa = focusAuto(k), fOn = !!focusList();
+  if (fOn) {   // focus mode: only your 2 priorities. Picking one on a rule-rest day makes it the easy version
+    // you picked a priority on a rest day: planned rest = full session, rest because of a rule (fatigue) = easy version
+    const f = fo != null ? fo : fa, fid = fo != null && id === 'rest' ? (why ? 'easy' : 'skill') : (over && fo == null && over !== 'rest' ? over : id);
+    return { id: fid, auto: id, planned, over: fo != null && (fo !== fa || id === 'rest'), why, facts, L, S, rest, shift, focus: f, focusAuto: fa };
+  }
   return { id: over || id, auto: id, planned, over: !!over, why, facts, L, S, rest, shift };
 }
 function skillName() {
@@ -90,6 +96,19 @@ const GOAL_TRAIN = ['fin', 'drib', 'pass', 'def', 'aerial', 'gk', 'gkdist'];
 const blockOn = () => { const P = prefs.plan, b = P && P.block; return b && todayKey() < addDays(b.start, b.weeks * 7) ? b : null; };
 const prios = () => { const b = blockOn(); return b ? b.picks : null; };
 const blockWeek = b => Math.floor((fromIso(todayKey()) - fromIso(b.start)) / (7 * 864e5)) + 1;
+const pillarKey = pl => { if (typeof PILLAR_LIB === 'undefined') return null; for (const key in PILLAR_LIB) if (PILLAR_LIB[key][0] === pl.name) return key; return null; };
+// your 2 priorities as [{pi, name, key}], or null if not picked
+function focusList() {
+  const pr = prios(), P = prefs.plan; if (!pr || !P) return null;
+  const L = pr.map(pi => P.pillars[pi] && { pi, name: P.pillars[pi].name, key: pillarKey(P.pillars[pi]) }).filter(Boolean);
+  return L.length === 2 ? L : null;
+}
+// training days in the week alternate: 1st priority, 2nd, 1st … (rest days skipped)
+function focusAuto(k) {
+  const wk = (prefs.bp && prefs.bp.week) || H.weekPlan, d = dowOf(k); let n = 0;
+  for (let i = 0; i < d; i++) if (wk[i] !== 'rest') n++;
+  return n % 2;
+}
 function goalPick() {
   const P = prefs.plan; if (!P || !P.pillars || typeof PILLAR_LIB === 'undefined') return null;
   const keyOf = {}; Object.entries(PILLAR_LIB).forEach(([key, v]) => keyOf[v[0]] = key);
@@ -106,7 +125,9 @@ function goalPick() {
   const x = acts[0];
   return { goal: P.goal || '', pillar: c.pl.name, grade: GRADES[c.pl.grade], pi: c.pi, ai: x.ai, skill: x.a.skill, act: x.a.n };
 }
-function plan(id) {
+function plan(id, G) {
+  const F = focusList();
+  if (F && G && G.focus != null && id !== 'rest') return focusPlan(F[G.focus], id === 'easy');
   const D = H.days[id], rec = H.warmupMin + H.cooldownMin + H.stretchMin;
   const total = D.total != null ? D.total : D.main + rec, g = goalPick();
   const fill = t => t.replace('{warm}', H.warmupMin).replace('{cool}', H.cooldownMin + H.stretchMin).replace('{skill}', skillName()).replace('{sleep}', H.sleepTarget);
@@ -118,6 +139,22 @@ function plan(id) {
   const pr = prios(), spdPr = pr && prefs.plan.pillars.some((pl, pi) => pr.includes(pi) && typeof isSpeedPillar === 'function' && isSpeedPillar(pl));
   if (spdPr && id === 'skill') steps[2] = 'Speed (your priority): 6 × 20yd sprints + 2 flying 20s, full rest';
   return { name: D.name, total, effort: D.effort, steps, goal: cIdx != null ? { ...g, idx: cIdx } : null, g: g && (id === 'skill' || id === 'strength') ? g : null };
+}
+function chartPick(pi) {   // the chart action for this pillar you graded lowest (not match/film ones)
+  const P = prefs.plan, pl = P && P.pillars[pi]; if (!pl || (typeof isSpeedPillar === 'function' && isSpeedPillar(pl))) return null;
+  const acts = pl.acts.map((a, ai) => ({ a, ai })).filter(x => !/match|film/i.test(x.a.n)); if (!acts.length) return null;
+  const recent = a => (a.days || []).filter(d => d > addDays(todayKey(), -14)).length;
+  acts.sort((x, y) => ((x.a.sg ?? -1) - (y.a.sg ?? -1)) || (recent(x.a) - recent(y.a)) || (x.ai - y.ai));
+  return { pillar: pl.name, grade: GRADES[pl.grade], pi, ai: acts[0].ai, skill: acts[0].a.skill, act: acts[0].a.n };
+}
+function focusPlan(f, easy) {
+  const T = H.focusSessions[f.key] || H.focusSessions.any, rec = H.warmupMin + H.cooldownMin + H.stretchMin;
+  const src = easy ? (T.easy || H.focusSessions.any.easy) : T.steps;
+  const steps = src.map(t => t.replace('{warm}', H.warmupMin).replace('{cool}', H.cooldownMin + H.stretchMin).replace(/\{focus\}/g, f.name).replace('{sleep}', H.sleepTarget));
+  const g = chartPick(f.pi); let cIdx = null;
+  if (g && !easy && (HP().chart || {})[sel]) { steps.splice(steps.length - 1, 0, `From your chart: ${g.act}`); cIdx = steps.length - 2; }
+  return { name: f.name + (easy ? ' · easy' : ''), total: easy ? H.focusEasyTotal : T.main + rec, effort: easy ? 3 : T.effort, steps,
+    focusKey: f.key, goal: cIdx != null ? { ...g, idx: cIdx } : null, g: easy ? null : g };
 }
 const mealsOnDay = k => getDay(k).entries.filter(e => e.cat === 'meal').length;
 function recoveryMin(k, restDay) {
@@ -135,7 +172,7 @@ function renderHome() {
   let el = $('#hgHome');   // the mix: your old Home stays, the guide sits right under "+ Log activity"
   if (!el) { const log = tv.querySelector('.home-log'); if (!log) return; log.insertAdjacentHTML('afterend', '<div id="hgHome"></div>'); el = $('#hgHome'); }
   tv.classList.add('hg-mix');
-  const k = sel, isToday = k === todayKey(), G = suggest(k), P = plan(G.id), now = Date.now();
+  const k = sel, isToday = k === todayKey(), G = suggest(k), P = plan(G.id, G), now = Date.now(), F = focusList();
   const L = loadInfo(k), S = sleepInfo(k), N = nextHard(isToday ? now : dayMs(k, 12 * 60));
   const logged = trainEntries(k).filter(e => entryLoad(e) > 0), lload = logged.reduce((a, e) => a + entryLoad(e), 0);
   const meals = mealsOnDay(k), mealT = G.id === 'rest' ? H.mealsRestDay : H.mealsTrainingDay, rec = recoveryMin(k, G.id === 'rest');
@@ -143,12 +180,12 @@ function renderHome() {
   el.innerHTML = `<div class="hg-card">
       <small>${isToday ? 'TODAY' : esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
-      <p class="hg-why">${esc(G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
+      <p class="hg-why">${esc(F ? (G.over ? `You picked this. Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : `${F[G.focus].name} day. `) : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
       ${hgWeekHTML(k, G.id)}
       ${isToday ? hgPrioHTML(k, G.id) : ''}
       ${hgGoalHTML(P)}
       ${hgOpen.steps ? `<ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-      ${hgOpen.chg ? `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>` : ''}
+      ${hgOpen.chg ? (F ? `<div class="hg-ovr hg-ovr2">${F.map((f, i) => `<button class="${G.id !== 'rest' && G.focus === i ? 'on' : ''}" onclick="hgOver('f${i}')">${esc(f.name)}</button>`).join('')}</div>` : `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>`) : ''}
       <div class="hg-lnk">${P.steps.length ? `<button onclick="hgTog('steps')">${hgOpen.steps ? 'Hide steps' : `See the ${P.steps.length} steps`}</button>` : ''}<button onclick="hgTog('chg')">${hgOpen.chg ? 'Done' : 'Change day'}</button>${P.g ? `<button onclick="hgChart('${k}')">${(HP().chart || {})[k] ? '− Chart action' : '+ Chart action'}</button>` : ''}<span>Meals ${meals}/${mealT} · Recovery ${rec}/${H.recoveryMinMin} min${lload ? ` · Load ${fmtN(lload)}` : ''}</span></div>
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
     </div>
@@ -170,7 +207,7 @@ function hgGoalHTML(P) {
   if (!pr) return `<button class="hg-goal hg-goal-set" onclick="hgPrioPick()"><b>Pick your priorities (30 sec)</b><span>Choose 2 things to work on for the next 8 to 12 weeks. Your sessions follow them.</span></button>`;
   const b = blockOn(), names = pr.map(i => prefs.plan.pillars[i] && prefs.plan.pillars[i].name).filter(Boolean).join(' · ');
   const g = P.g || goalPick();
-  return `<button class="hg-goal" onclick="hgPrioPick()"><small>PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}</small><span>${esc(names)}${g ? ` · ${P.g ? 'today' : 'next skill day'}: <b>${esc(g.pillar)}</b>` : ''}</span></button>`;
+  return `<button class="hg-goal" onclick="hgPrioPick()"><small>PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}</small><span>${esc(names)}${focusList() ? '' : g ? ` · ${P.g ? 'today' : 'next skill day'}: <b>${esc(g.pillar)}</b>` : ''}</span></button>`;
 }
 function hgPrioPick() {
   const P = prefs.plan; if (!P) return openPlanSetup(true);
@@ -198,6 +235,10 @@ function hgTog(w) { hgOpen[w] = !hgOpen[w]; renderHome(); }
 // THIS WEEK, in one line: how many of each session and which days
 function hgWeekHTML(k, todayId) {
   const wk = (prefs.bp && prefs.bp.week) || H.weekPlan, td = dowOf(k), DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const F = focusList();
+  if (F) { const grp = [[], []], rs = []; let n = 0; wk.forEach((id, i) => { if (id === 'rest') rs.push(i); else grp[n++ % 2].push(i); });
+    const dd = i => i === td ? `<b>${DN[i]}</b>` : DN[i];
+    return `<div class="hg-week"><small>THIS WEEK</small><span>${F.map((f, j) => `${esc(f.name)} ${grp[j].length}×: ${grp[j].map(dd).join(' ')}`).join(' · ')}${rs.length ? ` · Rest: ${rs.map(dd).join(' ')}` : ''}</span></div>`; }
   const label = { skill: 'Skill + speed', strength: 'Strength', rest: 'Rest' }, grp = {};
   wk.forEach((id, i) => { if (!label[id]) return; (grp[id] = grp[id] || []).push(i); });
   const parts = ['skill', 'strength', 'rest'].filter(id => grp[id]).map(id => `${label[id]}${id === 'rest' ? '' : ' ' + grp[id].length + '×'}: ${grp[id].map(i => i === td ? `<b>${DN[i]}</b>` : DN[i]).join(' ')}`);
@@ -246,11 +287,15 @@ function hgHow() {
       <li><b>Rest</b> if ${H.restAfterDays}+ days since a rest day, or sleep debt over ${H.debtHigh} hrs.</li>
       <li><b>Easy</b> if load ratio over ${H.ratioHigh}, sleep debt over ${H.debtOk} hrs, under ${H.hardGapHours} hrs since the last hard day (effort ${H.hardEffort}+), or the morning after a late shift.</li>
       <li>Otherwise <b>your planned day</b>. Every session = warm-up ${H.warmupMin} + main work + cooldown ${H.cooldownMin} + stretch ${H.stretchMin} min.</li>
+      <li><b>With 2 priorities picked, every session is one of them.</b> Training days take turns: 1st priority, 2nd, 1st… Hard or easy still follows the rules above.</li>
       <li><b>The main work comes from your goals</b> (My plan): your priorities (8 to 12 weeks) first, then the lowest-graded skill pillar, and inside it the skill you graded lowest. Tap "+ Chart action" to add one of your chart actions to the session; tick it and it counts toward that pillar's grade.</li>
     </ol>
     <p class="hg-fine">${H.ratioNote} All numbers can be changed in rulesConfig.js.</p>`);
 }
-function hgOver(id) { const o = HP().over; if (suggest(sel).auto === id) delete o[sel]; else o[sel] = id; savePrefs(); renderHome(); }
+function hgOver(id) { const o = HP().over, G = suggest(sel);
+  if (id === 'f0' || id === 'f1') { if (G.auto !== 'rest' && G.focusAuto === +id[1]) delete o[sel]; else o[sel] = id; }
+  else if (G.auto === id) delete o[sel]; else o[sel] = id;
+  savePrefs(); renderHome(); }
 function hgInfo() {
   askConfirm('Load ratio', `Session load = minutes × effort. Last 7 days ÷ your usual week (last 28 days ÷ 4). Under ${H.ratioLow}: room to add a session. ${H.ratioLow}–${H.ratioHigh}: on target. Over ${H.ratioHigh}: high. ${H.ratioNote}`, 'OK', () => {});
 }
@@ -267,11 +312,11 @@ function hgSheet(html) {
 function hgClose() { hgStopTick(); hs = null; const el = $('#hgSet'); if (el) el.classList.remove('open'); renderAll(); }
 function hgStart() {
   const G = suggest(sel); if (G.id === 'rest') return hgRecovery();
-  const P = plan(G.id); hs = { kind: 'sess', id: G.id, title: P.name.toUpperCase(), P, done: [], min: P.total, eff: P.effort, t0: Date.now() };
+  const P = plan(G.id, G); hs = { kind: 'sess', id: G.id, title: P.name.toUpperCase(), P, done: [], min: P.total, eff: P.effort, t0: Date.now() };
   hgSessDraw();
 }
 function hgSessDraw() {
-  const P = hs.P, canCount = !!window.bpOpen && hs.id !== 'easy';
+  const P = hs.P, canCount = !!window.bpOpen && hs.id !== 'easy' && !['speed', 'iq', 'move'].includes(P.focusKey);
   hgSheet(`<h2 class="ps-h">${P.name}</h2><p class="ps-p">${P.total} min · effort ${P.effort} · includes ${H.warmupMin + H.cooldownMin + H.stretchMin} min warm-up, cooldown and stretch</p>
     <div class="hg-sl">${P.steps.map((s, i) => `<div class="${hs.done.includes(i) ? 'hg-ok' : ''}"><button class="hg-tick" onclick="hgStep(${i})"><i>${hs.done.includes(i) ? '✓' : i + 1}</i><span>${esc(s)}</span></button>
       ${i === 1 && canCount ? `<button class="hg-sm" onclick="bpOpen('skill')">Count reps</button>` : ''}${/cooldown|stretch|Mobility/i.test(s) ? `<button class="hg-sm" onclick="hgRecovery('Home stretch')">Guided stretch</button>` : ''}</div>`).join('')}</div>
@@ -287,7 +332,8 @@ function hgEff(n) { hs.eff = n; hs.min = +($('#hgMin') || {}).value || hs.min; h
 function hgFinish() {
   const min = Math.round(+$('#hgMin').value); if (!(min > 0)) return showToast('Type the minutes');
   const k = sel, d = db[k] = db[k] || blankDay(), t = k === todayKey() ? Math.max(0, Math.round(nowMin() / 5) * 5 - min) : H.defaultEndTime - min;
-  const cats = hs.id === 'skill' ? ['speed'] : hs.id === 'strength' ? ['str'] : [];
+  const FC = { speed: ['speed'], fin: ['fin'], drib: ['drib', 'mast'], pass: ['pass'], aerial: ['core'] };
+  const cats = hs.P.focusKey ? (FC[hs.P.focusKey] || []) : hs.id === 'skill' ? ['speed'] : hs.id === 'strength' ? ['str'] : [];
   d.entries.push({ id: uid(), cat: 'train', type: hs.P.name + ' session', t, min, rpe: hs.eff, cats, guide: true });
   if (hs.id !== 'easy') d.rest = false;
   if (hs.P.goal && hs.done.includes(hs.P.goal.idx) && typeof markAct === 'function') { try { markAct(hs.P.goal.pi, hs.P.goal.ai, k, true); savePrefs(); } catch (e) { console.error(e); } }
