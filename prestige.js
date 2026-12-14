@@ -149,6 +149,11 @@ try { const P = prefs.plan, OLD = ['Placement reps', 'Weak-foot reps', 'First-ti
     PILLAR_LIB.fin[1].forEach(([skill, n], i) => { const a = fin.acts[i]; if (a && OLD.includes(a.skill)) { a.skill = skill; a.n = n; } });
     prefs.finNames1 = 1; savePrefs(); } } catch (e) { console.error(e); }
 
+// Ball control rebuilt (v134): the 6 old tasks (circuit, quick feet, match stats) replaced. Grade kept, marks start fresh.
+try { const P = prefs.plan, bc = P && P.pillars && P.pillars.find(pl => pl.name === 'Ball control' || pl.name === 'Dribbling at speed');
+  if (bc && !prefs.ballCtl1 && typeof pillarFromLib === 'function') {
+    const fresh = pillarFromLib('drib'); bc.name = 'Ball control'; bc.acts = fresh.acts; prefs.ballCtl1 = 1; savePrefs(); } } catch (e) { console.error(e); }
+
 Object.assign(window, { prSpeed, prLevelPick, prSetLevel, prPillar, prLevelName: () => lvlName(curLvl()) });
 applyLevel();
 try { spdSyncGrade(); renderAll(); } catch (e) {}

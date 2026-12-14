@@ -5948,8 +5948,11 @@ const PILLAR_LIB = {
     ['Positioning', 'Spot 2 good and 2 bad positions in your film', ''], ['Tactics', 'Watch a full match and note both formations', ''], ['Position drills', 'Do 1 position-specific drill', 'cat:pos']]],
   body: ['Recovery & diet', [['Sleep', 'Sleep 8 hours', 'sleep'], ['Mobility', 'Stretch 10+ min', 'mob'], ['Nutrition', 'Eat 3 proper meals', 'meals'],
     ['Hydration', 'Drink 2 litres', 'water'], ['Injury prevention', '3 × 5 Nordics or Copenhagen planks', 'cat:prehab'], ['Rest', 'Planned rest day, no hard training', '']]],
-  drib: ['Ball control', [['18-yard box circuit', 'Dribbling circuit in the 18-yard box, same route every time', 'cat:drib'], ['Quick feet', '5 min fast footwork', 'cat:mast'], ['Weak foot', '10 min weak-foot dribbling', 'cat:weak'],
-    ['1v1 moves', '20 reps of your best move each side', ''], ['Beating a defender', 'Beat a defender 3 times in a match', ''], ['Into the box', '2 dribbles into the box in a match', '']]],
+  // Ball control = how well you move, receive and control the ball. No match stats, no agility without a ball.
+  // Every task: a ball and a small space. You tap it when you've done it (the app can't judge quality without video).
+  drib: ['Ball control', [['Close Control', '5 rounds of 60s keeping the ball inside a 5 × 5 yd box', ''], ['Ball Mastery', '200 touches: toe taps, sole rolls, inside-outside', ''],
+    ['First Touch', '20 clean first touches off a wall into the direction you chose', ''], ['Weak-Foot Control', '100 touches with your weaker foot only', ''],
+    ['Turns & Changes of Direction', '20 clean turns each side: drag-back, Cruyff, inside cut, outside cut', ''], ['Juggling', 'Juggle with both feet: 50 in a row', '', [50, 'in a row']]]],
   // D rank finishing: 6 categories, all doable alone (no keeper, no partner). Reps and points unchanged.
   fin: ['Finishing', [['Ambidextrous', '50 finishes, both feet', 'cat:fin'], ['Quick Feet & Finish', 'Ladder or cone footwork, then shoot straight away. 30 finishes', ''], ['Dribble & Finish', 'Dribble round cones, make space, shoot. 30 finishes', ''],
     ['First-Time Finishing', 'Volleys, half-volleys and tap-ins off a wall or your own toss. 20 finishes', ''], ['Shot Variety', '10 shots: driven, placed, near post, far post. Score 7 or more', '', [7, '/10']], ['Speed & Finish', 'Sprint or carry the ball at speed, then shoot', '']]],
@@ -6168,7 +6171,7 @@ let route = null;
 function askPlanRoute(entry, day) {
   const P = plan(); if (!P || !entry) return;
   const cats = entry.cats || KIND_CATS[entry.kind] || [];
-  const CAT_WORD = { fin: 'finish', speed: 'speed', power: 'speed', str: 'speed', engine: 'speed', drib: 'dribbl', mast: 'dribbl', weak: 'dribbl', touch: 'dribbl', pass: 'pass', pos: 'iq', prehab: 'recover', core: 'recover', cool: 'recover' };
+  const CAT_WORD = { fin: 'finish', speed: 'speed', power: 'speed', str: 'speed', engine: 'speed', drib: 'ball', mast: 'ball', weak: 'ball', touch: 'ball', pass: 'pass', pos: 'iq', prehab: 'recover', core: 'recover', cool: 'recover' };
   const words = [...cats.map(c => CAT_WORD[c]).filter(Boolean), ...(entry.type + ' ' + (entry.kind || '')).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)];
   let pi = P.pillars.findIndex(pl => words.some(w => pl.name.toLowerCase().includes(w.slice(0, 6))));
   if (pi < 0) pi = P.pillars.findIndex(pl => pl.acts.some(a => a.auto && a.auto.startsWith('cat:') && cats.includes(a.auto.slice(4))));
