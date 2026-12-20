@@ -22,9 +22,12 @@ function adviceHTML() {
   let head, lines;
   if (id === 'rest') { head = 'Rest day'; lines = ['No training today. Rest is part of training.', `Optional: ${H.recoveryMinMin}+ min stretch, a walk, or a swim.`, `Sleep target tonight: ${sleepT} hrs.`]; }
   else if (id === 'easy') { head = 'Easy day'; lines = [G && G.why ? G.why + '.' : 'Keep it light today.', `Do ${H.recoveryMinMin}+ min recovery work after.`, `Sleep target tonight: ${sleepT} hrs.`]; }
-  else { head = 'Training day'; lines = [`After the session: cooldown ${H.cooldownMin} min + stretch ${H.stretchMin} min.`, `Recovery work counts at ${H.recoveryMinMin}+ min with the timer.`, `Sleep target tonight: ${yHard ? H.sleepTargetAfterHard : H.sleepTarget} hrs.`]; }
-  return `<div class="rt-card rt-adv"><small>TODAY</small><b>${head}</b><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
-    <button class="rt-go" onclick="hgRecovery()">Start recovery timer</button></div>`;
+  else { head = 'Training day'; lines = [`After the session: cooldown ${H.cooldownMin} min + stretch ${H.stretchMin} min.`, `Aim for ${H.recoveryMinMin}+ min recovery work today.`, `Sleep target tonight: ${yHard ? H.sleepTargetAfterHard : H.sleepTarget} hrs.`]; }
+  const today = recEntries(k), tm = recMinOn(k);
+  return `<div class="rt-card rt-adv"><small>TODAY</small><b>${head}</b>
+    <div class="rt-today"><b>${tm} min</b><span>recovery logged today</span>${today.map(e => `<em>${esc(e.type)} ${e.min || 0} min</em>`).join('')}</div>
+    <ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    <div class="rt-btns"><button class="rt-go" onclick="openSheet('mob')">+ Log recovery</button><button class="rt-go2" onclick="hgRecovery()">Start timer</button></div></div>`;
 }
 
 /* ---------- 2. sleep, last 7 nights ---------- */

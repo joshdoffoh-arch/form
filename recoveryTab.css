@@ -36,3 +36,11 @@
 .rt-h b{font-size:12px;color:var(--text)}
 .rt-h em{font-style:normal;font-size:10px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 .rt-h.z{grid-template-columns:1.1fr 4fr;color:var(--muted)}
+.rt-today{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:2px 0 8px}
+.rt-today b{font-size:22px;font-weight:800;color:var(--mob,#5bc0eb)}
+.rt-today span{font-size:12px;color:var(--muted);margin-right:4px}
+.rt-today em{font-style:normal;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:3px 8px}
+.rt-btns{display:flex;gap:8px}
+.rt-btns .rt-go{flex:1.4}
+.rt-go2{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:11px;font-weight:700;font-size:14px}
+.rt-add{float:right;margin-top:-34px;font:inherit;font-size:12px;font-weight:800;color:var(--good);background:none;border:1px solid color-mix(in srgb,var(--good) 50%,var(--line));border-radius:10px;padding:6px 10px}

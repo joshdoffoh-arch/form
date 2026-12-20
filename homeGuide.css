@@ -206,3 +206,12 @@
 .hg-heat i{aspect-ratio:1.7}
 /* the stretch timer pill and Day recap never overlap: while a timer runs, the recap button steps aside */
 body:has(#tmrPill.show) .buddy{opacity:0!important;pointer-events:none!important;transform:scale(.6)!important}
+/* logged today, at a glance */
+.hg-log{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:-4px 0 12px}
+.hg-log small{font-size:10px;letter-spacing:1px;font-weight:800;color:var(--muted);margin-right:2px}
+.hg-log span{font-size:12px;color:var(--muted)}
+.hg-lc{font:inherit;font-size:11px;font-weight:700;border-radius:9px;padding:4px 8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.hg-lc.t{border-color:color-mix(in srgb,var(--train) 60%,var(--line))}
+.hg-lc.r{border-color:color-mix(in srgb,var(--mob) 60%,var(--line))}
+.hg-lc.f,.hg-lc.w{border-color:color-mix(in srgb,var(--fuel) 60%,var(--line))}
+.hg-lc.s{border-color:color-mix(in srgb,var(--sleep) 60%,var(--line))}

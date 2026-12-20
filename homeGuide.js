@@ -170,11 +170,22 @@ function focusPlan(f, easy) {
     focusKey: f.key, goal: cIdx != null ? { ...g, idx: cIdx } : null, g: easy ? null : g };
 }
 const mealsOnDay = k => getDay(k).entries.filter(e => e.cat === 'meal').length;
+// recovery minutes = every recovery / mobility / rehab entry logged that day (timer or typed in).
+// The SAME number the Recovery tab shows, so Home and the tab always agree.
 function recoveryMin(k, restDay) {
-  return getDay(k).entries.reduce((a, e) => {
-    if (e.cat === 'mob' && e.guided) return a + (e.min || 0);
-    if (restDay && ((e.cat === 'rehab') || (e.cat === 'mob' && H.restDayRecovery.includes(e.rec)))) return a + (e.min || 0);
-    return a; }, 0);
+  return getDay(k).entries.reduce((a, e) => e.cat === 'mob' || e.cat === 'rehab' ? a + (e.min || 0) : a, 0);
+}
+// TODAY'S LOG at a glance: everything logged on this day, as small chips under the 4 cards
+function hgLogHTML(k) {
+  const d = getDay(k), chips = [];
+  if (d.sleepSet) chips.push(['s', `Sleep ${r1(d.sleep)} h`, "openSheet('sleep')"]);
+  d.entries.slice().sort((a, b) => (a.t ?? 9999) - (b.t ?? 9999)).forEach(e => {
+    if (e.cat === 'meal') chips.push(['f', e.type, "openSheet('fuel')"]);
+    else if (e.cat === 'train') chips.push(['t', `${e.type.replace(/ session$/, '')} ${e.min || 0} min`, "openSheet('train')"]);
+    else if (e.cat === 'mob' || e.cat === 'rehab') chips.push(['r', `${e.type} ${e.min || 0} min`, "showView('rec')"]);
+  });
+  if (d.water) chips.push(['w', 'Water 2L+', "openSheet('fuel')"]);
+  return `<div class="hg-log"><small>${k === todayKey() ? 'LOGGED TODAY' : 'LOGGED'}</small>${chips.length ? chips.map(([c, t, fn]) => `<button class="hg-lc ${c}" onclick="${fn}">${esc(t)}</button>`).join('') : '<span>Nothing yet. Tap + Log activity.</span>'}</div>`;
 }
 
 /* =====================================================================
@@ -353,7 +364,7 @@ function hgPartsRender(k) {
     ${card('Training', done ? 'Done' : rest ? 'Rest' : 'To do', done ? `${trainEntries(k).filter(e => entryLoad(e) > 0).length} session${trainEntries(k).filter(e => entryLoad(e) > 0).length > 1 ? 's' : ''}` : rest ? 'rest day' : 'planned', "openSheet('train')", done ? 'ok' : '')}
     ${card('Nutrition', `${meals}/${mealT}`, 'meals', "openSheet('fuel')", meals >= mealT ? 'ok' : '')}
     ${card('Sleep', d.sleepSet ? r1(d.sleep) + ' h' : '—', `target ${H.sleepTarget} h`, "openSheet('sleep')", d.sleepSet && d.sleep >= H.sleepTarget ? 'ok' : '')}
-  </div>`;
+  </div>` + hgLogHTML(k);
 }
 function hgHow() {
   const k = sel, d = getDay(k), p = parts(d, k), w = MODE_WEIGHTS[p.mode], sp = sleepPenalty(d, k), total = score(d, k);
