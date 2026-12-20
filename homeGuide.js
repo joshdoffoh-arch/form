@@ -184,8 +184,12 @@ function renderHome() {
   const tv = $('#todayView'); if (!tv) return;
   try { prioMigrate(); } catch (e) {}
   let el = $('#hgHome');   // the mix: your old Home stays, the guide sits right under "+ Log activity"
-  if (!el) { const log = tv.querySelector('.home-log'); if (!log) return; log.insertAdjacentHTML('afterend', '<div id="hgHome"></div>'); el = $('#hgHome'); }
   tv.classList.add('hg-mix');
+  hgPartsRender(sel);
+  if (!el) { const pa = $('#hgParts'); if (!pa) return; pa.insertAdjacentHTML('afterend', '<div id="hgHome"></div>'); el = $('#hgHome'); }
+  hgStreakLine(sel);
+  const hero = tv.querySelector('.hero'); if (hero && !hero.dataset.hg) { hero.dataset.hg = 1; hero.onclick = hgHow; hero.style.cursor = 'pointer';
+    const lab = hero.querySelector('.hero-label'); if (lab) lab.insertAdjacentHTML('afterend', '<div class="hg-hint">How it works</div>'); }
   const k = sel, isToday = k === todayKey(), G = suggest(k), P = plan(G.id, G), now = Date.now(), F = focusList();
   const L = loadInfo(k), S = sleepInfo(k), N = nextHard(isToday ? now : dayMs(k, 12 * 60));
   const logged = trainEntries(k).filter(e => entryLoad(e) > 0), lload = logged.reduce((a, e) => a + entryLoad(e), 0);
@@ -206,7 +210,7 @@ function renderHome() {
     </div>
 `;
   let row = $('#hgRow'); if (!row) { const bal = $('#balance'); (bal || el).insertAdjacentHTML('afterend', '<div id="hgRow"></div>'); row = $('#hgRow'); }
-  hgPartsRender(k);
+  hgMoreRender(k);
   row.innerHTML = `<div class="hg-row">
       <button class="hg-mt" onclick="hgInfo()"><small>LOAD RATIO</small><b>${L.ratio == null ? '—' : L.ratio.toFixed(2)}</b>
         <div class="hg-bar"><i style="width:${Math.min(100, L.week / max * 100)}%"></i><em style="left:${Math.min(100, L.chronic / max * 100)}%"></em></div>
@@ -251,21 +255,81 @@ const hgOpen = { steps: true, chg: false };
 function hgTog(w) { hgOpen[w] = !hgOpen[w]; renderHome(); }
 // THIS WEEK, in one line: how many of each session and which days
 function hgWeekHTML(k, todayId) {
-  // THE WEEK AT A GLANCE: 7 boxes, what each day is. Priority 1 = green, priority 2 = blue, rest = grey.
+  // THE WEEK AT A GLANCE: what each day is + done / missed / today / upcoming / rest.
   const wk = (prefs.bp && prefs.bp.week) || H.weekPlan, td = dowOf(k), DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const F = focusList(), short = n => n.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), b = blockOn();
-  let n = 0;
+  const F = focusList(), short = n => n.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), b = blockOn(), mon = addDays(k, -td), now = todayKey();
+  let n = 0, planned = 0, doneN = 0;
   const cells = wk.map((id, i) => {
+    const kd = addDays(mon, i);
     let lab, cls;
     if (id === 'rest') { lab = F ? 'REST' : 'Rest'; cls = 'r'; }
     else if (F) { const f = n++ % 2; lab = short(F[f].name); cls = 'p' + f; }
     else { lab = { skill: 'Skill', strength: 'Strength', easy: 'Easy' }[id] || id; cls = id === 'easy' ? 'e' : 'p0'; }
-    return `<div class="hg-wd ${cls} ${i === td ? 'now' : ''}"><small>${DN[i]}</small><b>${esc(lab)}</b></div>`;
+    const trained = trainEntries(kd).some(e => entryLoad(e) > 0);
+    let st = 'u', mark = '';
+    if (id === 'rest') { st = 'rs'; mark = kd <= now ? '·' : ''; }
+    else { planned++; if (trained) { st = 'd'; mark = '✓'; doneN++; } else if (kd < now) { st = 'm'; mark = '✗'; } else if (kd === now) { st = 't'; mark = 'Today'; } else mark = ''; }
+    return `<div class="hg-wd ${cls} hg-s-${st} ${i === td ? 'now' : ''}"><small>${DN[i]}</small><b>${esc(lab)}</b><em>${mark}</em></div>`;
   });
-  return `<button class="hg-wkl" ${F ? 'onclick="hgPrioPick()"' : ''}><small>${F && b ? `YOUR PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}` : 'THIS WEEK'}</small>${F ? `<span><i class="p0"></i>${esc(F[0].name)} <i class="p1"></i>${esc(F[1].name)}</span>` : ''}</button><div class="hg-wks">${cells.join('')}</div>`;
+  const head = F && b ? `PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}` : 'THIS WEEK';
+  return `<button class="hg-wkl" ${F ? 'onclick="hgPrioPick()"' : ''}><small>${head} · ${doneN}/${planned} SESSIONS DONE</small>${F ? `<span><i class="p0"></i>${esc(F[0].name)} <i class="p1"></i>${esc(F[1].name)}</span>` : ''}</button><div class="hg-wks">${cells.join('')}</div>
+    <div class="hg-wkey"><span>✓ done</span><span>✗ missed</span><span>dashed = upcoming</span></div>`;
+}
+// ONE rule everywhere: a day is "on track" when its consistency is 60%+. Streak and week use the same rule.
+const onTrack = key => hasData(db[key]) && score(db[key], key) >= GOOD_DAY;
+function hgStreakLine(k) {
+  const el = $('#streak'); if (!el) return;
+  const now = todayKey(), mon = addDays(k, -dowOf(k)), end = k < now ? addDays(mon, 6) < now ? addDays(mon, 6) : now : now;
+  let good = 0, days = 0; for (let d = mon; d <= end; d = addDays(d, 1)) { days++; if (onTrack(d)) good++; }
+  const st = currentStreak();
+  el.innerHTML = `${st ? `<b>${st}-day</b> streak` : `Hit <b>${GOOD_DAY}%</b> today to start a streak`} · <b>${good}/${days}</b> days on track this week`;
 }
 function hgChart(k) { const h = HP(); h.chart = h.chart || {}; if (h.chart[k]) delete h.chart[k]; else h.chart[k] = true; savePrefs(); renderHome(); }
 function hgDismiss(k) { const h = HP(); h.dis = h.dis || {}; h.dis[k] = true; savePrefs(); renderHome(); }
+/* ---------- PERSONAL BESTS · LAST 30 DAYS · INSIGHTS (only from what you logged) ---------- */
+function hgMoreRender(k) {
+  let el = $('#hgMore'); if (!el) { const pc = $('#planCard'); if (!pc) return; pc.insertAdjacentHTML('afterend', '<div id="hgMore"></div>'); el = $('#hgMore'); }
+  el.innerHTML = hgPBHTML() + hgHeatHTML() + hgInsightHTML();
+}
+function longestStreak() {
+  const keys = Object.keys(db).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort(); let best = 0, cur = 0, prev = null;
+  keys.forEach(x => { if (onTrack(x)) { cur = prev && addDays(prev, 1) === x ? cur + 1 : 1; prev = x; best = Math.max(best, cur); } else { cur = 0; prev = null; } });
+  return best;
+}
+function hgPBHTML() {
+  const out = [];
+  try { const S = spd(), all = [...S.results, ...(S.archive || [])].filter(r => isFinite(r.value) && !r.unverified);
+    SP_TESTS.forEach(id => { const rs = all.filter(r => r.testId === id); if (!rs.length) return;
+      const b = rs.reduce((m, r) => spBetter(id, r.value, m.value) ? r : m, rs[0]);
+      out.push(`<div><small>${esc(spT(id).short)}</small><b>${spFmt(id, b.value)}${spU(id)}</b><span>${noteDate(b.date)}</span></div>`); }); } catch (e) {}
+  const ls = longestStreak(); if (ls) out.push(`<div><small>Longest streak</small><b>${ls} day${ls > 1 ? 's' : ''}</b><span>60%+ days</span></div>`);
+  if (!out.length) return '';
+  return `<div class="hg-sec"><div class="hg-sh">PERSONAL BESTS</div><div class="hg-pb">${out.join('')}</div></div>`;
+}
+function hgHeatHTML() {
+  const now = todayKey(), cells = []; let good = 0, logged = 0;
+  for (let i = 29; i >= 0; i--) { const x = addDays(now, -i), d = db[x];
+    if (!hasData(d)) { cells.push(`<i class="h0" title="${x}"></i>`); continue; }
+    logged++; const sc = score(d, x); if (sc >= GOOD_DAY) good++;
+    cells.push(`<i class="${sc >= GOOD_DAY ? 'h3' : sc >= 30 ? 'h2' : 'h1'}${x === now ? ' hn' : ''}" title="${x}: ${sc}%"></i>`); }
+  return `<div class="hg-sec"><div class="hg-sh">LAST 30 DAYS <span>${good} of 30 days on track</span></div><div class="hg-heat">${cells.join('')}</div>
+    <div class="hg-hk"><span><i class="h3"></i>60%+</span><span><i class="h2"></i>30–59%</span><span><i class="h1"></i>under 30%</span><span><i class="h0"></i>nothing logged</span></div></div>`;
+}
+function hgInsightHTML() {
+  const now = todayKey(), wk = (prefs.bp && prefs.bp.week) || H.weekPlan, ins = [];
+  let plan = 0, done = 0, restHard = 0;
+  for (let i = 1; i <= 14; i++) { const x = addDays(now, -i), id = wk[dowOf(x)], tr = trainEntries(x).some(e => entryLoad(e) > 0);
+    if (id === 'rest') { if (isHard(x)) restHard++; } else { plan++; if (tr) done++; } }
+  if (done || Object.keys(db).length > 7) ins.push(`You trained on <b>${done} of ${plan}</b> planned training days in the last 2 weeks.`);
+  if (restHard) ins.push(`<b>${restHard}</b> hard session${restHard > 1 ? 's' : ''} on a rest day in the last 2 weeks. Rest days only count when you rest.`);
+  const nights = []; for (let i = 0; i < 7; i++) { const d = db[addDays(now, -i)]; if (d && d.sleepSet) nights.push(d.sleep); }
+  if (nights.length >= 3) { const avg = nights.reduce((a, b) => a + b, 0) / nights.length; ins.push(`Sleep: <b>${r1(avg)} hrs</b> average over ${nights.length} logged nights (target ${H.sleepTarget}).`); }
+  try { const S = spd(); for (const id of SP_TESTS) { const rs = S.results.filter(r => r.testId === id && isFinite(r.value) && !r.unverified).sort((a, b) => a.date < b.date ? -1 : 1);
+    if (rs.length < 2) continue; const best = rs.reduce((m, r) => spBetter(id, r.value, m.value) ? r : m, rs[0]);
+    if (best !== rs[0]) { ins.push(`${esc(spT(id).short)}: <b>${spFmt(id, rs[0].value)}${spU(id)}</b> first test, <b>${spFmt(id, best.value)}${spU(id)}</b> best.`); break; } } } catch (e) {}
+  if (!ins.length) return '';
+  return `<div class="hg-sec"><div class="hg-sh">INSIGHTS <span>from what you logged</span></div><ul class="hg-ins">${ins.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+}
 // what isn't logged yet today (only items whose time has come). Tap one to log it.
 function hgPrioHTML(k, id) {
   const P = H.priorities, t = nowMin(), d = getDay(k), has = type => d.entries.some(e => e.cat === 'meal' && e.type === type), out = [];
@@ -278,12 +342,18 @@ function hgPrioHTML(k, id) {
 }
 /* ---------- THE % BREAKDOWN: what makes up today's consistency %, and how it's worked out ---------- */
 function hgPartsRender(k) {
+  // exactly 4 cards. Each opens its own section. Recovery is tracked in minutes, not graded.
   let el = $('#hgParts'); if (!el) { const st = $('#streak'); if (!st) return; st.insertAdjacentHTML('afterend', '<div id="hgParts"></div>'); el = $('#hgParts'); }
-  const d = getDay(k), p = parts(d, k), w = MODE_WEIGHTS[p.mode], sp = sleepPenalty(d, k);
-  const name = { mob: 'Recovery', train: 'Training', fuel: 'Eating', rehab: 'Rehab' };
-  const cats = Object.keys(w); if (!cats.includes('train') && !cats.includes('rehab')) cats.splice(1, 0, 'train');
-  el.innerHTML = `<div class="hg-parts">${cats.map(c => `<button onclick="hgHow()"><small>${name[c]}</small><b>${w[c] == null ? 'Rest' : Math.round(Math.min(1, p[c]) * 100) + '%'}</b></button>`).join('')}
-    <button onclick="hgHow()"><small>Sleep</small><b>${!d.sleepSet ? '—' : sp.total ? '−' + sp.total + '%' : 'OK'}</b></button><button class="hg-pq" onclick="hgHow()">%</button></div>`;
+  const d = getDay(k), p = parts(d, k), G = suggest(k), rest = G.id === 'rest';
+  const done = trainEntries(k).some(e => entryLoad(e) > 0), meals = mealsOnDay(k), mealT = rest ? H.mealsRestDay : H.mealsTrainingDay;
+  const recM = recoveryMin(k, rest);
+  const card = (n, v, sub, fn, cls) => `<button class="${cls || ''}" onclick="${fn}"><small>${n}</small><b>${v}</b><span>${sub}</span></button>`;
+  el.innerHTML = `<div class="hg-parts">
+    ${card('Recovery', recM + ' min', `target ${H.recoveryMinMin}+`, "showView('rec')", recM >= H.recoveryMinMin ? 'ok' : '')}
+    ${card('Training', done ? 'Done' : rest ? 'Rest' : 'To do', done ? `${trainEntries(k).filter(e => entryLoad(e) > 0).length} session${trainEntries(k).filter(e => entryLoad(e) > 0).length > 1 ? 's' : ''}` : rest ? 'rest day' : 'planned', "openSheet('train')", done ? 'ok' : '')}
+    ${card('Nutrition', `${meals}/${mealT}`, 'meals', "openSheet('fuel')", meals >= mealT ? 'ok' : '')}
+    ${card('Sleep', d.sleepSet ? r1(d.sleep) + ' h' : '—', `target ${H.sleepTarget} h`, "openSheet('sleep')", d.sleepSet && d.sleep >= H.sleepTarget ? 'ok' : '')}
+  </div>`;
 }
 function hgHow() {
   const k = sel, d = getDay(k), p = parts(d, k), w = MODE_WEIGHTS[p.mode], sp = sleepPenalty(d, k), total = score(d, k);
@@ -300,6 +370,10 @@ function hgHow() {
   hgSheet(`<div class="hg-tot"><b>${total}%</b><span>${p.mode === 'rest' ? 'Recovery day: recovery and eating count 50/50' : p.mode === 'injured' ? 'Injury mode: rehab, recovery and eating count equally' : 'Training day: recovery, training and eating count a third each'}</span></div>
     <div class="hg-hws">${lines.join('')}</div>
     <p class="hg-fine">${GOOD_DAY}%+ counts as a good day and keeps your streak going.</p>
+    <div class="hg-h">HOW THE NUMBERS AGREE</div>
+    <ol class="hg-alg"><li>A day is <b>on track</b> at ${GOOD_DAY}%+. The streak is on-track days in a row. "This week" counts on-track days from Monday to today.</li>
+      <li><b>Sessions done</b> (the week strip) counts planned training days that have a session logged. Rest days never count as sessions, so extra training on a rest day isn't rewarded.</li>
+      <li><b>Speed rank</b> is separate: it only moves with real test times.</li></ol>
     <div class="hg-h">HOW TODAY'S SUGGESTION IS PICKED</div>
     <ol class="hg-alg">
       <li><b>Load</b> = minutes × effort (1–10) for every session. Last 7 days ÷ your usual week (last 28 days ÷ 4) = load ratio. Under ${H.ratioLow}: room to add. ${H.ratioLow}–${H.ratioHigh}: on target. Over ${H.ratioHigh}: high.</li>
@@ -406,6 +480,8 @@ function hgRecSave() {
 const _rt = renderToday;
 renderToday = function () { const r = _rt.apply(this, arguments); try { renderHome(); } catch (e) { console.error(e); } return r; };
 // the old "yesterday, wrapped" score pop-up belongs to the old Home: close it
+// the floating green button = your day recap. Give it a label so its purpose is obvious.
+try { const bd = $('#buddy'); if (bd && !bd.querySelector('em')) { bd.insertAdjacentHTML('beforeend', '<em>Day recap</em>'); bd.classList.add('hg-bd'); } } catch (e) {}
 Object.assign(window, { hgChart, hgPrioWeeks, hgTog, hgDismiss, hgPrioPick, hgPrioTap, hgPrioSave, hgHow, hgMinIn, hgStart, hgClose, hgOver, hgInfo, hgStep, hgEff, hgFinish, hgRecovery, hgPause, hgRecSave, renderHome, hgSuggest: suggest });
 try { renderHome(); } catch (e) { console.error(e); }
 })();
