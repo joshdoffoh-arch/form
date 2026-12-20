@@ -204,3 +204,5 @@
 /* never hide content behind the bottom bar (and the recap button) */
 .app{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .hg-heat i{aspect-ratio:1.7}
+/* the stretch timer pill and Day recap never overlap: while a timer runs, the recap button steps aside */
+body:has(#tmrPill.show) .buddy{opacity:0!important;pointer-events:none!important;transform:scale(.6)!important}

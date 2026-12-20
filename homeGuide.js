@@ -196,7 +196,7 @@ function renderHome() {
   const meals = mealsOnDay(k), mealT = G.id === 'rest' ? H.mealsRestDay : H.mealsTrainingDay, rec = recoveryMin(k, G.id === 'rest');
   const max = Math.max(L.week, L.chronic * 1.5, 1), nd = new Date(N.at);
   el.innerHTML = `<div class="hg-card">
-      <small>${isToday ? "TODAY'S PLAN" : esc(noteDate(k)).toUpperCase() + ' PLAN'} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
+      <small>${isToday ? "TODAY'S PLAN" : k === addDays(todayKey(), -1) ? "YESTERDAY'S PLAN" : 'PLAN · ' + esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
       <p class="hg-why">${esc(F ? (G.over ? `${G.extra != null ? 'Extra session, your pick.' : 'You picked this.'} Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : `${F[G.focus].name} day. `) : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
       ${hgWeekHTML(k, G.id)}
@@ -263,7 +263,7 @@ function hgWeekHTML(k, todayId) {
     const kd = addDays(mon, i);
     let lab, cls;
     if (id === 'rest') { lab = F ? 'REST' : 'Rest'; cls = 'r'; }
-    else if (F) { const f = n++ % 2; lab = short(F[f].name); cls = 'p' + f; }
+    else if (F) { const f = n++ % 2, AB = { speed: 'SPD', drib: 'BALL', fin: 'FIN', pass: 'PASS', def: 'DEF', move: 'MOVE', iq: 'IQ', aerial: 'AIR', gk: 'GK', mind: 'MIND' }; lab = AB[F[f].key] || short(F[f].name); cls = 'p' + f; }
     else { lab = { skill: 'Skill', strength: 'Strength', easy: 'Easy' }[id] || id; cls = id === 'easy' ? 'e' : 'p0'; }
     const trained = trainEntries(kd).some(e => entryLoad(e) > 0);
     let st = 'u', mark = '';
