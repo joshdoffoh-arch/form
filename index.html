@@ -386,6 +386,20 @@ button.tf-in{cursor:pointer}
 .ff-grid label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px}
 .ff-grid input{width:100%}
 /* SLEEP: simple */
+.cal{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0 10px}
+.cal > button{width:54px;height:54px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:26px;font-weight:700}
+.cal-n{text-align:center;min-width:150px}.cal-n b{display:block;font-size:60px;font-weight:800;letter-spacing:-2px;line-height:1;color:var(--fuel);font-variant-numeric:tabular-nums}
+.cal-n span{font-size:13px;color:var(--muted);font-weight:600}
+.cal-r{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,var(--fuel) var(--v),var(--card2,#1d2128) var(--v));margin:12px 0 4px;outline:none}
+.cal-r::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--fuel);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cal-r::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--fuel)}
+.cal-s{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:12px}
+.cal-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cal-q button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 0;font-size:15px;font-weight:800;color:var(--fuel)}
+.cal-g{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.cal-g button{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700}
+.cal-g b{color:var(--text);font-size:16px;min-width:54px;text-align:center}
+.cal-line{text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:14px}.cal-line.ok{color:var(--good)}
 .slp{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0 18px}
 .slp > button{width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:26px}
 .slp-n{text-align:center;min-width:130px}
@@ -2699,7 +2713,9 @@ function parts(d, k) {
     train: mode === 'rest' ? 0 : Math.min(trainMin / TRAIN_MIN_TARGET, 1),
     rehab: Math.min(rehabMin / 30, 1),
     // heavy day: refuelling within ~2h after the session is part of Fuel (Burke 2017)
-    fuel:  rf ? (meals / 3) * 0.6 + (d.water ? 0.2 : 0) + (rf.ok ? 0.2 : 0)
+    // calories logged: how close to your daily calorie goal (+ water). Old days without calories keep the meals rule.
+    fuel:  d.calSet ? Math.min((d.cal || 0) / calGoal(), 1) * 0.75 + (d.water ? 0.25 : 0)
+         : rf ? (meals / 3) * 0.6 + (d.water ? 0.2 : 0) + (rf.ok ? 0.2 : 0)
               : (meals / 3) * 0.75 + (d.water ? 0.25 : 0),
     sleep: Math.min(d.sleep / 8, 1),
     trainMin, lightMin, mobMin, recMin, napMin, rehabMin, load, mobTarget, meals, mode, heavy, need, rf
@@ -2721,7 +2737,7 @@ function catValue(cat, d, p) {
     mob:   `${p.recMin}<small> min</small>`,
     train: p.mode === 'rest' ? `Rest<small> day</small>` : p.load ? `${p.load}<small> load</small>` : `0<small> min</small>`,
     rehab: `${p.rehabMin}<small> min</small>`,
-    fuel:  `${p.meals}<small> ${p.meals === 1 ? 'meal' : 'meals'}</small>`,
+    fuel:  d.calSet ? `${(d.cal || 0).toLocaleString()}<small> kcal</small>` : `—<small> kcal</small>`,
     sleep: d.sleepSet ? `${d.sleep}<small> h</small>` : `—<small> h</small>`,
   }[cat];
 }
@@ -3890,6 +3906,10 @@ function weekBreakdown() {
 // naps (logged from the Sleep page) count toward sleep and as recovery
 function addNap(min) { addEntry('nap', { type: 'Nap', min }); }
 // Sleep: set an exact value, or nudge it (starting from 8h if nothing's logged yet)
+const calGoal = () => +prefs.calGoal || 2500;
+function setCal(v, nudge) { editDay(d => { d.cal = Math.max(0, Math.min(9000, nudge ? (d.calSet ? d.cal || 0 : 0) + v : v)); d.calSet = true; }); }
+function setCalGoal(v) { prefs.calGoal = Math.max(1000, Math.min(6000, calGoal() + v)); savePrefs(); renderSheet(); }
+function calDrag(el) { const n = $('#calN'); if (n) n.textContent = (+el.value).toLocaleString(); el.style.setProperty('--v', el.value / 60 + '%'); }
 function setSleep(v, nudge) {
   editDay(d => {
     const base = d.sleepSet ? d.sleep : 8;
@@ -4197,32 +4217,21 @@ const PANELS = {
 
   /* FUEL: a proper page. Basics = tap your meals. Details = a food journal with calories & macros.
      No targets: the macro rings show each macro's share of your calories. */
+  /* FUEL: one calorie number. Drag the scale (like a weigh-in) to what you ate today. */
   fuel: (d, p) => {
-    const logged = type => d.entries.find(e => e.cat === 'meal' && e.type === type);
-    const foods = (d.foods || []).slice().sort((a, b) => (a.t ?? 9999) - (b.t ?? 9999));
-    const tot = foods.reduce((a, f) => ({ k: a.k + (+f.kcal || 0), p: a.p + (+f.p || 0), c: a.c + (+f.c || 0), f: a.f + (+f.f || 0) }), { k: 0, p: 0, c: 0, f: 0 });
-    const macroCal = tot.p * 4 + tot.c * 4 + tot.f * 9;
-    const share = g => macroCal ? g / macroCal : 0;
-    const rf = p.rf, detail = fuelMode === 'detail';
-    const mealCards = Object.entries(MEALS).filter(([name]) => MAIN_MEALS.includes(name) || p.rf || logged(name)).map(([name, emoji]) => { const e = logged(name);
-      return `<button class="meal ${e ? 'on' : ''}" onclick="toggleMeal(${q(name)})"><span class="meal-e">${emoji}</span><b>${name === 'Recovery snack' ? 'Snack' : name}</b>
-        <small>${e ? '✓ ' + (e.t != null ? fmtTime(e.t) : 'eaten') : 'Tap when eaten'}</small></button>`; }).join('');
+    const c = d.calSet ? d.cal || 0 : 0, g = calGoal();
     return `
-    <div class="fuel-hero">
-      <div class="fh-side"><span>MEALS</span><b>${p.meals}</b></div>
-      <div class="fh-ring">${ring(132, 12, p.fuel, 'var(--fuel)')}<div><b>${tot.k ? Math.round(tot.k) : p.meals ? '✓' : '—'}</b><span>${tot.k ? 'kcal' : 'today'}</span></div></div>
-      <div class="fh-side"><span>WATER</span><b>${d.water ? '💧' : '—'}</b></div>
+    <div class="cal">
+      <button onclick="setCal(-100, true)">−</button>
+      <div class="cal-n"><b id="calN">${d.calSet ? c.toLocaleString() : '–'}</b><span>calories today</span></div>
+      <button onclick="setCal(100, true)">+</button>
     </div>
-    ${detail || macroCal ? `<div class="macros">${[['P', 'Protein', tot.p, share(tot.p * 4), '#ff7a6b'], ['C', 'Carbs', tot.c, share(tot.c * 4), '#ffb547'], ['F', 'Fats', tot.f, share(tot.f * 9), '#7cc4ff']].map(([l, name, g, s, col]) => `
-      <div class="macro"><div class="mc-ring">${ring(64, 7, s, col)}<span style="color:${col}">${l}</span></div><b>${Math.round(g)}<small>g</small></b><small>${name}${macroCal ? ' · ' + Math.round(s * 100) + '%' : ''}</small></div>`).join('')}</div>` : ''}
-    ${rf ? `<div class="refuel ${rf.ok ? 'ok' : ''}">${rf.ok
-      ? `✓ <b>Refuelled</b> within 2h of your ${rf.session.type}.`
-      : `🍌 <b>Heavy day: refuel by ${fmtTime((rf.end + REFUEL_WINDOW) % 1440)}.</b> Carbs + protein within ~2h of your ${rf.session.type}.`}</div>` : ''}
-    <div class="seg fuel-seg"><button class="${detail ? '' : 'on'}" onclick="setFuelMode('basic')">Basics</button><button class="${detail ? 'on' : ''}" onclick="setFuelMode('detail')">Details</button></div>
-    ${detail ? `<div class="fj"><div class="fj-h"><b>Food diary</b></div>${foodDiaryHTML(d, foods)}</div>`
-    : `<div class="meals">${mealCards}</div>${foodDiaryHTML(d, foods)}`}
-    <button class="meal water ${d.water ? 'on' : ''}" onclick="editDay(d => d.water = !d.water)"><span class="meal-e">💧</span><b>Hydrated</b><small>${d.water ? '✓ 2L+ today' : '2 litres or more'}</small></button>
-    ${isInjured(sel) ? '<div class="note" style="margin-top:12px"><b>Injured:</b> get protein in every meal. It helps your body repair.</div>' : ''}`;
+    <input type="range" class="cal-r" min="0" max="6000" step="50" value="${c}" style="--v:${c / 60}%" oninput="calDrag(this)" onchange="setCal(+this.value)">
+    <div class="cal-s"><span>0</span><span>3,000</span><span>6,000</span></div>
+    <div class="cal-q">${[250, 500, 800].map(n => `<button onclick="setCal(${n}, true)">+${n}</button>`).join('')}</div>
+    <div class="cal-g"><span>Daily goal</span><button onclick="setCalGoal(-100)">−</button><b>${g.toLocaleString()}</b><button onclick="setCalGoal(100)">+</button></div>
+    <div class="cal-line ${d.calSet && c >= g ? 'ok' : ''}">${!d.calSet ? 'Not logged yet' : c >= g ? '✓ Goal hit' : `${(g - c).toLocaleString()} to go`}</div>
+    <button class="meal water ${d.water ? 'on' : ''}" onclick="editDay(d => d.water = !d.water)"><span class="meal-e">💧</span><b>Hydrated</b><small>${d.water ? '✓ 2L+ today' : '2 litres or more'}</small></button>`;
   },
 
   // SLEEP: simple. One number, quick picks, one line about the penalty.

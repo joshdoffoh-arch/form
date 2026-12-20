@@ -215,3 +215,11 @@ body:has(#tmrPill.show) .buddy{opacity:0!important;pointer-events:none!important
 .hg-lc.r{border-color:color-mix(in srgb,var(--mob) 60%,var(--line))}
 .hg-lc.f,.hg-lc.w{border-color:color-mix(in srgb,var(--fuel) 60%,var(--line))}
 .hg-lc.s{border-color:color-mix(in srgb,var(--sleep) 60%,var(--line))}
+/* v139: calmer plan card. Week folded, steps folded, free choice */
+.hg-wkl span{text-decoration:underline;text-underline-offset:3px;font-weight:700;color:var(--text)}
+.hg-wkey{align-items:center;flex-wrap:wrap}
+.hg-wkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--wc)}
+.hg-wkey i.p0{--wc:#2fe0a0}.hg-wkey i.p1{--wc:#5bc0eb}
+.hg-wkey button{margin-left:auto;background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.hg-s-m em{color:var(--muted)!important}
+.hg-free{font-size:12px;color:var(--muted);margin:2px 0 6px}

@@ -180,10 +180,10 @@ function hgLogHTML(k) {
   const d = getDay(k), chips = [];
   if (d.sleepSet) chips.push(['s', `Sleep ${r1(d.sleep)} h`, "openSheet('sleep')"]);
   d.entries.slice().sort((a, b) => (a.t ?? 9999) - (b.t ?? 9999)).forEach(e => {
-    if (e.cat === 'meal') chips.push(['f', e.type, "openSheet('fuel')"]);
-    else if (e.cat === 'train') chips.push(['t', `${e.type.replace(/ session$/, '')} ${e.min || 0} min`, "openSheet('train')"]);
+    if (e.cat === 'train') chips.push(['t', `${e.type.replace(/ session$/, '')} ${e.min || 0} min`, "openSheet('train')"]);
     else if (e.cat === 'mob' || e.cat === 'rehab') chips.push(['r', `${e.type} ${e.min || 0} min`, "showView('rec')"]);
   });
+  if (d.calSet) chips.push(['f', (d.cal || 0).toLocaleString() + ' kcal', "openSheet('fuel')"]);
   if (d.water) chips.push(['w', 'Water 2L+', "openSheet('fuel')"]);
   return `<div class="hg-log"><small>${k === todayKey() ? 'LOGGED TODAY' : 'LOGGED'}</small>${chips.length ? chips.map(([c, t, fn]) => `<button class="hg-lc ${c}" onclick="${fn}">${esc(t)}</button>`).join('') : '<span>Nothing yet. Tap + Log activity.</span>'}</div>`;
 }
@@ -209,14 +209,14 @@ function renderHome() {
   el.innerHTML = `<div class="hg-card">
       <small>${isToday ? "TODAY'S PLAN" : k === addDays(todayKey(), -1) ? "YESTERDAY'S PLAN" : 'PLAN · ' + esc(noteDate(k)).toUpperCase()} · ${G.over ? 'YOUR CHOICE' : 'SUGGESTED'}</small>
       <b class="hg-t">${P.name}${P.total ? ` · ${P.total} min` : ''}</b>
-      <p class="hg-why">${esc(F ? (G.over ? `${G.extra != null ? 'Extra session, your pick.' : 'You picked this.'} Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : `${F[G.focus].name} day. `) : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
+      <p class="hg-why">${esc(F ? (G.over ? `${G.extra != null ? 'Extra session, your pick.' : 'You picked this.'} Suggested was ${G.auto === 'rest' ? 'Rest' : F[G.focusAuto].name}.` : G.why ? G.why + '. ' : G.id === 'rest' ? 'Planned rest day. ' : '') : G.over ? `You picked this. Suggested was ${H.days[G.auto].name}.` : G.why ? G.why + '. ' : `Planned ${H.days[G.planned].name}. `)}${G.over ? '' : esc(G.facts.join(' · '))}</p>
       ${hgWeekHTML(k, G.id)}
       ${isToday ? hgPrioHTML(k, G.id) : ''}
       ${hgGoalHTML(P)}
       ${hgOpen.steps ? `<ol class="hg-steps">${P.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-      ${hgOpen.chg ? (F ? `<div class="hg-ovr hg-ovr2">${F.map((f, i) => `<button class="${G.id !== 'rest' && G.extra == null && G.focus === i ? 'on' : ''}" onclick="hgOver('f${i}')">${esc(f.name)}</button>`).join('')}</div>
-        <div class="hg-oth"><span>Extra session, not a priority:</span>${prefs.plan.pillars.map((pl, i) => F.some(f => f.pi === i) || isBody(pl) ? '' : `<button class="${G.extra === i ? 'on' : ''}" onclick="hgOver('x${i}')">${esc(pl.name)}</button>`).join('')}</div>` : `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>`) : ''}
-      <div class="hg-lnk">${P.steps.length ? `<button onclick="hgTog('steps')">${hgOpen.steps ? 'Hide steps' : `See the ${P.steps.length} steps`}</button>` : ''}<button onclick="hgTog('chg')">${hgOpen.chg ? 'Done' : 'Change day'}</button>${P.g ? `<button onclick="hgChart('${k}')">${(HP().chart || {})[k] ? '− Chart action' : '+ Chart action'}</button>` : ''}<span>Meals ${meals}/${mealT} · Recovery ${rec}/${H.recoveryMinMin} min${lload ? ` · Load ${fmtN(lload)}` : ''}</span></div>
+      ${hgOpen.chg ? (F ? `<p class="hg-free">Your call. Train anything, or rest. Whatever you log counts.</p><div class="hg-ovr hg-ovr2">${F.map((f, i) => `<button class="${G.id !== 'rest' && G.extra == null && G.focus === i ? 'on' : ''}" onclick="hgOver('f${i}')">${esc(f.name)}</button>`).join('')}<button class="${G.id === 'rest' ? 'on' : ''}" onclick="hgOver('rest')">Rest</button></div>
+        <div class="hg-oth"><span>Something else:</span>${prefs.plan.pillars.map((pl, i) => F.some(f => f.pi === i) || isBody(pl) ? '' : `<button class="${G.extra === i ? 'on' : ''}" onclick="hgOver('x${i}')">${esc(pl.name)}</button>`).join('')}</div>` : `<div class="hg-ovr">${Object.keys(H.days).map(id => `<button class="${G.id === id ? 'on' : ''}" onclick="hgOver('${id}')">${H.days[id].name}</button>`).join('')}</div>`) : ''}
+      <div class="hg-lnk">${P.steps.length ? `<button onclick="hgTog('steps')">${hgOpen.steps ? 'Hide steps' : `See the ${P.steps.length} steps`}</button>` : ''}<button onclick="hgTog('chg')">${hgOpen.chg ? 'Done' : 'Do something else'}</button>${P.g ? `<button onclick="hgChart('${k}')">${(HP().chart || {})[k] ? '− Chart action' : '+ Chart action'}</button>` : ''}</div>
       <div class="hg-btns"><button class="hg-go" onclick="hgStart()">${G.id === 'rest' ? 'Start recovery timer' : logged.length ? 'Start another session' : 'Start'}</button>${G.id !== 'rest' ? '<button class="hg-rec" onclick="hgRecovery()">Recovery timer</button>' : ''}</div>
     </div>
 `;
@@ -262,7 +262,7 @@ function hgPrioSave() {
   if (hs.pick.length !== 2) return showToast('Pick 2');
   const P = prefs.plan, b = blockOn(); P.block = { start: b ? b.start : todayKey(), weeks: hs.weeks, picks: hs.pick.slice() }; savePrefs(); hgClose(); showToast(`Priorities set for ${hs.weeks} weeks`);
 }
-const hgOpen = { steps: true, chg: false };
+const hgOpen = { steps: false, chg: false, wk: false };   // everything starts folded: the plan is a suggestion, not orders
 function hgTog(w) { hgOpen[w] = !hgOpen[w]; renderHome(); }
 // THIS WEEK, in one line: how many of each session and which days
 function hgWeekHTML(k, todayId) {
@@ -283,8 +283,8 @@ function hgWeekHTML(k, todayId) {
     return `<div class="hg-wd ${cls} hg-s-${st} ${i === td ? 'now' : ''}"><small>${DN[i]}</small><b>${esc(lab)}</b><em>${mark}</em></div>`;
   });
   const head = F && b ? `PRIORITIES · WEEK ${blockWeek(b)} OF ${b.weeks}` : 'THIS WEEK';
-  return `<button class="hg-wkl" ${F ? 'onclick="hgPrioPick()"' : ''}><small>${head} · ${doneN}/${planned} SESSIONS DONE</small>${F ? `<span><i class="p0"></i>${esc(F[0].name)} <i class="p1"></i>${esc(F[1].name)}</span>` : ''}</button><div class="hg-wks">${cells.join('')}</div>
-    <div class="hg-wkey"><span>✓ done</span><span>✗ missed</span><span>dashed = upcoming</span></div>`;
+  return `<button class="hg-wkl" onclick="hgTog('wk')"><small>${head} · ${doneN}/${planned} DONE</small><span>${hgOpen.wk ? 'Hide week' : 'See week'}</span></button>${hgOpen.wk ? `<div class="hg-wks">${cells.join('')}</div>
+    ${F ? `<div class="hg-wkey"><span><i class="p0"></i>${esc(F[0].name)}</span><span><i class="p1"></i>${esc(F[1].name)}</span><button onclick="hgPrioPick()">Change priorities</button></div>` : ''}` : ''}`;
 }
 // ONE rule everywhere: a day is "on track" when its consistency is 60%+. Streak and week use the same rule.
 const onTrack = key => hasData(db[key]) && score(db[key], key) >= GOOD_DAY;
@@ -345,7 +345,7 @@ function hgInsightHTML() {
 function hgPrioHTML(k, id) {
   const P = H.priorities, t = nowMin(), d = getDay(k), has = type => d.entries.some(e => e.cat === 'meal' && e.type === type), out = [];
   if (!d.sleepSet && t >= P.sleep) out.push(['Sleep', "openSheet('sleep')"]);
-  [['Breakfast', P.breakfast], ['Lunch', P.lunch], ['Dinner', P.dinner]].forEach(([m, at]) => { if (t >= at && !has(m)) out.push([m, "openSheet('fuel')"]); });
+  if (t >= P.dinner && !d.calSet) out.push(['Calories', "openSheet('fuel')"]);
   const sess = id !== 'rest' && !trainEntries(k).some(e => entryLoad(e) > 0) && !(HP().dis || {})[k];
   if (id === 'rest' && t >= P.recovery && recoveryMin(k, true) < H.recoveryMinMin) out.push(['Recovery', 'hgRecovery()']);
   if (!out.length && !sess) return '';
@@ -362,7 +362,7 @@ function hgPartsRender(k) {
   el.innerHTML = `<div class="hg-parts">
     ${card('Recovery', recM + ' min', `target ${H.recoveryMinMin}+`, "showView('rec')", recM >= H.recoveryMinMin ? 'ok' : '')}
     ${card('Training', done ? 'Done' : rest ? 'Rest' : 'To do', done ? `${trainEntries(k).filter(e => entryLoad(e) > 0).length} session${trainEntries(k).filter(e => entryLoad(e) > 0).length > 1 ? 's' : ''}` : rest ? 'rest day' : 'planned', "openSheet('train')", done ? 'ok' : '')}
-    ${card('Nutrition', `${meals}/${mealT}`, 'meals', "openSheet('fuel')", meals >= mealT ? 'ok' : '')}
+    ${card('Nutrition', d.calSet ? (d.cal || 0).toLocaleString() : '—', 'kcal', "openSheet('fuel')", d.calSet && d.cal >= calGoal() ? 'ok' : '')}
     ${card('Sleep', d.sleepSet ? r1(d.sleep) + ' h' : '—', `target ${H.sleepTarget} h`, "openSheet('sleep')", d.sleepSet && d.sleep >= H.sleepTarget ? 'ok' : '')}
   </div>` + hgLogHTML(k);
 }
@@ -375,7 +375,7 @@ function hgHow() {
   if (w.train == null && w.rehab == null) lines.push(row('Training', 'Rest', '', `No training logged, so today counts as a recovery day. Training isn't scored.`));
   if (w.train != null) lines.push(row('Training', Math.round(Math.min(1, p.train) * 100) + '%', pts('train'), `${p.trainMin} of ${TRAIN_MIN_TARGET} min of training.`));
   if (w.rehab != null) lines.push(row('Rehab', Math.round(Math.min(1, p.rehab) * 100) + '%', pts('rehab'), `${p.rehabMin} of 30 min rehab.`));
-  if (w.fuel != null) lines.push(row('Eating', Math.round(Math.min(1, p.fuel) * 100) + '%', pts('fuel'), `${p.meals} of 3 meals${p.rf ? `, water, and eating within 2 hrs after your session (${p.rf.ok ? 'done' : 'not yet'})` : ' and water'}.`));
+  if (w.fuel != null) lines.push(row('Eating', Math.round(Math.min(1, p.fuel) * 100) + '%', pts('fuel'), getDay(k).calSet ? `${(getDay(k).cal || 0).toLocaleString()} of ${calGoal().toLocaleString()} calories, and water.` : `${p.meals} of 3 meals${p.rf ? `, water, and eating within 2 hrs after your session (${p.rf.ok ? 'done' : 'not yet'})` : ' and water'}.`));
   lines.push(row('Sleep', !d.sleepSet ? '—' : sp.total ? '−' + sp.total + '%' : 'OK', '', !d.sleepSet ? 'Not logged. Sleep never adds points.' : sp.total ? `${sp.totalH}h. Short sleep takes ${sp.total}% off the whole day${sp.debt ? ` (incl. ${sp.debt}% for sleep debt)` : ''}.` : `${sp.totalH}h. No points taken off.`));
   hs = { title: 'HOW YOUR % WORKS' };
   hgSheet(`<div class="hg-tot"><b>${total}%</b><span>${p.mode === 'rest' ? 'Recovery day: recovery and eating count 50/50' : p.mode === 'injured' ? 'Injury mode: rehab, recovery and eating count equally' : 'Training day: recovery, training and eating count a third each'}</span></div>
