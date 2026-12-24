@@ -1,0 +1,53 @@
+/* What would Bryan do? */
+.wb-btn{position:fixed;right:12px;bottom:calc(170px + env(safe-area-inset-bottom));z-index:38;width:52px;height:52px;border-radius:50%;border:1px solid color-mix(in srgb,#da291c 60%,var(--line));background:radial-gradient(circle at 30% 25%,#e8392b,#8f1209);color:#fff;font:inherit;font-size:11px;font-weight:900;letter-spacing:.4px;box-shadow:0 8px 24px #000b,0 0 0 4px rgba(218,41,28,.12);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.wb-btn:active{transform:scale(.93)}
+.wb-ov{position:fixed;inset:0;z-index:84;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.wb-ov.open{opacity:1;pointer-events:auto}
+.wb-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:85;background:var(--bg);border:1px solid var(--line);border-bottom:none;border-radius:26px 26px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s var(--ease);color:var(--text)}
+.wb-sheet.open{transform:none}
+.wb-grab{width:40px;height:5px;border-radius:3px;background:#2c323b;margin:2px auto 12px}
+.wb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.wb-head small{display:block;font-size:11px;font-weight:800;letter-spacing:2px;color:#ff5a4c}
+.wb-head b{display:block;font-size:28px;font-weight:900;letter-spacing:-.6px;line-height:1.05}
+.wb-head span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.wb-x{font:inherit;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px;flex:none}
+.wb-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px;position:sticky;top:-8px;z-index:2}
+.wb-tabs button{font:inherit;font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 4px;background:none;color:var(--muted)}
+.wb-tabs button.on{background:#da291c;color:#fff}
+.wb-where{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 14px}
+.wb-tl{margin-bottom:6px}
+.wb-step{display:flex;gap:12px}
+.wb-dot{display:flex;flex-direction:column;align-items:center;flex:none;width:38px}
+.wb-dot span{width:38px;height:38px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px}
+.wb-dot i{flex:1;width:2px;background:linear-gradient(#da291c88,#26283000);margin:4px 0;min-height:18px}
+.wb-body{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.wb-body small{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#ff5a4c}
+.wb-body b{display:block;font-size:16px;font-weight:800;margin:1px 0 6px}
+.wb-body ul,.wb-card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#d3d9e0}
+.wb-body p{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;border-top:1px solid #1f242b;padding-top:8px}
+.wb-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:10px}
+.wb-card>small,.wb-src>small{display:block;font-size:10px;letter-spacing:1.2px;font-weight:800;color:var(--muted);margin-bottom:7px}
+.wb-src{padding:6px 2px}
+.wb-src a{display:block;font-size:12.5px;color:#7cc4ff;margin-bottom:6px;text-decoration:none}
+.wb-src span{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
+.wb-prog{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:10px}
+.wb-prog>div:first-child{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.wb-prog b{font-size:28px;font-weight:900}
+.wb-prog span{font-size:12.5px;color:var(--muted)}
+.wb-bar{height:8px;border-radius:5px;background:#1d2229;overflow:hidden}
+.wb-bar i{display:block;height:100%;background:linear-gradient(90deg,#da291c,#ff7a4c);border-radius:5px;transition:width .3s var(--ease)}
+.wb-list{display:flex;flex-direction:column;gap:8px}
+.wb-tick{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;-webkit-tap-highlight-color:transparent}
+.wb-tick em{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #3a434e;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900;margin-top:1px}
+.wb-tick b{display:block;font-size:14.5px;font-weight:800}
+.wb-tick span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.wb-tick.on{border-color:color-mix(in srgb,#da291c 55%,var(--line));background:color-mix(in srgb,#da291c 8%,var(--card))}
+.wb-tick.on em{background:#da291c;border-color:#da291c;color:#fff}
+.wb-tick.on b{opacity:.75}
+.wb-fine{font-size:11.5px;color:var(--muted);text-align:center;margin:12px 0 0}
+.wb-lost{display:flex;flex-direction:column;gap:8px}
+.wb-q{display:block;position:relative;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 44px 14px 14px;-webkit-tap-highlight-color:transparent}
+.wb-q>b{font-size:15px;font-weight:800}
+.wb-q>em{position:absolute;right:14px;top:11px;font-style:normal;font-size:20px;font-weight:700;color:#ff5a4c}
+.wb-q ul{margin:10px -30px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#d3d9e0}
+.wb-q.on{border-color:color-mix(in srgb,#da291c 55%,var(--line))}
