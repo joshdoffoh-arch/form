@@ -151,11 +151,6 @@
 .hg-wkl span{font-size:11px}
 /* ===== v135 Home upgrade ===== */
 /* smaller ring */
-#todayView.hg-mix .hero{margin:6px 0 2px}
-#todayView.hg-mix .hero svg{width:172px;height:172px}
-#todayView.hg-mix .hero-score{font-size:44px;letter-spacing:-1px}
-#todayView.hg-mix .hero-score small{font-size:18px}
-#todayView.hg-mix .hero-label{font-size:10px;letter-spacing:2.5px;margin-top:4px}
 .hg-hint{font-size:10px;color:var(--good);margin-top:3px;font-weight:700}
 /* 4 cards */
 #hgParts .hg-parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}

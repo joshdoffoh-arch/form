@@ -199,8 +199,9 @@ function renderHome() {
   hgPartsRender(sel);
   if (!el) { const pa = $('#hgParts'); if (!pa) return; pa.insertAdjacentHTML('afterend', '<div id="hgHome"></div>'); el = $('#hgHome'); }
   hgStreakLine(sel);
-  const hero = tv.querySelector('.hero'); if (hero && !hero.dataset.hg) { hero.dataset.hg = 1; hero.onclick = hgHow; hero.style.cursor = 'pointer';
-    const lab = hero.querySelector('.hero-label'); if (lab) lab.insertAdjacentHTML('afterend', '<div class="hg-hint">How it works</div>'); }
+  // tapping today's row explains how the DAILY % is worked out (the weekly ring is explained right under it)
+  const dayRow = $('#csDay'); if (dayRow && !dayRow.dataset.hg) { dayRow.dataset.hg = 1; dayRow.onclick = hgHow; dayRow.style.cursor = 'pointer';
+    dayRow.insertAdjacentHTML('beforeend', '<em class="cs-how" aria-label="How today\'s % works">›</em>'); }
   const k = sel, isToday = k === todayKey(), G = suggest(k), P = plan(G.id, G), now = Date.now(), F = focusList();
   const L = loadInfo(k), S = sleepInfo(k), N = nextHard(isToday ? now : dayMs(k, 12 * 60));
   const logged = trainEntries(k).filter(e => entryLoad(e) > 0), lload = logged.reduce((a, e) => a + entryLoad(e), 0);
@@ -270,13 +271,14 @@ function hgWeekHTML(k, todayId) {
   const wk = (prefs.bp && prefs.bp.week) || H.weekPlan, td = dowOf(k), DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const F = focusList(), short = n => n.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), b = blockOn(), mon = addDays(k, -td), now = todayKey();
   let n = 0, planned = 0, doneN = 0;
+  const WPC = weekPlanCount(k);
   const cells = wk.map((id, i) => {
     const kd = addDays(mon, i);
     let lab, cls;
     if (id === 'rest') { lab = F ? 'REST' : 'Rest'; cls = 'r'; }
     else if (F) { const f = n++ % 2, AB = { speed: 'SPD', drib: 'BALL', fin: 'FIN', pass: 'PASS', def: 'DEF', move: 'MOVE', iq: 'IQ', aerial: 'AIR', gk: 'GK', mind: 'MIND' }; lab = AB[F[f].key] || short(F[f].name); cls = 'p' + f; }
     else { lab = { skill: 'Skill', strength: 'Strength', easy: 'Easy' }[id] || id; cls = id === 'easy' ? 'e' : 'p0'; }
-    const trained = trainEntries(kd).some(e => entryLoad(e) > 0);
+    const trained = WPC.days[i].st === 'done';   // same count as the Consistency ring (weekPlanCount)
     let st = 'u', mark = '';
     if (id === 'rest') { st = 'rs'; mark = kd <= now ? '·' : ''; }
     else { planned++; if (trained) { st = 'd'; mark = '✓'; doneN++; } else if (kd < now) { st = 'm'; mark = '✗'; } else if (kd === now) { st = 't'; mark = 'Today'; } else mark = ''; }
@@ -293,7 +295,7 @@ function hgStreakLine(k) {
   const now = todayKey(), mon = addDays(k, -dowOf(k)), end = k < now ? addDays(mon, 6) < now ? addDays(mon, 6) : now : now;
   let good = 0, days = 0; for (let d = mon; d <= end; d = addDays(d, 1)) { days++; if (onTrack(d)) good++; }
   const st = currentStreak();
-  el.innerHTML = `${st ? `<b>${st}-day</b> streak` : `Hit <b>${GOOD_DAY}%</b> today to start a streak`} · <b>${good}/${days}</b> days on track this week`;
+  el.innerHTML = `<div><b>${good}/${days}</b> on track</div><div>${st ? `🔥 <b>${st}-day</b> streak` : 'No streak yet'}</div>`;
 }
 function hgChart(k) { const h = HP(); h.chart = h.chart || {}; if (h.chart[k]) delete h.chart[k]; else h.chart[k] = true; savePrefs(); renderHome(); }
 function hgDismiss(k) { const h = HP(); h.dis = h.dis || {}; h.dis[k] = true; savePrefs(); renderHome(); }
@@ -354,7 +356,7 @@ function hgPrioHTML(k, id) {
 /* ---------- THE % BREAKDOWN: what makes up today's consistency %, and how it's worked out ---------- */
 function hgPartsRender(k) {
   // exactly 4 cards. Each opens its own section. Recovery is tracked in minutes, not graded.
-  let el = $('#hgParts'); if (!el) { const st = $('#streak'); if (!st) return; st.insertAdjacentHTML('afterend', '<div id="hgParts"></div>'); el = $('#hgParts'); }
+  let el = $('#hgParts'); if (!el) { const st = $('#csHero') || $('#streak'); if (!st) return; st.insertAdjacentHTML('afterend', '<div id="hgParts"></div>'); el = $('#hgParts'); }
   const d = getDay(k), p = parts(d, k), G = suggest(k), rest = G.id === 'rest';
   const done = trainEntries(k).some(e => entryLoad(e) > 0), meals = mealsOnDay(k), mealT = rest ? H.mealsRestDay : H.mealsTrainingDay;
   const recM = recoveryMin(k, rest);
@@ -377,13 +379,13 @@ function hgHow() {
   if (w.rehab != null) lines.push(row('Rehab', Math.round(Math.min(1, p.rehab) * 100) + '%', pts('rehab'), `${p.rehabMin} of 30 min rehab.`));
   if (w.fuel != null) lines.push(row('Eating', Math.round(Math.min(1, p.fuel) * 100) + '%', pts('fuel'), getDay(k).calSet ? `${(getDay(k).cal || 0).toLocaleString()} of ${calGoal().toLocaleString()} calories, and water.` : `${p.meals} of 3 meals${p.rf ? `, water, and eating within 2 hrs after your session (${p.rf.ok ? 'done' : 'not yet'})` : ' and water'}.`));
   lines.push(row('Sleep', !d.sleepSet ? '—' : sp.total ? '−' + sp.total + '%' : 'OK', '', !d.sleepSet ? 'Not logged. Sleep never adds points.' : sp.total ? `${sp.totalH}h. Short sleep takes ${sp.total}% off the whole day${sp.debt ? ` (incl. ${sp.debt}% for sleep debt)` : ''}.` : `${sp.totalH}h. No points taken off.`));
-  hs = { title: 'HOW YOUR % WORKS' };
+  hs = { title: "HOW TODAY'S % WORKS" };
   hgSheet(`<div class="hg-tot"><b>${total}%</b><span>${p.mode === 'rest' ? 'Recovery day: recovery and eating count 50/50' : p.mode === 'injured' ? 'Injury mode: rehab, recovery and eating count equally' : 'Training day: recovery, training and eating count a third each'}</span></div>
     <div class="hg-hws">${lines.join('')}</div>
     <p class="hg-fine">${GOOD_DAY}%+ counts as a good day and keeps your streak going.</p>
     <div class="hg-h">HOW THE NUMBERS AGREE</div>
     <ol class="hg-alg"><li>A day is <b>on track</b> at ${GOOD_DAY}%+. The streak is on-track days in a row. "This week" counts on-track days from Monday to today.</li>
-      <li><b>Sessions done</b> (the week strip) counts planned training days that have a session logged. Rest days never count as sessions, so extra training on a rest day isn't rewarded.</li>
+      <li><b>Sessions done</b> (the week strip) counts planned training days that have a session logged. Rest days never count as sessions, so extra training on a rest day isn't rewarded. The big <b>Consistency</b> ring on Home is this count ÷ your weekly target (your planned training days).</li>
       <li><b>Speed rank</b> is separate: it only moves with real test times.</li></ol>
     <div class="hg-h">HOW TODAY'S SUGGESTION IS PICKED</div>
     <ol class="hg-alg">
