@@ -58,29 +58,24 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .icon-btn:disabled{opacity:.3;cursor:default}
 
 /* ============ 3. HERO RING ============ */
-/* CONSISTENCY: weekly segmented ring */
-.cs{display:flex;flex-direction:column;align-items:center;margin:10px 0 12px}
-.cs-ring{position:relative;width:min(212px,58vw);aspect-ratio:1}
+/* CONSISTENCY: weekly ring (one continuous arc, FORM green with blue/turquoise/purple sheen) */
+.cs{display:flex;flex-direction:column;align-items:center;margin:14px 0 12px}
+.cs-ring{position:relative;width:min(220px,60vw);aspect-ratio:1}
 .cs-ring svg{display:block;width:100%;height:100%;overflow:visible}
-.cs-hair{fill:none;stroke:#1a1f26;stroke-width:1}
-.cs-seg{stroke:#20262e}
-.cs-seg.s-missed{stroke:#2a2228}
-.cs-seg.s-today{stroke-opacity:.22}
-.cs-seg.on{filter:drop-shadow(0 0 5px var(--g))}
-.cs-seg.on.in{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:csIn .9s var(--ease) var(--dl) forwards}
-@keyframes csIn{to{stroke-dashoffset:0}}
+.cs-track{fill:none;stroke:#1b2028}
+.cs-arc{filter:drop-shadow(0 0 7px rgba(46,230,166,.28))}
+.cs-sheen{opacity:.5}
+.cs-sheen.full{opacity:.3}
+.cs-cap{fill:#effffb;opacity:.7}
+.cs-arc.in,.cs-sheen.in{animation:csIn 1s var(--ease) both}
+.cs-cap.in,.cs-tip.in{animation:csCap 1.1s var(--ease) both}
+.cs-tip{opacity:1}
+@keyframes csIn{from{stroke-dasharray:var(--from) var(--c)}to{stroke-dasharray:var(--to) var(--c)}}
+@keyframes csCap{0%,75%{opacity:0}100%{opacity:1}}
 .cs-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cs-pct{font-size:clamp(44px,14vw,56px);font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.cs-pct{font-size:clamp(46px,15vw,60px);font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 .cs-pct small{font-size:.38em;font-weight:700;color:var(--muted);margin-left:2px;letter-spacing:0}
-.cs-lbl{font-size:10px;letter-spacing:2.8px;color:var(--muted);font-weight:800;margin-top:6px}
-.cs-dots{display:flex;gap:5px;margin-top:10px;align-items:center;height:9px}
-.cs-dots i{display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#262c35;padding:0;margin:0;border:none}
-.cs-dots i.d-todo{background:none;box-shadow:inset 0 0 0 1.5px #3a434e}
-.cs-dots i.d-today{background:none;box-shadow:inset 0 0 0 1.5px var(--good)}
-.cs-dots i.d-missed{background:#3a2a30}
-.cs-dots i.d-r{width:5px;height:2px;border-radius:1px;background:#3a434e}
-.cs-dots i.now{transform:scale(1.3)}
-.cs-dots i.d-r.now{transform:none;background:#8a93a0}
+.cs-lbl{font-size:10px;letter-spacing:3px;color:var(--muted);font-weight:800;margin-top:7px}
 .cs-week{text-align:center;margin-top:8px}
 .cs-wl{font-size:14px;color:#c9d0d8}
 .cs-wl b{color:var(--text);font-weight:800}
@@ -92,7 +87,8 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .cs-dhead small{font-size:10px;letter-spacing:1.4px;font-weight:800;color:var(--muted)}
 .cs-dhead b{font-size:16px;font-weight:800}
 .cs-dsub{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.cs-day .streak{flex:none;text-align:right;margin:0;font-size:11.5px;line-height:1.45}
+.cs-day .streak{flex:none;text-align:right;margin:0;font-size:12px;white-space:nowrap}
+.cs-day .streak:empty{display:none}
 .cs-how{flex:none;font-style:normal;font-size:18px;font-weight:600;color:var(--muted);margin-left:2px}
 .streak{text-align:center;font-size:13px;color:var(--muted);margin-bottom:10px}
 .streak b{color:var(--text)}
@@ -2788,41 +2784,43 @@ function weekPlanCount(k) {
   });
   return { planned, done, pct: planned ? Math.min(100, Math.round(done / planned * 100)) : 0, days, td };
 }
-// ring colours: FORM green → turquoise → cyan → blue → violet, spread over the planned days
-const CS_COLS = ['#2ee6a6', '#2fdcc0', '#3fd3e0', '#4fb8ff', '#5f93ff', '#7c84ff'];
-function csCol(i, n) { if (n <= 1) return CS_COLS[0]; const t = i / (n - 1) * (CS_COLS.length - 1), a = Math.floor(t); return CS_COLS[Math.min(a, CS_COLS.length - 1)]; }
-let csLastSig = '';
+let csLastPct = null;
 function renderConsistency(k, dayScore) {
-  const W = weekPlanCount(k), N = W.planned, V = 240, cx = 120, R = 100, SW = 15;
-  const GAP = N > 1 ? 7 : 0, seg = N ? (360 - GAP * N) / N : 360;
-  const pt = a => { const r = (a - 90) * Math.PI / 180; return [cx + R * Math.cos(r), cx + R * Math.sin(r)]; };
-  const arc = (a0, a1) => { const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
-  const sig = k + '|' + W.days.map(d => d.st).join(','), anim = sig !== csLastSig; csLastSig = sig;
-  const planDays = W.days.filter(d => d.st !== 'rest');
-  const segs = N ? planDays.map((d, i) => {
-    const a0 = GAP / 2 + i * (seg + GAP), a1 = a0 + seg, col = csCol(i, N), path = arc(a0, a1), len = (seg / 360 * 2 * Math.PI * R).toFixed(1);
-    if (d.st === 'done') return `<path d="${path}" class="cs-seg on ${anim ? 'in' : ''}" style="stroke:${col};--len:${len};--dl:${i * 70}ms;--g:${col}66"/>`;
-    return `<path d="${path}" class="cs-seg s-${d.st}" ${d.st === 'today' ? `style="stroke:${col}"` : ''}/>`;
-  }).join('') : `<circle cx="${cx}" cy="${cx}" r="${R}" class="cs-seg s-todo" fill="none"/>`;
-  const dots = W.days.map((d, i) => {
-    if (d.st === 'rest') return `<i class="d-r${i === W.td ? ' now' : ''}"></i>`;
-    return `<i class="d-${d.st}${i === W.td ? ' now' : ''}" ${d.st === 'done' ? `style="background:${csCol(d.n, N)}"` : ''}></i>`;
-  }).join('');
-  $('#csRing').innerHTML = `<svg viewBox="0 0 ${V} ${V}" aria-hidden="true">
-      <defs><radialGradient id="csGlow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#2ee6a6" stop-opacity="${W.done ? .09 : .04}"/><stop offset="1" stop-color="#2ee6a6" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="${cx}" cy="${cx}" r="${R - SW / 2 - 4}" fill="url(#csGlow)"/>
-      <circle cx="${cx}" cy="${cx}" r="${R + SW / 2 + 6}" class="cs-hair"/>
-      <g stroke-width="${SW}" fill="none" stroke-linecap="round">${segs}</g></svg>
-    <div class="cs-mid"><div class="cs-pct">${W.pct}<small>%</small></div><div class="cs-lbl">CONSISTENCY</div>
-      <div class="cs-dots" aria-label="This week, Monday to Sunday">${dots}</div></div>`;
-  const isT = k === todayKey(), thisWk = W.days[0].k <= todayKey() && todayKey() <= W.days[6].k;
+  const W = weekPlanCount(k), N = W.planned, P = W.pct / 100;
+  const V = 240, cx = 120, R = 100, SW = 14, C = 2 * Math.PI * R, len = C * P;
+  const anim = csLastPct !== W.pct, from = csLastPct == null ? 0 : csLastPct / 100; csLastPct = W.pct;
+  // points on the ring (0° = top, clockwise) for the coloured tip and the bright cap
+  const pt = (deg, r = R) => { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cx + r * Math.sin(a)]; };
+  const end = P * 360, tipDeg = Math.min(60, end * 0.4), t0 = end - tipDeg, [tx0, ty0] = pt(t0), [tx1, ty1] = pt(Math.min(end, 359.99));
+  const tipPath = `M${tx0.toFixed(2)} ${ty0.toFixed(2)}A${R} ${R} 0 0 1 ${tx1.toFixed(2)} ${ty1.toFixed(2)}`;
+  const RI = R - SW / 2 - 5, CI = 2 * Math.PI * RI;
+  $('#csRing').innerHTML = `<svg viewBox="-12 -12 ${V + 24} ${V + 24}" aria-hidden="true">
+    <defs>
+      <linearGradient id="csTip" gradientUnits="userSpaceOnUse" x1="${tx0.toFixed(2)}" y1="${ty0.toFixed(2)}" x2="${tx1.toFixed(2)}" y2="${ty1.toFixed(2)}">
+        <stop offset="0" stop-color="#2ee6a6" stop-opacity="0"/><stop offset=".55" stop-color="#2fdcc0"/><stop offset="1" stop-color="#4fc6f2"/></linearGradient>
+      <linearGradient id="csSheen" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="210" y2="220">
+        <stop offset="0" stop-color="#4fd1ff"/><stop offset=".5" stop-color="#2fdcc0"/><stop offset="1" stop-color="#8b7cff"/></linearGradient>
+      <radialGradient id="csGlow" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="#2ee6a6" stop-opacity="${P ? .08 : .035}"/><stop offset="1" stop-color="#2ee6a6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="${cx}" cy="${cx}" r="${R - SW / 2 - 2}" fill="url(#csGlow)"/>
+    <circle cx="${cx}" cy="${cx}" r="${R}" class="cs-track" stroke-width="${SW}"/>
+    ${P > 0 ? `<g transform="rotate(-90 ${cx} ${cx})" fill="none" stroke-linecap="round">
+      <circle cx="${cx}" cy="${cx}" r="${R}" class="cs-arc ${anim ? 'in' : ''}" stroke="#2ee6a6" stroke-width="${SW}"
+        stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" style="--from:${(C * from).toFixed(2)};--to:${len.toFixed(2)};--c:${C.toFixed(2)}"/>
+      <circle cx="${cx}" cy="${cx}" r="${RI}" class="cs-sheen ${anim ? 'in' : ''} ${P >= 1 ? 'full' : ''}" stroke="url(#csSheen)" stroke-width="1.6"
+        stroke-dasharray="${(CI * P).toFixed(2)} ${CI.toFixed(2)}" style="--from:${(CI * from).toFixed(2)};--to:${(CI * P).toFixed(2)};--c:${CI.toFixed(2)}"/></g>
+      ${P < 1 ? `<path d="${tipPath}" class="cs-tip ${anim ? 'in' : ''}" stroke="url(#csTip)" stroke-width="${SW}" fill="none" stroke-linecap="round"/>` : ''}
+      ${P < 1 ? `<circle cx="${tx1.toFixed(2)}" cy="${ty1.toFixed(2)}" r="2.6" class="cs-cap ${anim ? 'in' : ''}"/>` : ''}` : ''}
+  </svg>
+  <div class="cs-mid"><div class="cs-pct">${W.pct}<small>%</small></div><div class="cs-lbl">CONSISTENCY</div></div>`;
+  const thisWk = W.days[0].k <= todayKey() && todayKey() <= W.days[6].k;
   $('#csWeek').innerHTML = N
-    ? `<div class="cs-wl"><b>${W.done}/${N}</b> planned training days done ${thisWk ? 'this week' : 'that week'}</div>
-       <div class="cs-ws">Weekly target: ${N} days, from your week plan. ${W.done >= N ? 'Week complete.' : `${N - W.done} to go.`}</div>`
+    ? `<div class="cs-wl"><b>${W.done}/${N}</b> planned training days ${thisWk ? 'this week' : 'that week'}</div>`
     : `<div class="cs-wl">No training days planned this week</div><div class="cs-ws">Set your week in Blueprint → Week.</div>`;
-  const ds = dayScore || 0;
+  const ds = dayScore || 0, isT = k === todayKey();
   $('#csDayRing').innerHTML = ring(34, 4, ds / 100, color(ds));
-  $('#csDayHead').innerHTML = `<div class="cs-dhead"><small>${isT ? 'TODAY' : 'THAT DAY'}</small><b style="color:${ds ? color(ds) : 'var(--text)'}">${ds}%</b></div><span class="cs-dsub">${GOOD_DAY}%+ makes it an on-track day</span>`;
+  $('#csDayHead').innerHTML = `<div class="cs-dhead"><small>${isT ? "TODAY'S COMPLETION" : "THAT DAY'S COMPLETION"}</small><b style="color:${ds ? color(ds) : 'var(--text)'}">${ds}%</b></div>
+    <span class="cs-dsub">${ds >= GOOD_DAY ? `Above ${GOOD_DAY}%: ${isT ? 'today counts' : 'that day counted'} as on track` : `Reach ${GOOD_DAY}% to count ${isT ? 'today' : 'that day'} as on track and keep your streak`}</span>`;
 }
 function currentStreak() {
   let k = todayKey(), n = 0;
@@ -2872,7 +2870,7 @@ function renderToday() {
   renderConsistency(sel, s);
   const st = currentStreak();
   const wk = weekConsistency(sel);
-  $('#streak').innerHTML = `<div><b>${wk.good}/7</b> on track</div><div>${st ? `🔥 <b>${st}-day</b> streak` : 'No streak yet'}</div>`;
+  $('#streak').innerHTML = st ? `🔥 <b>${st}</b>-day streak` : '';
   const sp = sleepPenalty(d, sel);
   const modeNote = {
     rest: `🌿 Recovery day: today is about recovery work and food${p.heavy ? ' (a bit more recovery after a heavy day)' : ''}`,

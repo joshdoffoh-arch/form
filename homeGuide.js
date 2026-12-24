@@ -295,7 +295,7 @@ function hgStreakLine(k) {
   const now = todayKey(), mon = addDays(k, -dowOf(k)), end = k < now ? addDays(mon, 6) < now ? addDays(mon, 6) : now : now;
   let good = 0, days = 0; for (let d = mon; d <= end; d = addDays(d, 1)) { days++; if (onTrack(d)) good++; }
   const st = currentStreak();
-  el.innerHTML = `<div><b>${good}/${days}</b> on track</div><div>${st ? `🔥 <b>${st}-day</b> streak` : 'No streak yet'}</div>`;
+  el.innerHTML = st ? `🔥 <b>${st}</b>-day streak` : '';   // weekly progress lives in the Consistency ring, so no extra "on track" count here
 }
 function hgChart(k) { const h = HP(); h.chart = h.chart || {}; if (h.chart[k]) delete h.chart[k]; else h.chart[k] = true; savePrefs(); renderHome(); }
 function hgDismiss(k) { const h = HP(); h.dis = h.dis || {}; h.dis[k] = true; savePrefs(); renderHome(); }
@@ -384,7 +384,7 @@ function hgHow() {
     <div class="hg-hws">${lines.join('')}</div>
     <p class="hg-fine">${GOOD_DAY}%+ counts as a good day and keeps your streak going.</p>
     <div class="hg-h">HOW THE NUMBERS AGREE</div>
-    <ol class="hg-alg"><li>A day is <b>on track</b> at ${GOOD_DAY}%+. The streak is on-track days in a row. "This week" counts on-track days from Monday to today.</li>
+    <ol class="hg-alg"><li>A day is <b>on track</b> at ${GOOD_DAY}%+. The streak is on-track days in a row.</li>
       <li><b>Sessions done</b> (the week strip) counts planned training days that have a session logged. Rest days never count as sessions, so extra training on a rest day isn't rewarded. The big <b>Consistency</b> ring on Home is this count ÷ your weekly target (your planned training days).</li>
       <li><b>Speed rank</b> is separate: it only moves with real test times.</li></ol>
     <div class="hg-h">HOW TODAY'S SUGGESTION IS PICKED</div>
